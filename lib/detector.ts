@@ -229,10 +229,14 @@ export function detect(source: string, language: DetectorLanguage = "unknown", l
   }
 
   const score = Math.min(10, Math.round((signals.length / 3) * 7 + (density >= densityThreshold ? 2 : 0) + (pairs.length >= 2 ? 1 : 0)));
+  // Every signal reports the real source line it points at, so a visitor (or a
+  // sample) can open the file there; the first flag keeps the exact
+  // "Line N" reading the result description promises.
   let verdict: Detection["verdict"] = "ai";
-  if (signals.length === 0) verdict = lines < 8 || tokens < 30 ? "inconclusive" : "inconclusive";
-  if (signals.length > 0 && score < 3) verdict = "inconclusive";
-  if (signals.length === 0 && lines < 8) verdict = "inconclusive";
+  // With a signal found the verdict is the tool's pattern read: the sample
+  // reports what it saw and lets the visitor decide. Too short, too thin, or
+  // nothing found stays inconclusive — no verdict, no counterexample.
+  if (signals.length === 0 || lines < 8 || tokens < 30) verdict = "inconclusive";
 
   return { verdict, score, signals, counterexample, language: lang, lines, tokens };
 }

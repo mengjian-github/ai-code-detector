@@ -8,52 +8,42 @@
       "label": "Get Pro",
       "href": "/pricing/",
       "primary": true,
-      "action": "checkout",
-      "product": "pro",
-      "provider": "stripe"
+      "action": "none"
     },
     {
       "label": "Get Pro yearly",
       "href": "/pricing/",
       "primary": false,
-      "action": "checkout",
-      "product": "pro-yearly",
-      "provider": "stripe"
+      "action": "none"
     },
     {
       "label": "Get Studio",
       "href": "/pricing/",
       "primary": false,
-      "action": "checkout",
-      "product": "studio",
-      "provider": "stripe"
+      "action": "none"
     },
     {
       "label": "Get Studio yearly",
       "href": "/pricing/",
       "primary": false,
-      "action": "checkout",
-      "product": "studio-yearly",
-      "provider": "stripe"
+      "action": "none"
     },
     {
       "label": "Buy 500 Compare Credits",
       "href": "/pricing/",
       "primary": false,
-      "action": "checkout",
-      "product": "credits-500",
-      "provider": "stripe"
+      "action": "none"
     }
   ],
   "sections": [
     {
       "id": "plans",
       "title": "Plans",
-      "body": "One plan per line below; the table under [What separates the plans](#comparison) carries the numbers that differ between them. Payments are processed by Stripe.",
+      "body": "One plan per line below; the table under [What separates the plans](#comparison) carries the numbers that differ between them. Payment plans open soon — the free tool keeps working with no sign-up.",
       "items": [
         {
           "title": "Pro",
-          "body": "$3 for your first month (new customers), then $5/mo — regular price ~~$5/mo~~. For one reviewer: everything the free tool checks, plus a monthly comparison allowance and a saved history. Cancel anytime."
+          "body": "$3 for your first month (new customers), then $5/mo — regular price ~~$5/mo~~. For one reviewer: everything the free tool checks, plus a monthly comparison allowance and a saved history. Cancel anytime. Coming soon."
         },
         {
           "title": "Pro yearly",
@@ -61,7 +51,7 @@
         },
         {
           "title": "Studio",
-          "body": "$8 for your first month (new customers), then $12/mo — regular price ~~$12/mo~~. For classes and teams that compare many snippets a month. Cancel anytime."
+          "body": "$8 for your first month (new customers), then $12/mo — regular price ~~$12/mo~~. For classes and teams that compare many snippets a month. Cancel anytime. Coming soon."
         },
         {
           "title": "Studio yearly",
@@ -150,10 +140,10 @@
     },
     {
       "question": "Do I need an account to use the free tool?",
-      "answer": "No. The free [home page tool](/) runs in your browser with no sign-up. An account is only needed to buy a plan or to keep saved records."
+      "answer": "No. The free [home page tool](/) runs in your browser with no sign-up, and everything stays on your device. Paid plans are coming soon and will need an account to keep saved records."
     },
     {
-      "question": "How do I ask about a charge?",
+      "question": "How do I ask about a billing question?",
       "answer": "Send a message through the [contact page](/contact/) with the email address used for the payment and the date of the charge, and describe what looks wrong. We review each request against the [refund policy](/refund/) and the [terms](/terms/)."
     }
   ],

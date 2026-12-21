@@ -1,14 +1,14 @@
 import type { NativeRouteProps } from "./registry";
 import { PageShell } from "./PageShell";
 import { Section, SectionHead, Grid, Point } from "./page-parts";
-import { inlineText, resolveHref } from "@/lib/content";
-import type { PageContentSection } from "@/lib/content";
+import { resolveHref } from "@/lib/content";
+import type { PageSection } from "@/lib/content";
 
 /** Pricing: the plan cards, the comparison table and the billing FAQ.
  * Free-first launch: no buy button — each plan shows "Coming soon". */
 export default function PricingPage({ route, content, config }: NativeRouteProps) {
   const currentPath = route.path;
-  const sections: PageContentSection[] = content.sections ?? [];
+  const sections: PageSection[] = content.sections ?? [];
   const plans = sections.find((s) => s.id === "plans");
   const comparison = sections.find((s) => s.id === "comparison");
   const table = comparison?.table;
@@ -18,14 +18,14 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
       <Section className="ss-hero">
         <p className="ss-eyebrow">Pricing</p>
         <h1>{content.h1}</h1>
-        <p className="ss-lead">{inlineText(content.heroText ?? "", resolveHref("/", config.routes))}</p>
+        <p className="ss-lead">{renderCopy(content.heroText ?? "")}</p>
       </Section>
 
       {plans ? (
         <Section labelledBy="plans-title">
           <SectionHead title={plans.title} lead={plans.body} id="plans-title" />
           <Grid columns={3}>
-            {plans.items.map((item) => (
+            {(plans.items ?? []).map((item) => (
               <Point key={item.title} title={item.title}>
                 <p>{renderCopy(item.body)}</p>
                 <p className="ss-plan-soon">Coming soon — this site launches free first. Nothing to buy today.</p>

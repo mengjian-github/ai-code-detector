@@ -98,7 +98,11 @@ const NARRATION = /\b(the|this|that|these|those|we|you|i|it|here|then|now|first|
  * structures, naming patterns. Each points at the real line the visitor can
  * open in their editor.
  */
-export function detect(source: string, language: DetectorLanguage = "unknown"): Detection {
+/** How thoroughly to look. "standard" flags the clear patterns; "strict" also
+ *  flags the subtle ones (the same rules at a lower threshold). */
+export type DetectorLevel = "standard" | "strict";
+
+export function detect(source: string, language: DetectorLanguage = "unknown", level: DetectorLevel = "standard"): Detection {
   const trimmed = source.replace(/\s+$/, "");
   const { code, commentCount } = stripComments(trimmed);
   const lines = code.length;
@@ -119,7 +123,8 @@ export function detect(source: string, language: DetectorLanguage = "unknown"): 
     if (commentText && NARRATION.test(commentText)) narrating.push(i + 1);
   }
   const density = lines > 0 ? commentCount / lines : 0;
-  if (narrating.length > 0 || density >= 0.3) {
+  const densityThreshold = level === "strict" ? 0.2 : 0.3;
+  if (narrating.length > 0 || density >= densityThreshold) {
     const at = narrating[0] ?? firstCommentLine(trimmed);
     signals.push({
       name: "comment-patterns",
@@ -157,7 +162,8 @@ export function detect(source: string, language: DetectorLanguage = "unknown"): 
     for (let b = a + 1; b < decls.length; b += 1) {
       if (decls[a].kind !== decls[b].kind) continue;
       const similarity = bodySimilarity(decls[a].body, decls[b].body);
-      if (similarity >= 0.8 && decls[a].body.split("\n").length >= 3) pairs.push({ a, b, similarity });
+      const minBody = level === "strict" ? 2 : 3;
+      if (similarity >= (level === "strict" ? 0.7 : 0.8) && decls[a].body.split("\n").length >= minBody) pairs.push({ a, b, similarity });
     }
   }
   if (pairs.length > 0) {
@@ -183,7 +189,8 @@ export function detect(source: string, language: DetectorLanguage = "unknown"): 
     methodEnds.push({ line: end, name: d.name, span: bodyLines.length });
   }
   const verbose = decls.filter((d) => /^(get|set|is|has|with)[A-Z]|Data|Info|Details|Manager|Helper|Impl$/.test(d.name));
-  if (methodEnds.length > 0 && (verbose.length > 0 || methodEnds.some((m) => m.span >= 4))) {
+  const spanThreshold = level === "strict" ? 3 : 4;
+  if (methodEnds.length > 0 && (verbose.length > 0 || methodEnds.some((m) => m.span >= spanThreshold))) {
     const anchor = methodEnds[0];
     signals.push({
       name: "naming-patterns",
@@ -196,7 +203,7 @@ export function detect(source: string, language: DetectorLanguage = "unknown"): 
     if (!counterexample) counterexample = `Long methods appear in hand-written code too — a parser or a layout routine earns them. The naming is the tell here, not the length alone.`;
   }
 
-  const score = Math.min(10, Math.round((signals.length / 3) * 7 + (density >= 0.3 ? 2 : 0) + (pairs.length >= 2 ? 1 : 0)));
+  const score = Math.min(10, Math.round((signals.length / 3) * 7 + (density >= densityThreshold ? 2 : 0) + (pairs.length >= 2 ? 1 : 0)));
   let verdict: Detection["verdict"] = "ai";
   if (signals.length === 0) verdict = lines < 8 || tokens < 30 ? "inconclusive" : "inconclusive";
   if (signals.length > 0 && score < 3) verdict = "inconclusive";
@@ -228,10 +235,10 @@ function bodySimilarity(a: string, b: string): number {
 }
 
 /** Run the analysis on pasted text; the caller's language only narrows it. */
-export function analyze(source: string, language: DetectorLanguage = "unknown"): DetectionOutcome {
+export function analyze(source: string, language: DetectorLanguage = "unknown", level: DetectorLevel = "standard"): DetectionOutcome {
   if (!source.trim()) return { ok: false, error: "Paste code to analyze" };
   try {
-    return { ok: true, detection: detect(source, language) };
+    return { ok: true, detection: detect(source, language, level) };
   } catch {
     return { ok: false, error: "That code could not be read" };
   }

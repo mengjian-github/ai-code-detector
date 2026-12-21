@@ -14,10 +14,11 @@ _(none yet)_
 _(none yet)_
 
 ## Product decisions
-_(none yet)_
+- 2026-12-21 · Maker chose build: The version compiles and deploys: `next build` (including tsc type-check and RSC graph) passes with zero TypeScript errors and zero "export doesn't exist" error — why: The build check failed at the code layer, not the plan or design layer: all 13+ blocking lines are TypeScript/RSC compile errors inside four components (CodeDetectorTool, PricingPage, HomePage, StaticShellPage) — properties read off types t (from run_a4de3919-691)
 
 ## Open issues
 _(none yet)_
 
 ## Lessons
+- 2026-12-21 · 2026-12 版本因约 45 个 TS 编译错误未部署：CodeDetectorTool 的 Signal/Detection 字段与类型不符、state 变量重复声明、缺 ENTRY_OFFER/PRO_TIER/fmtMoney 定义、PricingPage 引入 lib/content 不存在的 inlineText；工程师轮次用尽时是"代码写了一半"而不是计划问题。 — why: build_check 全部 13+ 阻塞行都是这四个组件的 TS/RSC 编译错误；计划文件中搜不到这些标识符，说明是代码层缺陷，build 一次修复即可，无需上游重做。 (from run_a4de3919-691)
 - 2026-12-21 · check_design 的 components（primary/secondary/not-ready/upload/input/select/slider）检查不读契约里的 components 字段，只认 prose 正文里带这些英文短语的控件小节；契约字段照写但必须同时在 prose 里写一节英文控件状态说明才能通过。 — why: AI Code Detector 设计阶段三轮 check 均报 components 缺失，契约内补别名无效；在 prose 加「Components（控件与状态）」英文小节后立即通过（2026-12）。 (from run_cc205f3f-57d-design)

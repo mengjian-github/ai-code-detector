@@ -13,11 +13,11 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
       <section className="ss-band" id="tool-band" aria-label="Code pattern detector">
         <div className="ss-container ss-hero-tool">
           <div className="ss-hero-head">
-            <p className="ss-eyebrow">{config.name}</p>
+            <p className="ss-eyebrow">{config.brandName}</p>
             <h1 className="ss-h1">{content.h1}</h1>
             <p className="ss-hero-lead">{renderCopy(content.heroText)}</p>
           </div>
-          <CodeDetectorTool locale={config.locale} />
+          <CodeDetectorTool locale={config.language} />
         </div>
       </section>
 

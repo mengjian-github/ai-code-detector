@@ -1,1 +1,8 @@
-{}
+{
+  "/images/slots/home-hero.png": {
+    "src": "/images/derived/share/slots/home-hero.921da16e.1200x630.jpg",
+    "width": 1200,
+    "height": 630,
+    "sha": "921da16eb4061a1694bcb226744c4a7b5c2bfbb165293ddcb953c26fe254b8fc"
+  }
+}

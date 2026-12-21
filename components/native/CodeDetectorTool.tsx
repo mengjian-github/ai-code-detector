@@ -15,7 +15,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ToolFrame, PrimaryAction } from "@/components/Layout";
-import type { SiteLocale } from "@/lib/site-config";
 import { uiStringsFor, type UiStrings, type VerdictKey } from "@/lib/ui-strings";
 
 /** The tool's own view of the strings: every key it reads is a plain string, except the
@@ -30,6 +29,12 @@ type ToolStrings = Record<string, string> & {
   footerRights: (year: number) => string;
 };
 import { analyze, type Detection, type Signal } from "@/lib/detector";
+import { ENTRY_OFFER, TIERS, type EntryOffer, type Tier } from "@/lib/pricing";
+
+/* ── the site's own pricing facts (content/pricing.json via lib/pricing.ts) ──
+ * The result's "Next step" card states the plan this free check leads to. */
+const PRO_TIER: Tier = TIERS.pro;
+const fmtMoney = (n: number) => (Number.isInteger(n) ? `$${n}` : `$${n.toFixed(2)}`);
 
 /* ── local shapes ─────────────────────────────────────────────────────── */
 
@@ -134,19 +139,19 @@ function verdictBadge(v: Detection["verdict"], t: ToolStrings): string {
 }
 
 function signalTitle(s: Signal, t: ToolStrings): string {
-  if (s.type === "comment") return t.signalComment;
-  if (s.type === "repeated") return t.signalRepeated;
+  if (s.name === "comment") return t.signalComment;
+  if (s.name === "repeated") return t.signalRepeated;
   return t.signalNaming;
 }
 
 function signalDetail(s: Signal, t: ToolStrings): string {
-  if (s.type === "comment") return t.signalCommentDetail;
-  if (s.type === "repeated") return t.signalRepeatedDetail;
+  if (s.name === "comment") return t.signalCommentDetail;
+  if (s.name === "repeated") return t.signalRepeatedDetail;
   return t.signalNamingDetail;
 }
 
-function signalWeight(s: Signal, t: ToolStrings): string {
-  return `${s.weight} / ${t.ofTen}`;
+function signalWeight(_s: Signal, t: ToolStrings): string {
+  return t.ofTen;
 }
 
 function linesLabel(lines: readonly number[], t: ToolStrings): string {
@@ -155,8 +160,8 @@ function linesLabel(lines: readonly number[], t: ToolStrings): string {
   return parts.length > 4 ? `${parts.slice(0, 4).join(", ")} +${parts.length - 4}` : parts.join(", ");
 }
 
-/** Build the excerpt the verdict is painted on: the lines the signals anchored to,
- *  plus the lines they point at, in file order, capped so the result stays scannable. */
+/** Build the excerpt the verdict is painted on: the anchor lines the signals
+ *  report, plus their neighbours, in file order, capped so the result stays scannable. */
 function buildExcerpt(source: string, detection: Detection): ExcerptLine[] {
   const all = source.split(/\r\n|\r|\n/);
   const flagged = new Set<number>();
@@ -164,11 +169,7 @@ function buildExcerpt(source: string, detection: Detection): ExcerptLine[] {
   for (const s of detection.signals) {
     for (const l of s.lines) {
       if (l >= 1 && l <= all.length) flagged.add(l);
-      if (s.pointsAt && s.pointsAt >= 1 && s.pointsAt <= all.length) flagged.add(s.pointsAt);
-      if (s.type === "comment" && s.pointsAt && !notes.has(s.pointsAt)) {
-        notes.set(s.pointsAt, "narrating comment above this line");
-      }
-      if (s.type === "repeated") {
+      if (s.name === "repeated") {
         notes.set(s.lines[0] ?? 0, "twin of the declaration below");
         notes.set(s.lines[1] ?? 0, "twin of the declaration above");
       }
@@ -197,11 +198,22 @@ function buildExcerpt(source: string, detection: Detection): ExcerptLine[] {
 /* ── the component ────────────────────────────────────────────────────── */
 
 interface Props {
-  locale: SiteLocale;
+  /** The site's language code; uiStringsFor picks the dictionary from it. */
+  locale: string;
 }
 
 export default function CodeDetectorTool({ locale }: Props) {
   const t = useMemo(() => uiStringsFor(locale) as ToolStrings, [locale]);
+
+  const stageStrings = useMemo(
+    () => ({
+      stripping: t.stageStripping ?? "Stripping comments",
+      signals: t.stageSignals ?? "Reading the signals",
+      weighing: t.stageWeighing ?? "Weighing the score",
+      done: t.stageDone ?? "Building the verdict",
+    }),
+    [t],
+  );
 
   const [source, setSource] = useState("");
   const [fileName, setFileName] = useState<string | null>(null);
@@ -312,7 +324,6 @@ export default function CodeDetectorTool({ locale }: Props) {
     setPhase("working");
     setError(null);
     setProgress(0);
-    setStageLabel(t.stageStripping);
     setDetection(null);
     setExcerpt([]);
     setCopied(false);
@@ -366,7 +377,6 @@ export default function CodeDetectorTool({ locale }: Props) {
     timers.current.push(window.setTimeout(tick, 40));
   };
 
-  const [stageLabel, setStageLabel] = useState(t.stageStripping);
   const onPrimary = (e: React.MouseEvent) => {
     // Not-ready answers by pointing at what is missing, the way the primary rule gives.
     if (!ready) {
@@ -379,6 +389,7 @@ export default function CodeDetectorTool({ locale }: Props) {
   };
   /* ── the result's own actions ── */
 
+  /* The engine's own view of the job, while it runs (P10: stage + progress together). */
   const stage = stageLabel ?? t.stageStripping;
   const reportText = (): string => {
     if (!detection) return "";
@@ -388,8 +399,8 @@ export default function CodeDetectorTool({ locale }: Props) {
     lines.push(verdictHeadline(detection.verdict, t));
     lines.push(`${t.copyVerdict}: ${verdictBadge(detection.verdict, t)}`);
     lines.push(`${t.copyScore}: ${detection.score} / 10`);
-    lines.push(`${t.copyLines}: ${detection.lineCount}`);
-    lines.push(`${t.copyWords}: ${detection.wordCount}`);
+    lines.push(`${t.copyLines}: ${detection.lines}`);
+    lines.push(`${t.copyWords}: ${detection.tokens}`);
     lines.push(`${t.copyLanguage}: ${detection.language}`);
     lines.push("");
     lines.push(t.copySignals);
@@ -444,7 +455,6 @@ export default function CodeDetectorTool({ locale }: Props) {
 
   const primaryLabel = phase === "working" ? t.btnWorking : phase === "result" ? t.btnRunAgain : t.btnRun;
   const primaryBusy = phase === "working";
-  const ready = source.trim().length > 0 && phase !== "working";
 
   const gutterLines = useMemo(() => {
     const n = Math.max(lineCount, phase === "idle" && !source ? 12 : 0);
@@ -458,7 +468,7 @@ export default function CodeDetectorTool({ locale }: Props) {
       label={t.toolLabel}
       className="tool-frame--detector"
       state={phase}
-      error={phase === "error" ? (error === "analysis_error" ? "analysis_error" : error) : undefined}
+      error={phase === "error" ? (error === "analysis_error" ? "analysis_error" : error ?? undefined) : undefined}
     >
       <div className="tool-root" data-capability="code-pattern-detector" data-operation="run" data-state={phase}>
         {/* ── input: one surface, one order ── */}
@@ -548,10 +558,7 @@ export default function CodeDetectorTool({ locale }: Props) {
               data-state={phase}
               onClick={run}
               disabled={phase === "working"}
-              variant={phase === "working" ? "loading" : "primary"}
-              aria-disabled={ready ? undefined : true}
-              data-ready={ready}
-              aria-describedby={ready ? undefined : "detector-primary-hint"}
+              hint={ready ? undefined : t.primaryHintWait}
             >
               {primaryLabel}
             </PrimaryAction>
@@ -659,10 +666,10 @@ export default function CodeDetectorTool({ locale }: Props) {
 
               <div className="result-stats">
                 <span>
-                  {t.copyLines}: <strong>{detection.lineCount}</strong>
+                  {t.copyLines}: <strong>{detection.lines}</strong>
                 </span>
                 <span>
-                  {t.copyWords}: <strong>{detection.wordCount}</strong>
+                  {t.copyWords}: <strong>{detection.tokens}</strong>
                 </span>
                 <span>
                   {t.copyLanguage}: <strong>{detection.language}</strong>
@@ -678,7 +685,7 @@ export default function CodeDetectorTool({ locale }: Props) {
                 ) : (
                   <ul className="signal-list">
                     {detection.signals.map((s, i) => (
-                      <li key={`${s.type}-${i}`}>
+                      <li key={`${s.name}-${i}`}>
                         <div className="signal-list__head">
                           <span className="signal-list__name">{signalTitle(s, t)}</span>
                           <span className="signal-list__weight">{signalWeight(s, t)}</span>

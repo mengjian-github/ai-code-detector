@@ -23,8 +23,8 @@ function isActive(href: string, currentPath: string): boolean {
 export function SiteHeader({ config, currentPath, path }: ChromeProps) {
   const pathname = usePathname();
   const activePath = currentPath ?? path ?? pathname ?? "/";
-  const brandLogo = (config as { brandLogo?: string }).brandLogo;
-  const nav = ((config as { nav?: { label: string; href: string }[] }).nav ?? []);
+  const brandLogo = config.brandLogo;
+  const nav = config.nav ?? [];
   return (
     <header className="ss-header">
       <SiteEvents />
@@ -61,9 +61,7 @@ export function SiteHeader({ config, currentPath, path }: ChromeProps) {
 
 /** The document footer: the owner's link groups, the note, the small print. */
 export function SiteFooter({ config }: ChromeProps) {
-  const groups = ((config as {
-    footerGroups?: { title: string; links: { label: string; href: string }[] }[];
-  }).footerGroups ?? []);
+  const groups = config.footerGroups ?? [];
   const note = (config as { footerNote?: string }).footerNote;
   return (
     <footer className="ss-footer">

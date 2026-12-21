@@ -2,17 +2,18 @@ import type { ReactNode } from "react";
 import type { NativeRouteProps } from "./registry";
 import { PageShell } from "./PageShell";
 import { Section, SectionHead, Point } from "./page-parts";
+import { resolveHref } from "@/lib/content";
 
 type Item = { title?: string; body?: string };
 type Sec = { id?: string; title?: string; body?: string; items?: Item[] };
 
-function inline(body: string): ReactNode {
+function inline(body: string, routes: NativeRouteProps["config"]["routes"]): ReactNode {
   // The frozen copy uses markdown links [label](/path/).
   const parts = body.split(/(\[[^\]]+\]\([^)]+\))/g);
   return parts.map((part, i) => {
     const m = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
     if (m) {
-      return <a key={i} href={m[2]}>{m[1]}</a>;
+      return <a key={i} href={resolveHref(m[2], routes)}>{m[1]}</a>;
     }
     return <span key={i}>{part}</span>;
   });
@@ -26,9 +27,9 @@ export default function StaticShellPage({ route, content, config }: NativeRouteP
     <PageShell config={config} currentPath={route.path}>
       <section className="ss-band" aria-label={content.h1}>
         <div className="ss-container">
-          <p className="ss-eyebrow">{config.name}</p>
+          <p className="ss-eyebrow">{config.brandName}</p>
           <h1 className="ss-h1">{content.h1}</h1>
-          {content.heroText ? <p className="ss-hero-lead">{inline(content.heroText)}</p> : null}
+          {content.heroText ? <p className="ss-hero-lead">{inline(content.heroText, config.routes)}</p> : null}
           <div className="ss-closing-action">
             <a className="btn btn--secondary" href="/">Back to the detector</a>
           </div>
@@ -37,13 +38,13 @@ export default function StaticShellPage({ route, content, config }: NativeRouteP
       {sections.map((section, index) => (
         <Section key={section.id ?? index} labelledBy={`sec-${index}`}>
           <SectionHead eyebrow={String(index + 1).padStart(2, "0")} title={section.title ?? ""} id={`sec-${index}`} />
-          {section.body ? <p className="ss-lead">{inline(section.body)}</p> : null}
+          {section.body ? <p className="ss-lead">{inline(section.body, config.routes)}</p> : null}
           {section.items?.length ? (
             <ol className="ss-points">
               {section.items.map((item, i) => (
                 <li key={i}>
                   <Point index={String(i + 1).padStart(2, "0")} title={item.title ?? ""}>
-                    {item.body ? <span>{inline(item.body)}</span> : null}
+                    {item.body ? <span>{inline(item.body, config.routes)}</span> : null}
                   </Point>
                 </li>
               ))}
@@ -58,7 +59,7 @@ export default function StaticShellPage({ route, content, config }: NativeRouteP
             {faq.map((item) => (
               <details key={item.question} className="ss-faq-item">
                 <summary>{item.question}</summary>
-                <p>{inline(item.answer)}</p>
+                <p>{inline(item.answer, config.routes)}</p>
               </details>
             ))}
           </div>

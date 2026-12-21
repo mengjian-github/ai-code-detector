@@ -6,734 +6,308 @@
   "language": "en",
   "locales": [],
   "routes": [
-  {
-    "path": "/",
-    "contentKey": "home",
-    "title": "AI Code Detector — Check Code for AI Patterns, Free & Private",
-    "description": "Paste Python, JavaScript, or Java and get line-level evidence of AI-written patterns. Runs in your browser — no code upload, no sign-up, free.",
-    "index": true,
-    "canonical": "/",
-    "navLabel": "AI Code Detector",
-    "role": "home",
-    "routeArchetype": "home_tool",
-    "indexPolicy": "index",
-    "publicExposure": true,
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/",
-    "coverageMode": "direct_screen",
-    "representativeScreenId": null,
-    "designIrHash": "f0b028b95c7dfffa8755274ca231d12c2234b7d34cee4a1bf3c8c30298126562",
-    "requiredStates": [
-      "empty",
-      "selected_or_uploaded",
-      "processing",
-      "success",
-      "validation_error",
-      "runtime_error",
-      "reset"
-    ],
-    "requiredActions": [
-      "select_or_upload",
-      "preview_source",
-      "start_or_confirm_processing",
-      "preview_result",
-      "download",
-      "replace_or_reset"
-    ],
-    "copyContractRef": "copy:2121187c3b455a582da6eca3dd89ae5d31610200ba6c7a60192ca25b21ce4e83",
-    "verdict": "not_applicable",
-    "lastModified": "2026-12-21"
-  },
-  {
-    "path": "/privacy/",
-    "contentKey": "privacy",
-    "title": "Privacy — AI Code Detector",
-    "description": "What AI Code Detector collects: nothing when you analyze code. Browser-only analysis means no code upload, and this page lists the few cases where data exists.",
-    "index": true,
-    "canonical": "/privacy/",
-    "navLabel": "Privacy",
-    "role": "legal",
-    "routeArchetype": "legal",
-    "indexPolicy": "index",
-    "publicExposure": true,
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/privacy/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "f6a116d10a86645d02d8e3dd6f612ee933e5b8bb7cf27ae194d926ea33f3accc",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_document",
-      "return_to_product"
-    ],
-    "copyContractRef": "copy:1677cc1746c1ac418e7aa221f52448ddbaebbb660dab03b46ff9d10d53e236ee",
-    "verdict": "not_applicable",
-    "lastModified": "2026-12-21"
-  },
-  {
-    "path": "/contact/",
-    "contentKey": "contact",
-    "title": "Contact — AI Code Detector",
-    "description": "Write to AI Code Detector about a wrong-looking result, a missing feature, a billing question, or a privacy request — through the message form on this page.",
-    "index": false,
-    "canonical": "/contact/",
-    "navLabel": "Contact",
-    "role": "contact",
-    "routeArchetype": "article_guide",
-    "indexPolicy": "noindex",
-    "publicExposure": true,
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/contact/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "77e304226cda8989780456f3f4635fdfde044531ab01a404791ee32cee255686",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_context",
-      "follow_contextual_cta"
-    ],
-    "copyContractRef": "copy:091fa8a0d6667a291d4419cb44e5c5682296cced8e69b2d447b6406ad86aa479",
-    "verdict": "not_applicable",
-    "lastModified": "2026-12-21"
-  },
-  {
-    "path": "/terms/",
-    "contentKey": "terms",
-    "title": "Terms of Use — AI Code Detector",
-    "description": "The terms for using AI Code Detector: what the service does, what it does not promise, and the rules for using it.",
-    "index": false,
-    "canonical": "/terms/",
-    "navLabel": "Terms",
-    "role": "legal",
-    "routeArchetype": "legal",
-    "indexPolicy": "noindex",
-    "publicExposure": true,
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/terms/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "a74480a6eef19894a3d3cdf5c2cc18cba9deb87e782501ccd5a17616d1b40cdf",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_document",
-      "return_to_product"
-    ],
-    "copyContractRef": "copy:df46271f5940c536f539a96947c9c33cf743805d49018ba7f3207202638c3d29",
-    "verdict": "not_applicable",
-    "lastModified": "2026-12-21"
-  },
-  {
-    "path": "/pricing/",
-    "contentKey": "pricing",
-    "title": "Pricing — AI Code Detector",
-    "description": "Plans for AI Code Detector: free browser checks, Pro and Studio subscriptions, one-time Compare Credits. Cancel anytime.",
-    "index": true,
-    "canonical": "/pricing/",
-    "navLabel": "Pricing",
-    "role": "pricing",
-    "routeArchetype": "pricing",
-    "indexPolicy": "index",
-    "publicExposure": true,
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/pricing/",
-    "coverageMode": "direct_screen",
-    "representativeScreenId": null,
-    "designIrHash": "56928fa852990d16fa585fc727f471466d12397db44e50e1e7b5faea44ab6f1d",
-    "requiredStates": [
-      "plans_ready",
-      "checkout_unavailable_or_removed"
-    ],
-    "requiredActions": [
-      "inspect_plan_limits",
-      "select_plan_or_contact"
-    ],
-    "copyContractRef": "copy:60f5a03cfb11729af09a6f37044fe99767693887957a66a201742e69ef9419ab",
-    "verdict": "not_applicable",
-    "lastModified": "2026-12-21"
-  },
-  {
-    "path": "/cookies/",
-    "contentKey": "cookies",
-    "title": "Cookie Policy — AI Code Detector",
-    "description": "Which cookies AI Code Detector uses, which it does not, and how to clear them.",
-    "index": false,
-    "canonical": "/cookies/",
-    "navLabel": "Cookie Policy — AI Code Detector",
-    "routeArchetype": "legal",
-    "indexPolicy": "noindex",
-    "publicExposure": true,
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/cookies/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "f85cb8c999497cae8719ba0a03f4a734921c94d0ac565f33ae9108aa6aca2e94",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_document",
-      "return_to_product"
-    ],
-    "copyContractRef": "copy:cf3d94bd2f40682672dc503437e0417dfb57676debeaf859aae77cbf00cbc1c7",
-    "verdict": "not_applicable",
-    "lastModified": "2026-12-21"
-  },
-  {
-    "path": "/refund/",
-    "contentKey": "refund",
-    "title": "Refund Policy — AI Code Detector",
-    "description": "How cancelling works on AI Code Detector and how to ask about a payment you have already made.",
-    "index": false,
-    "canonical": "/refund/",
-    "navLabel": "Refund Policy — AI Code Detector",
-    "routeArchetype": "legal",
-    "indexPolicy": "noindex",
-    "publicExposure": true,
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/refund/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "527796be55bc21eeb425c4beed8feee50d6a9e34ad103b11e58ebc397ab3e773",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_document",
-      "return_to_product"
-    ],
-    "copyContractRef": "copy:386a2c38d8abcaa8c744630bdfc66fa789ea8a8c6c1bc7c13216e9351f14f1f5",
-    "verdict": "not_applicable",
-    "lastModified": "2026-12-21"
-  }
-],
+    {
+      "path": "/",
+      "contentKey": "home",
+      "title": "AI Code Detector — Check Code for AI Patterns, Free & Private",
+      "description": "Paste Python, JavaScript, or Java and get line-level evidence of AI-written patterns. Runs in your browser — no code upload, no sign-up, free.",
+      "index": true,
+      "canonical": "/",
+      "navLabel": "AI Code Detector",
+      "role": "home",
+      "routeArchetype": "home_tool",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/",
+      "coverageMode": "direct_screen",
+      "representativeScreenId": null,
+      "designIrHash": "f0b028b95c7dfffa8755274ca231d12c2234b7d34cee4a1bf3c8c30298126562",
+      "requiredStates": [
+        "empty",
+        "selected_or_uploaded",
+        "processing",
+        "success",
+        "validation_error",
+        "runtime_error",
+        "reset"
+      ],
+      "requiredActions": [
+        "select_or_upload",
+        "preview_source",
+        "start_or_confirm_processing",
+        "preview_result",
+        "download",
+        "replace_or_reset"
+      ],
+      "copyContractRef": "copy:2121187c3b455a582da6eca3dd89ae5d31610200ba6c7a60192ca25b21ce4e83",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-21"
+    },
+    {
+      "path": "/privacy/",
+      "contentKey": "privacy",
+      "title": "Privacy — AI Code Detector",
+      "description": "What AI Code Detector collects: nothing when you analyze code. Browser-only analysis means no code upload, and this page lists the few cases where data exists.",
+      "index": true,
+      "canonical": "/privacy/",
+      "navLabel": "Privacy",
+      "role": "legal",
+      "routeArchetype": "legal",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/privacy/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "f6a116d10a86645d02d8e3dd6f612ee933e5b8bb7cf27ae194d926ea33f3accc",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:1677cc1746c1ac418e7aa221f52448ddbaebbb660dab03b46ff9d10d53e236ee",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-21"
+    },
+    {
+      "path": "/contact/",
+      "contentKey": "contact",
+      "title": "Contact — AI Code Detector",
+      "description": "Write to AI Code Detector about a wrong-looking result, a missing feature, a billing question, or a privacy request — through the message form on this page.",
+      "index": false,
+      "canonical": "/contact/",
+      "navLabel": "Contact",
+      "role": "contact",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "noindex",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/contact/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "77e304226cda8989780456f3f4635fdfde044531ab01a404791ee32cee255686",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:091fa8a0d6667a291d4419cb44e5c5682296cced8e69b2d447b6406ad86aa479",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-21"
+    },
+    {
+      "path": "/terms/",
+      "contentKey": "terms",
+      "title": "Terms of Use — AI Code Detector",
+      "description": "The terms for using AI Code Detector: what the service does, what it does not promise, and the rules for using it.",
+      "index": false,
+      "canonical": "/terms/",
+      "navLabel": "Terms",
+      "role": "legal",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/terms/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "a74480a6eef19894a3d3cdf5c2cc18cba9deb87e782501ccd5a17616d1b40cdf",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:df46271f5940c536f539a96947c9c33cf743805d49018ba7f3207202638c3d29",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-21"
+    },
+    {
+      "path": "/pricing/",
+      "contentKey": "pricing",
+      "title": "Pricing — AI Code Detector",
+      "description": "Plans for AI Code Detector: free browser checks, Pro and Studio subscriptions, one-time Compare Credits. Cancel anytime.",
+      "index": true,
+      "canonical": "/pricing/",
+      "navLabel": "Pricing",
+      "role": "pricing",
+      "routeArchetype": "pricing",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/pricing/",
+      "coverageMode": "direct_screen",
+      "representativeScreenId": null,
+      "designIrHash": "56928fa852990d16fa585fc727f471466d12397db44e50e1e7b5faea44ab6f1d",
+      "requiredStates": [
+        "plans_ready",
+        "checkout_unavailable_or_removed"
+      ],
+      "requiredActions": [
+        "inspect_plan_limits",
+        "select_plan_or_contact"
+      ],
+      "copyContractRef": "copy:60f5a03cfb11729af09a6f37044fe99767693887957a66a201742e69ef9419ab",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-21"
+    },
+    {
+      "path": "/cookies/",
+      "contentKey": "cookies",
+      "title": "Cookie Policy — AI Code Detector",
+      "description": "Which cookies AI Code Detector uses, which it does not, and how to clear them.",
+      "index": false,
+      "canonical": "/cookies/",
+      "navLabel": "Cookie Policy — AI Code Detector",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/cookies/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "f85cb8c999497cae8719ba0a03f4a734921c94d0ac565f33ae9108aa6aca2e94",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:cf3d94bd2f40682672dc503437e0417dfb57676debeaf859aae77cbf00cbc1c7",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-21"
+    },
+    {
+      "path": "/refund/",
+      "contentKey": "refund",
+      "title": "Refund Policy — AI Code Detector",
+      "description": "How cancelling works on AI Code Detector and how to ask about a payment you have already made.",
+      "index": false,
+      "canonical": "/refund/",
+      "navLabel": "Refund Policy — AI Code Detector",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/refund/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "527796be55bc21eeb425c4beed8feee50d6a9e34ad103b11e58ebc397ab3e773",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:386a2c38d8abcaa8c744630bdfc66fa789ea8a8c6c1bc7c13216e9351f14f1f5",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-21"
+    }
+  ],
   "nav": [
-  {
-    "label": "AI Code Detector",
-    "href": "/"
-  },
-  {
-    "label": "Pricing",
-    "href": "/pricing/"
-  }
-],
+    {
+      "label": "AI Code Detector",
+      "href": "/"
+    },
+    {
+      "label": "Pricing",
+      "href": "/pricing/"
+    }
+  ],
   "navGroups": [],
   "navMore": [],
   "design": {
-  "background": "#f2f3f5",
-  "surface": "#ffffff",
-  "text": "#15171c",
-  "accent": "#c2331f",
-  "font": "system-ui, sans-serif"
-},
-  "visual": {
-  "layoutArchetype": "",
-  "navigationModel": "",
-  "heroComposition": "",
-  "radiusFamily": "",
-  "buttonGeometry": "",
-  "surfaceTreatment": "",
-  "backgroundTexture": "",
-  "dataDisplay": "",
-  "iconLanguage": "",
-  "sectionSequence": [
-    "tool",
-    "how-it-works",
-    "limits",
-    "compare",
-    "start"
-  ],
-  "density": "comfortable",
-  "motion": "subtle",
-  "motionMotifs": [
-    "",
-    "",
-    ""
-  ],
-  "typeScale": 1.45,
-  "headingWeight": 650,
-  "headingCase": "none",
-  "contentMeasure": 68,
-  "maxWidth": 1160,
-  "colors": {
     "background": "#f2f3f5",
     "surface": "#ffffff",
     "text": "#15171c",
     "accent": "#c2331f",
-    "secondary": "#5a6170",
-    "gradient": {
-      "angle": 165,
-      "from": "#ecdcdb",
-      "to": "#e4b9b5"
+    "font": "system-ui, sans-serif"
+  },
+  "visual": {
+    "layoutArchetype": "",
+    "navigationModel": "",
+    "heroComposition": "",
+    "radiusFamily": "",
+    "buttonGeometry": "",
+    "surfaceTreatment": "",
+    "backgroundTexture": "",
+    "dataDisplay": "",
+    "iconLanguage": "",
+    "sectionSequence": [
+      "tool",
+      "how-it-works",
+      "limits",
+      "compare",
+      "start"
+    ],
+    "density": "comfortable",
+    "motion": "subtle",
+    "motionMotifs": [
+      "",
+      "",
+      ""
+    ],
+    "typeScale": 1.45,
+    "headingWeight": 650,
+    "headingCase": "none",
+    "contentMeasure": 68,
+    "maxWidth": 1160,
+    "colors": {
+      "background": "#f2f3f5",
+      "surface": "#ffffff",
+      "text": "#15171c",
+      "accent": "#c2331f",
+      "secondary": "#5a6170",
+      "gradient": {
+        "angle": 165,
+        "from": "#ecdcdb",
+        "to": "#e4b9b5"
+      },
+      "font": "'Red Hat Text','Helvetica Neue',Arial,sans-serif",
+      "headingFont": "'Red Hat Display','Helvetica Neue',Arial,sans-serif"
     },
-    "font": "'Red Hat Text','Helvetica Neue',Arial,sans-serif",
-    "headingFont": "'Red Hat Display','Helvetica Neue',Arial,sans-serif"
-  },
-  "variantDefaults": {
-    "hero": "",
-    "tool": "",
-    "cards": "",
-    "faq": "",
-    "table": "",
-    "media": "",
-    "actions": ""
-  },
-  "aestheticDirection": "",
-  "customDialect": {
-    "space": {
-      "related": 1,
-      "group": 1.15,
-      "section": 1.25
+    "variantDefaults": {
+      "hero": "",
+      "tool": "",
+      "cards": "",
+      "faq": "",
+      "table": "",
+      "media": "",
+      "actions": ""
     },
-    "headingTracking": "-0.01em",
-    "displayFloorBoost": 1.05,
-    "textureOpacity": 0,
-    "motion": {
-      "duration": 0.9,
-      "distance": 0.8,
-      "ease": "cubic-bezier(0.3,0,0.2,1)"
-    }
-  },
-  "firstScreenBrief": "",
-  "brandVoice": {
-    "headline": "A flag is a question, not a verdict.",
-    "lede": "Paste code, get the exact lines worth a second look — checked in your browser, never uploaded, free without an account."
-  },
-  "signatureObject": "",
-  "subjectInventory": []
-},
-  "composition": {
-  "root": {
-    "type": "shell",
-    "children": [
-      {
-        "type": "nav"
+    "aestheticDirection": "",
+    "customDialect": {
+      "space": {
+        "related": 1,
+        "group": 1.15,
+        "section": 1.25
       },
-      {
-        "type": "stack",
-        "variant": "朱红整场首屏带：页眉以下铺满 #C2331F，白色工作台是唯一的大物件",
-        "children": [
-          {
-            "type": "hero",
-            "variant": "一行紧凑白色 H1，贴左内容边，读作工具题名；无导语、徽章或图片",
-            "emphasis": "lead"
-          },
-          {
-            "type": "tool",
-            "variant": "一整块白色工作台横贯内容宽度：带行号栏的空粘贴编辑器、语言选择、一颗实心 Analyze 与安静的 Try a samp",
-            "source": "tool",
-            "capability": "code-pattern-detector"
-          },
-          {
-            "type": "toast",
-            "variant": "工作台底边一行 role=status 活文本，报阶段与错误，不做胶囊"
-          }
-        ]
-      },
-      {
-        "type": "row",
-        "variant": "左窄栏标题 + 右宽内容",
-        "children": [
-          {
-            "type": "group",
-            "span": 3,
-            "children": [
-              {
-                "type": "prose",
-                "source": "how-it-works"
-              }
-            ]
-          },
-          {
-            "type": "group",
-            "span": 9,
-            "children": [
-              {
-                "type": "steps",
-                "variant": "分析的四步，普通数字在左窄列",
-                "source": "how-it-works"
-              },
-              {
-                "type": "media",
-                "variant": "/images/slots/home-hero.png 作署名配图：抽象行号栏批注图，图注在下",
-                "source": "how-it-works"
-              },
-              {
-                "type": "table",
-                "variant": "信号表：信号、看什么、反例；手机重排为带标签行卡",
-                "source": "how-it-works"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "type": "row",
-        "children": [
-          {
-            "type": "group",
-            "span": 3,
-            "children": [
-              {
-                "type": "prose",
-                "source": "limits"
-              }
-            ]
-          },
-          {
-            "type": "group",
-            "span": 9,
-            "children": [
-              {
-                "type": "cards",
-                "variant": "限制与误报的无框题文组",
-                "source": "limits"
-              },
-              {
-                "type": "row",
-                "children": [
-                  {
-                    "type": "media",
-                    "variant": "署名附注图一：开源检测器仓库的官方分享图",
-                    "source": "limits",
-                    "span": 6
-                  }
-                ]
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "type": "row",
-        "children": [
-          {
-            "type": "group",
-            "span": 3,
-            "children": [
-              {
-                "type": "prose",
-                "source": "compare"
-              }
-            ]
-          },
-          {
-            "type": "group",
-            "span": 9,
-            "children": [
-              {
-                "type": "table",
-                "variant": "与百分比型检测器的对照表；手机重排为带标签行卡，不横向滚动",
-                "source": "compare",
-                "mobilePresentation": "cards"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "type": "row",
-        "children": [
-          {
-            "type": "group",
-            "span": 3,
-            "children": [
-              {
-                "type": "prose",
-                "source": "start"
-              }
-            ]
-          },
-          {
-            "type": "group",
-            "span": 9,
-            "children": [
-              {
-                "type": "actions",
-                "variant": "收尾只有一个带下划线的工具动词，href 指向 #tool，朱红收尾场上白字",
-                "source": "start"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "type": "footer"
+      "headingTracking": "-0.01em",
+      "displayFloorBoost": 1.05,
+      "textureOpacity": 0,
+      "motion": {
+        "duration": 0.9,
+        "distance": 0.8,
+        "ease": "cubic-bezier(0.3,0,0.2,1)"
       }
-    ]
-  }
-},
-  "routeCompositions": {
-  "/pricing/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero",
-          "variant": "一行页标题与冻结导语，贴左内容边"
-        },
-        {
-          "type": "cards",
-          "variant": "计划卡并排：月/年切换在卡组上方，推荐档用朱红顶边与唯一实心按钮",
-          "source": "plans"
-        },
-        {
-          "type": "table",
-          "variant": "功能对照表，推荐列浅底",
-          "source": "comparison",
-          "mobilePresentation": "cards"
-        },
-        {
-          "type": "gallery",
-          "variant": "三张买家场景照片并排，署名图注在下"
-        },
-        {
-          "type": "faq",
-          "variant": "单列问上答下折叠",
-          "source": "faq"
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
+    },
+    "firstScreenBrief": "",
+    "brandVoice": {
+      "headline": "A flag is a question, not a verdict.",
+      "lede": "Paste code, get the exact lines worth a second look — checked in your browser, never uploaded, free without an account."
+    },
+    "signatureObject": "",
+    "subjectInventory": []
   },
-  "/contact/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero",
-          "variant": "一行页标题，贴左内容边"
-        },
-        {
-          "type": "row",
-          "children": [
-            {
-              "type": "group",
-              "span": 7,
-              "children": [
-                {
-                  "type": "form",
-                  "variant": "白色表单卡：称呼（选填）、邮箱、信息与一颗实心发送按钮，状态行在按钮正下",
-                  "source": "write",
-                  "capability": "contact-message",
-                  "children": [
-                    {
-                      "type": "input",
-                      "label": "Your name (optional)",
-                      "name": "name",
-                      "placeholder": "Jane Doe"
-                    },
-                    {
-                      "type": "input",
-                      "label": "Your email",
-                      "name": "email",
-                      "placeholder": "you@example.com",
-                      "required": true,
-                      "inputType": "email"
-                    },
-                    {
-                      "type": "textarea",
-                      "label": "Your message",
-                      "name": "message",
-                      "placeholder": "What looks wrong, what you expected, or what is missing.",
-                      "required": true
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "group",
-              "span": 5,
-              "children": [
-                {
-                  "type": "prose",
-                  "source": "include"
-                },
-                {
-                  "type": "prose",
-                  "source": "not-help"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/privacy/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero",
-          "variant": "一行页标题与冻结导语，贴左内容边"
-        },
-        {
-          "type": "stack",
-          "children": [
-            {
-              "type": "prose",
-              "source": "code"
-            },
-            {
-              "type": "prose",
-              "source": "data"
-            },
-            {
-              "type": "prose",
-              "source": "processors"
-            },
-            {
-              "type": "prose",
-              "source": "retention"
-            },
-            {
-              "type": "prose",
-              "source": "rights"
-            }
-          ]
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/terms/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero",
-          "variant": "一行页标题与冻结导语，贴左内容边"
-        },
-        {
-          "type": "stack",
-          "children": [
-            {
-              "type": "prose",
-              "source": "what-the-service-does"
-            },
-            {
-              "type": "prose",
-              "source": "no-guarantee"
-            },
-            {
-              "type": "prose",
-              "source": "acceptable-use"
-            },
-            {
-              "type": "prose",
-              "source": "accounts-payments"
-            },
-            {
-              "type": "prose",
-              "source": "no-affiliation"
-            },
-            {
-              "type": "prose",
-              "source": "changes"
-            }
-          ]
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/cookies/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero",
-          "variant": "一行页标题与冻结导语，贴左内容边"
-        },
-        {
-          "type": "stack",
-          "children": [
-            {
-              "type": "prose",
-              "source": "cookies-we-use"
-            },
-            {
-              "type": "prose",
-              "source": "what-we-do-not-store"
-            },
-            {
-              "type": "prose",
-              "source": "managing"
-            }
-          ]
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/refund/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero",
-          "variant": "一行页标题与冻结导语，贴左内容边"
-        },
-        {
-          "type": "stack",
-          "children": [
-            {
-              "type": "prose",
-              "source": "cancelling"
-            },
-            {
-              "type": "prose",
-              "source": "asking-for-a-refund"
-            },
-            {
-              "type": "prose",
-              "source": "what-to-include"
-            }
-          ]
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/": {
+  "composition": {
     "root": {
       "type": "shell",
       "children": [
@@ -893,543 +467,997 @@
         }
       ]
     }
-  }
-},
+  },
+  "routeCompositions": {
+    "/pricing/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "variant": "一行页标题与冻结导语，贴左内容边"
+          },
+          {
+            "type": "cards",
+            "variant": "计划卡并排：月/年切换在卡组上方，推荐档用朱红顶边与唯一实心按钮",
+            "source": "plans"
+          },
+          {
+            "type": "table",
+            "variant": "功能对照表，推荐列浅底",
+            "source": "comparison",
+            "mobilePresentation": "cards"
+          },
+          {
+            "type": "gallery",
+            "variant": "三张买家场景照片并排，署名图注在下"
+          },
+          {
+            "type": "faq",
+            "variant": "单列问上答下折叠",
+            "source": "faq"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/contact/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "variant": "一行页标题，贴左内容边"
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 7,
+                "children": [
+                  {
+                    "type": "form",
+                    "variant": "白色表单卡：称呼（选填）、邮箱、信息与一颗实心发送按钮，状态行在按钮正下",
+                    "source": "write",
+                    "capability": "contact-message",
+                    "children": [
+                      {
+                        "type": "input",
+                        "label": "Your name (optional)",
+                        "name": "name",
+                        "placeholder": "Jane Doe"
+                      },
+                      {
+                        "type": "input",
+                        "label": "Your email",
+                        "name": "email",
+                        "placeholder": "you@example.com",
+                        "required": true,
+                        "inputType": "email"
+                      },
+                      {
+                        "type": "textarea",
+                        "label": "Your message",
+                        "name": "message",
+                        "placeholder": "What looks wrong, what you expected, or what is missing.",
+                        "required": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "group",
+                "span": 5,
+                "children": [
+                  {
+                    "type": "prose",
+                    "source": "include"
+                  },
+                  {
+                    "type": "prose",
+                    "source": "not-help"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/privacy/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "variant": "一行页标题与冻结导语，贴左内容边"
+          },
+          {
+            "type": "stack",
+            "children": [
+              {
+                "type": "prose",
+                "source": "code"
+              },
+              {
+                "type": "prose",
+                "source": "data"
+              },
+              {
+                "type": "prose",
+                "source": "processors"
+              },
+              {
+                "type": "prose",
+                "source": "retention"
+              },
+              {
+                "type": "prose",
+                "source": "rights"
+              }
+            ]
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/terms/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "variant": "一行页标题与冻结导语，贴左内容边"
+          },
+          {
+            "type": "stack",
+            "children": [
+              {
+                "type": "prose",
+                "source": "what-the-service-does"
+              },
+              {
+                "type": "prose",
+                "source": "no-guarantee"
+              },
+              {
+                "type": "prose",
+                "source": "acceptable-use"
+              },
+              {
+                "type": "prose",
+                "source": "accounts-payments"
+              },
+              {
+                "type": "prose",
+                "source": "no-affiliation"
+              },
+              {
+                "type": "prose",
+                "source": "changes"
+              }
+            ]
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/cookies/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "variant": "一行页标题与冻结导语，贴左内容边"
+          },
+          {
+            "type": "stack",
+            "children": [
+              {
+                "type": "prose",
+                "source": "cookies-we-use"
+              },
+              {
+                "type": "prose",
+                "source": "what-we-do-not-store"
+              },
+              {
+                "type": "prose",
+                "source": "managing"
+              }
+            ]
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/refund/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "variant": "一行页标题与冻结导语，贴左内容边"
+          },
+          {
+            "type": "stack",
+            "children": [
+              {
+                "type": "prose",
+                "source": "cancelling"
+              },
+              {
+                "type": "prose",
+                "source": "asking-for-a-refund"
+              },
+              {
+                "type": "prose",
+                "source": "what-to-include"
+              }
+            ]
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "stack",
+            "variant": "朱红整场首屏带：页眉以下铺满 #C2331F，白色工作台是唯一的大物件",
+            "children": [
+              {
+                "type": "hero",
+                "variant": "一行紧凑白色 H1，贴左内容边，读作工具题名；无导语、徽章或图片",
+                "emphasis": "lead"
+              },
+              {
+                "type": "tool",
+                "variant": "一整块白色工作台横贯内容宽度：带行号栏的空粘贴编辑器、语言选择、一颗实心 Analyze 与安静的 Try a samp",
+                "source": "tool",
+                "capability": "code-pattern-detector"
+              },
+              {
+                "type": "toast",
+                "variant": "工作台底边一行 role=status 活文本，报阶段与错误，不做胶囊"
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "variant": "左窄栏标题 + 右宽内容",
+            "children": [
+              {
+                "type": "group",
+                "span": 3,
+                "children": [
+                  {
+                    "type": "prose",
+                    "source": "how-it-works"
+                  }
+                ]
+              },
+              {
+                "type": "group",
+                "span": 9,
+                "children": [
+                  {
+                    "type": "steps",
+                    "variant": "分析的四步，普通数字在左窄列",
+                    "source": "how-it-works"
+                  },
+                  {
+                    "type": "media",
+                    "variant": "/images/slots/home-hero.png 作署名配图：抽象行号栏批注图，图注在下",
+                    "source": "how-it-works"
+                  },
+                  {
+                    "type": "table",
+                    "variant": "信号表：信号、看什么、反例；手机重排为带标签行卡",
+                    "source": "how-it-works"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 3,
+                "children": [
+                  {
+                    "type": "prose",
+                    "source": "limits"
+                  }
+                ]
+              },
+              {
+                "type": "group",
+                "span": 9,
+                "children": [
+                  {
+                    "type": "cards",
+                    "variant": "限制与误报的无框题文组",
+                    "source": "limits"
+                  },
+                  {
+                    "type": "row",
+                    "children": [
+                      {
+                        "type": "media",
+                        "variant": "署名附注图一：开源检测器仓库的官方分享图",
+                        "source": "limits",
+                        "span": 6
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 3,
+                "children": [
+                  {
+                    "type": "prose",
+                    "source": "compare"
+                  }
+                ]
+              },
+              {
+                "type": "group",
+                "span": 9,
+                "children": [
+                  {
+                    "type": "table",
+                    "variant": "与百分比型检测器的对照表；手机重排为带标签行卡，不横向滚动",
+                    "source": "compare",
+                    "mobilePresentation": "cards"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 3,
+                "children": [
+                  {
+                    "type": "prose",
+                    "source": "start"
+                  }
+                ]
+              },
+              {
+                "type": "group",
+                "span": 9,
+                "children": [
+                  {
+                    "type": "actions",
+                    "variant": "收尾只有一个带下划线的工具动词，href 指向 #tool，朱红收尾场上白字",
+                    "source": "start"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    }
+  },
   "capabilities": [
-  {
-    "id": "contact-message",
-    "title": "Message the site owner",
-    "summary": "Delivers the contact form's message to the owner's monitored mailbox over HTTPS; the form reports sent or failed inline.",
-    "operation": "text-transform",
-    "params": {
-      "pipeline": [
-        "strip-html",
-        "trim"
-      ]
-    },
-    "execution": "client",
-    "privacy": "in-browser",
-    "privacyNote": "The message travels over HTTPS to the owner's mailbox; nothing is stored on this site, logged or used for analytics.",
-    "inputs": [
-      {
-        "id": "name",
-        "kind": "text",
-        "label": "Your name (optional)"
+    {
+      "id": "contact-message",
+      "title": "Message the site owner",
+      "summary": "Delivers the contact form's message to the owner's monitored mailbox over HTTPS; the form reports sent or failed inline.",
+      "operation": "text-transform",
+      "params": {
+        "pipeline": [
+          "strip-html",
+          "trim"
+        ]
       },
-      {
-        "id": "email",
-        "kind": "text",
-        "label": "Your email",
-        "required": true
-      },
-      {
-        "id": "message",
-        "kind": "text",
-        "label": "Your message",
-        "required": true
-      }
-    ],
-    "outputs": [
-      {
-        "kind": "text",
-        "label": "Delivery status"
-      }
-    ],
-    "states": {
-      "idle": "Form ready",
-      "working": "Sending…",
-      "success": "Message sent — we usually reply within a few days.",
-      "error": "Sending failed — your message was kept; try again or write to the address shown on this page.",
-      "empty": "Fields are empty"
-    },
-    "validation": [
-      {
-        "id": "email-format",
-        "rule": "email looks like an address",
-        "message": "Enter an email we can reply to."
-      },
-      {
-        "id": "message-length",
-        "rule": "message is at least 10 characters",
-        "message": "Tell us a little more so we can help."
-      }
-    ],
-    "limits": {
-      "maxInputBytes": 20000,
-      "notes": "One message per submission; no attachments."
-    },
-    "telemetry": [
-      "contact-message-run"
-    ]
-  }
-],
-  "toolSpecs": [
-  {
-    "id": "code-pattern-detector",
-    "title": "Code pattern detector",
-    "jtbd": "Analyze pasted Python, JavaScript/TypeScript, or Java source in the browser and return line-level evidence: flagged lines with explanation and counterexample, or an inconclusive state for short, mixed, minified, or boilerplate input.",
-    "inputs": [
-      {
-        "id": "source",
-        "kind": "text",
-        "label": "Your code",
-        "placeholder": "Paste your code here, or drop a plain-text file.",
-        "required": true,
-        "multiline": true,
-        "typical": {
+      "execution": "client",
+      "privacy": "in-browser",
+      "privacyNote": "The message travels over HTTPS to the owner's mailbox; nothing is stored on this site, logged or used for analytics.",
+      "inputs": [
+        {
+          "id": "name",
           "kind": "text",
-          "profile": "50-400 lines of Python, JavaScript/TypeScript or Java pasted from an editor, or a .py/.js/.ts/.java file under 64 KB"
+          "label": "Your name (optional)"
+        },
+        {
+          "id": "email",
+          "kind": "text",
+          "label": "Your email",
+          "required": true
+        },
+        {
+          "id": "message",
+          "kind": "text",
+          "label": "Your message",
+          "required": true
         }
-      }
+      ],
+      "outputs": [
+        {
+          "kind": "text",
+          "label": "Delivery status"
+        }
+      ],
+      "states": {
+        "idle": "Form ready",
+        "working": "Sending…",
+        "success": "Message sent — we usually reply within a few days.",
+        "error": "Sending failed — your message was kept; try again or write to the address shown on this page.",
+        "empty": "Fields are empty"
+      },
+      "validation": [
+        {
+          "id": "email-format",
+          "rule": "email looks like an address",
+          "message": "Enter an email we can reply to."
+        },
+        {
+          "id": "message-length",
+          "rule": "message is at least 10 characters",
+          "message": "Tell us a little more so we can help."
+        }
+      ],
+      "limits": {
+        "maxInputBytes": 20000,
+        "notes": "One message per submission; no attachments."
+      },
+      "telemetry": [
+        "contact-message-run"
+      ]
+    }
+  ],
+  "toolSpecs": [
+    {
+      "id": "code-pattern-detector",
+      "title": "Code pattern detector",
+      "jtbd": "Analyze pasted Python, JavaScript/TypeScript, or Java source in the browser and return line-level evidence: flagged lines with explanation and counterexample, or an inconclusive state for short, mixed, minified, or boilerplate input.",
+      "inputs": [
+        {
+          "id": "source",
+          "kind": "text",
+          "label": "Your code",
+          "placeholder": "Paste your code here, or drop a plain-text file.",
+          "required": true,
+          "multiline": true,
+          "typical": {
+            "kind": "text",
+            "profile": "50-400 lines of Python, JavaScript/TypeScript or Java pasted from an editor, or a .py/.js/.ts/.java file under 64 KB"
+          }
+        }
+      ],
+      "output": {
+        "label": "Line-level evidence",
+        "description": "A verdict line reading 'N lines flagged', then one row per signal: 'Line N' (JetBrains Mono, accent), the signal name (Repeated structures / Naming patterns / Comment patterns), a one-sentence explana"
+      },
+      "acceptance": [
+        {
+          "id": "python-comments",
+          "given": {
+            "source": "def get_user_data(user_id):\n    # Fetch the user data from the database\n    user = db.query(user_id)\n    # Check if the user exists\n    if user is None:\n        raise KeyError(user_id)\n    return user"
+          },
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "Line 3"
+            },
+            {
+              "kind": "contains",
+              "value": "Comment patterns"
+            },
+            {
+              "kind": "contains",
+              "value": "Counterexample"
+            },
+            {
+              "kind": "not-contains",
+              "value": "Inconclusive"
+            }
+          ],
+          "expectedState": "success"
+        },
+        {
+          "id": "js-repeated-structures",
+          "given": {
+            "source": "function parseA(input) {\n  const out = [];\n  for (const x of input) { if (x) out.push(x); }\n  return out;\n}\n\nfunction parseB(items) {\n  const res = [];\n  for (const it of items) { if (it) res.push(it); }\n  return res;\n}"
+          },
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "Line 1"
+            },
+            {
+              "kind": "contains",
+              "value": "Line 7"
+            },
+            {
+              "kind": "contains",
+              "value": "Repeated structures"
+            }
+          ],
+          "expectedState": "success"
+        },
+        {
+          "id": "java-naming",
+          "given": {
+            "source": "public class UserService {\n    public String getUserData(String userId) {\n        return repository.findById(userId);\n    }\n}"
+          },
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "Line 4"
+            },
+            {
+              "kind": "contains",
+              "value": "Naming patterns"
+            }
+          ],
+          "expectedState": "success"
+        },
+        {
+          "id": "short-inconclusive",
+          "given": {
+            "source": "x = 1\ny = x + 1"
+          },
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "Inconclusive"
+            }
+          ],
+          "expectedState": "success"
+        },
+        {
+          "id": "empty-error",
+          "given": {
+            "source": ""
+          },
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "Paste code to analyze"
+            }
+          ],
+          "expectedState": "error"
+        }
+      ],
+      "execution": "client",
+      "privacy": "in-browser",
+      "privacyNote": "Analysis runs entirely in the visitor's browser: the pasted source is read by the page's own static-analysis code and never uploaded, logged, persisted or sent to analytics. After load the tool works"
+    }
+  ],
+  "runtimeRequirements": {
+    "requiresCapability": true,
+    "requiredCapabilityOperations": [],
+    "toolPromises": [
+      "Analyze pasted Python, JavaScript/TypeScript, or Java source in the browser and return line-level evidence: flagged lines with explanation and counterexample, or an inconclusive state for short, mixed, minified, or boilerplate input."
     ],
-    "output": {
-      "label": "Line-level evidence",
-      "description": "A verdict line reading 'N lines flagged', then one row per signal: 'Line N' (JetBrains Mono, accent), the signal name (Repeated structures / Naming patterns / Comment patterns), a one-sentence explana"
-    },
-    "acceptance": [
-      {
-        "id": "python-comments",
-        "given": {
-          "source": "def get_user_data(user_id):\n    # Fetch the user data from the database\n    user = db.query(user_id)\n    # Check if the user exists\n    if user is None:\n        raise KeyError(user_id)\n    return user"
-        },
-        "expect": [
-          {
-            "kind": "contains",
-            "value": "Line 3"
-          },
-          {
-            "kind": "contains",
-            "value": "Comment patterns"
-          },
-          {
-            "kind": "contains",
-            "value": "Counterexample"
-          },
-          {
-            "kind": "not-contains",
-            "value": "Inconclusive"
-          }
-        ],
-        "expectedState": "success"
-      },
-      {
-        "id": "js-repeated-structures",
-        "given": {
-          "source": "function parseA(input) {\n  const out = [];\n  for (const x of input) { if (x) out.push(x); }\n  return out;\n}\n\nfunction parseB(items) {\n  const res = [];\n  for (const it of items) { if (it) res.push(it); }\n  return res;\n}"
-        },
-        "expect": [
-          {
-            "kind": "contains",
-            "value": "Line 1"
-          },
-          {
-            "kind": "contains",
-            "value": "Line 7"
-          },
-          {
-            "kind": "contains",
-            "value": "Repeated structures"
-          }
-        ],
-        "expectedState": "success"
-      },
-      {
-        "id": "java-naming",
-        "given": {
-          "source": "public class UserService {\n    public String getUserData(String userId) {\n        return repository.findById(userId);\n    }\n}"
-        },
-        "expect": [
-          {
-            "kind": "contains",
-            "value": "Line 4"
-          },
-          {
-            "kind": "contains",
-            "value": "Naming patterns"
-          }
-        ],
-        "expectedState": "success"
-      },
-      {
-        "id": "short-inconclusive",
-        "given": {
-          "source": "x = 1\ny = x + 1"
-        },
-        "expect": [
-          {
-            "kind": "contains",
-            "value": "Inconclusive"
-          }
-        ],
-        "expectedState": "success"
-      },
-      {
-        "id": "empty-error",
-        "given": {
-          "source": ""
-        },
-        "expect": [
-          {
-            "kind": "contains",
-            "value": "Paste code to analyze"
-          }
-        ],
-        "expectedState": "error"
-      }
-    ],
-    "execution": "client",
-    "privacy": "in-browser",
-    "privacyNote": "Analysis runs entirely in the visitor's browser: the pasted source is read by the page's own static-analysis code and never uploaded, logged, persisted or sent to analytics. After load the tool works"
-  }
-],
-  "runtimeRequirements": {"requiresCapability":true,"requiredCapabilityOperations":[],"toolPromises":["Analyze pasted Python, JavaScript/TypeScript, or Java source in the browser and return line-level evidence: flagged lines with explanation and counterexample, or an inconclusive state for short, mixed, minified, or boilerplate input."],"requiresAuth":true,"requiresBilling":false},
+    "requiresAuth": true,
+    "requiresBilling": false
+  },
   "publicSalesAllowed": false,
-  "freeFirstLaunch": {"reason":"no_domain","deferred":["own_domain","google_sign_in"]},
-  "runtimePrivacy": {"analytics":"aggregate","requiresConsent":false},
+  "runtimePrivacy": {
+    "analytics": "aggregate",
+    "requiresConsent": false
+  },
   "demandSelectionHash": "5c2d28f4323170802e61beffe26ed8b0b1434b81c779ca486f2a0107d3e46da4",
   "assetPlan": [
-  {
-    "path": "/images/slots/home-hero.png",
-    "subject": "Abstract editorial drawing: a line-numbered code page with three vermilion gutter flags marking three rows",
-    "purpose": "",
-    "alt": "Editorial drawing of a line-numbered code page; a slim vermilion bar marks three of the rows in the gutter",
-    "source": "https://images.pexels.com/photos/374559/pexels-photo-374559.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
-    "sourcePage": "https://www.pexels.com/photo/monitor-displaying-computer-application-374559/",
-    "license": "pexels-license",
-    "attribution": "Digital Buggu via Pexels",
-    "kind": "decorative",
-    "role": "hero-subject",
-    "route": "/",
-    "sectionId": null,
-    "recordKey": null,
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null,
-    "treatment": "Set as a wide editorial figure under the four steps, unframed, on the pale cold-grey ground; the drawing uses only the site's ink and vermilion so it reads as a",
-    "shape": "wide rectangle with the site's 16px radius",
-    "caption": "What a flag looks like: a slim red bar beside the line number, one per flagged row."
-  },
-  {
-    "path": "/images/official/og-2.jpg",
-    "subject": "FastReload/AICodeDetector: Detect whether code was ... share image",
-    "purpose": "",
-    "alt": "FastReload/AICodeDetector: Detect whether code was ... — official share image",
-    "source": "https://images.ctfassets.net/8aevphvgewt8/76epZKB2wF998m4e4bLLXn/c505f20b00ec70b88b1be5aec42c4be4/OG_image.jpg",
-    "sourcePage": "https://github.com/",
-    "license": "public-web-editorial-use",
-    "attribution": "github.com",
-    "kind": "factual",
-    "role": "section-media",
-    "route": "/",
-    "sectionId": "limits",
-    "recordKey": null,
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null,
-    "treatment": "Rendered as one of two small attributed figures at the foot of the limits section, column width, caption below in 14px; provenance sits in the caption, never la",
-    "caption": "The share image published on the FastReload/AICodeDetector GitHub repository page."
-  },
-  {
-    "path": "/images/official/og-4.png",
-    "subject": "AI Code Detection - Sectora Docs share image",
-    "purpose": "",
-    "alt": "AI Code Detection - Sectora Docs — official share image",
-    "source": "https://sectora.io/og-image.png",
-    "sourcePage": "https://sectora.io/",
-    "license": "public-web-editorial-use",
-    "attribution": "sectora.io",
-    "kind": "factual",
-    "role": "section-media",
-    "route": "/",
-    "sectionId": "limits",
-    "recordKey": null,
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null,
-    "treatment": "Rendered as the second of two small attributed figures at the foot of the limits section, column width, caption below in 14px",
-    "caption": "The share image published on Sectora's documentation page for AI code detection."
-  },
-  {
-    "path": "/images/pricing/student-before-submit.jpg",
-    "subject": "A student at a laptop checking work before submitting an assignment",
-    "purpose": "",
-    "alt": "A student working at a laptop",
-    "source": "https://images.pexels.com/photos/8197503/pexels-photo-8197503.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
-    "sourcePage": "https://www.pexels.com/photo/students-sitting-at-the-desks-in-a-lecture-hall-with-laptops-8197503/",
-    "license": "pexels-license",
-    "attribution": "Yan Krukau via Pexels",
-    "kind": "decorative",
-    "role": "gallery-media",
-    "route": "/pricing/",
-    "sectionId": null,
-    "recordKey": null,
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null,
-    "treatment": "One of three equal gallery figures under the comparison table, column width, 14px caption; read as documentation of the audience, not decoration",
-    "caption": "Checking a file before it goes in — the moment the free tool is built for."
-  },
-  {
-    "path": "/images/pricing/reviewer-pr.jpg",
-    "subject": "A developer reviewing code at a desk, deciding what to say about a pull request",
-    "purpose": "",
-    "alt": "A developer reviewing code at a desk",
-    "source": "https://images.pexels.com/photos/6424583/pexels-photo-6424583.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
-    "sourcePage": "https://www.pexels.com/photo/monitor-displaying-lines-of-code-6424583/",
-    "license": "pexels-license",
-    "attribution": "Nemuel Sereti via Pexels",
-    "kind": "decorative",
-    "role": "gallery-media",
-    "route": "/pricing/",
-    "sectionId": null,
-    "recordKey": null,
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null,
-    "treatment": "One of three equal gallery figures under the comparison table, column width, 14px caption",
-    "caption": "A reviewer deciding what to say about a pull request."
-  },
-  {
-    "path": "/images/pricing/instructor-grading.jpg",
-    "subject": "An instructor grading coursework at a desk",
-    "purpose": "",
-    "alt": "An instructor grading coursework at a desk",
-    "source": "https://images.pexels.com/photos/8363162/pexels-photo-8363162.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
-    "sourcePage": "https://www.pexels.com/photo/a-woman-in-green-long-sleeve-shirt-sitting-at-the-table-holding-a-pencil-on-paper-8363162/",
-    "license": "pexels-license",
-    "attribution": "RDNE Stock project via Pexels",
-    "kind": "decorative",
-    "role": "gallery-media",
-    "route": "/pricing/",
-    "sectionId": null,
-    "recordKey": null,
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null,
-    "treatment": "One of three equal gallery figures under the comparison table, column width, 14px caption",
-    "caption": "An instructor keeping a printed record of a check."
-  },
-  {
-    "path": "/images/entities/repeated-structures.svg",
-    "subject": "Repeated structures",
-    "purpose": "",
-    "alt": "Repeated structures",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "Repeated structures",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/naming-patterns.svg",
-    "subject": "Naming patterns",
-    "purpose": "",
-    "alt": "Naming patterns",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "Naming patterns",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/comment-patterns.svg",
-    "subject": "Comment patterns",
-    "purpose": "",
-    "alt": "Comment patterns",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "Comment patterns",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/counterexample.svg",
-    "subject": "Counterexample",
-    "purpose": "",
-    "alt": "Counterexample",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "Counterexample",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/inconclusive-state.svg",
-    "subject": "Inconclusive state",
-    "purpose": "",
-    "alt": "Inconclusive state",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "Inconclusive state",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/plan-analyses.svg",
-    "subject": "Analyses each month",
-    "purpose": "",
-    "alt": "Analyses each month",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "plan-analyses",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/plan-compares.svg",
-    "subject": "Side-by-side comparisons per month",
-    "purpose": "",
-    "alt": "Side-by-side comparisons per month",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "plan-compares",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/plan-records.svg",
-    "subject": "Saved records",
-    "purpose": "",
-    "alt": "Saved records",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "plan-records",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/plan-credits.svg",
-    "subject": "One-time comparison credits",
-    "purpose": "",
-    "alt": "One-time comparison credits",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "plan-credits",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  }
-],
+    {
+      "path": "/images/slots/home-hero.png",
+      "subject": "Abstract editorial drawing: a line-numbered code page with three vermilion gutter flags marking three rows",
+      "purpose": "",
+      "alt": "Editorial drawing of a line-numbered code page; a slim vermilion bar marks three of the rows in the gutter",
+      "source": "https://images.pexels.com/photos/374559/pexels-photo-374559.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "sourcePage": "https://www.pexels.com/photo/monitor-displaying-computer-application-374559/",
+      "license": "pexels-license",
+      "attribution": "Digital Buggu via Pexels",
+      "kind": "decorative",
+      "role": "hero-subject",
+      "route": "/",
+      "sectionId": null,
+      "recordKey": null,
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null,
+      "treatment": "Set as a wide editorial figure under the four steps, unframed, on the pale cold-grey ground; the drawing uses only the site's ink and vermilion so it reads as a",
+      "shape": "wide rectangle with the site's 16px radius",
+      "caption": "What a flag looks like: a slim red bar beside the line number, one per flagged row."
+    },
+    {
+      "path": "/images/official/og-2.jpg",
+      "subject": "FastReload/AICodeDetector: Detect whether code was ... share image",
+      "purpose": "",
+      "alt": "FastReload/AICodeDetector: Detect whether code was ... — official share image",
+      "source": "https://images.ctfassets.net/8aevphvgewt8/76epZKB2wF998m4e4bLLXn/c505f20b00ec70b88b1be5aec42c4be4/OG_image.jpg",
+      "sourcePage": "https://github.com/",
+      "license": "public-web-editorial-use",
+      "attribution": "github.com",
+      "kind": "factual",
+      "role": "section-media",
+      "route": "/",
+      "sectionId": "limits",
+      "recordKey": null,
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null,
+      "treatment": "Rendered as one of two small attributed figures at the foot of the limits section, column width, caption below in 14px; provenance sits in the caption, never la",
+      "caption": "The share image published on the FastReload/AICodeDetector GitHub repository page."
+    },
+    {
+      "path": "/images/official/og-4.png",
+      "subject": "AI Code Detection - Sectora Docs share image",
+      "purpose": "",
+      "alt": "AI Code Detection - Sectora Docs — official share image",
+      "source": "https://sectora.io/og-image.png",
+      "sourcePage": "https://sectora.io/",
+      "license": "public-web-editorial-use",
+      "attribution": "sectora.io",
+      "kind": "factual",
+      "role": "section-media",
+      "route": "/",
+      "sectionId": "limits",
+      "recordKey": null,
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null,
+      "treatment": "Rendered as the second of two small attributed figures at the foot of the limits section, column width, caption below in 14px",
+      "caption": "The share image published on Sectora's documentation page for AI code detection."
+    },
+    {
+      "path": "/images/pricing/student-before-submit.jpg",
+      "subject": "A student at a laptop checking work before submitting an assignment",
+      "purpose": "",
+      "alt": "A student working at a laptop",
+      "source": "https://images.pexels.com/photos/8197503/pexels-photo-8197503.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "sourcePage": "https://www.pexels.com/photo/students-sitting-at-the-desks-in-a-lecture-hall-with-laptops-8197503/",
+      "license": "pexels-license",
+      "attribution": "Yan Krukau via Pexels",
+      "kind": "decorative",
+      "role": "gallery-media",
+      "route": "/pricing/",
+      "sectionId": null,
+      "recordKey": null,
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null,
+      "treatment": "One of three equal gallery figures under the comparison table, column width, 14px caption; read as documentation of the audience, not decoration",
+      "caption": "Checking a file before it goes in — the moment the free tool is built for."
+    },
+    {
+      "path": "/images/pricing/reviewer-pr.jpg",
+      "subject": "A developer reviewing code at a desk, deciding what to say about a pull request",
+      "purpose": "",
+      "alt": "A developer reviewing code at a desk",
+      "source": "https://images.pexels.com/photos/6424583/pexels-photo-6424583.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "sourcePage": "https://www.pexels.com/photo/monitor-displaying-lines-of-code-6424583/",
+      "license": "pexels-license",
+      "attribution": "Nemuel Sereti via Pexels",
+      "kind": "decorative",
+      "role": "gallery-media",
+      "route": "/pricing/",
+      "sectionId": null,
+      "recordKey": null,
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null,
+      "treatment": "One of three equal gallery figures under the comparison table, column width, 14px caption",
+      "caption": "A reviewer deciding what to say about a pull request."
+    },
+    {
+      "path": "/images/pricing/instructor-grading.jpg",
+      "subject": "An instructor grading coursework at a desk",
+      "purpose": "",
+      "alt": "An instructor grading coursework at a desk",
+      "source": "https://images.pexels.com/photos/8363162/pexels-photo-8363162.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "sourcePage": "https://www.pexels.com/photo/a-woman-in-green-long-sleeve-shirt-sitting-at-the-table-holding-a-pencil-on-paper-8363162/",
+      "license": "pexels-license",
+      "attribution": "RDNE Stock project via Pexels",
+      "kind": "decorative",
+      "role": "gallery-media",
+      "route": "/pricing/",
+      "sectionId": null,
+      "recordKey": null,
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null,
+      "treatment": "One of three equal gallery figures under the comparison table, column width, 14px caption",
+      "caption": "An instructor keeping a printed record of a check."
+    },
+    {
+      "path": "/images/entities/repeated-structures.svg",
+      "subject": "Repeated structures",
+      "purpose": "",
+      "alt": "Repeated structures",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "Repeated structures",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/naming-patterns.svg",
+      "subject": "Naming patterns",
+      "purpose": "",
+      "alt": "Naming patterns",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "Naming patterns",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/comment-patterns.svg",
+      "subject": "Comment patterns",
+      "purpose": "",
+      "alt": "Comment patterns",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "Comment patterns",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/counterexample.svg",
+      "subject": "Counterexample",
+      "purpose": "",
+      "alt": "Counterexample",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "Counterexample",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/inconclusive-state.svg",
+      "subject": "Inconclusive state",
+      "purpose": "",
+      "alt": "Inconclusive state",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "Inconclusive state",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/plan-analyses.svg",
+      "subject": "Analyses each month",
+      "purpose": "",
+      "alt": "Analyses each month",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "plan-analyses",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/plan-compares.svg",
+      "subject": "Side-by-side comparisons per month",
+      "purpose": "",
+      "alt": "Side-by-side comparisons per month",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "plan-compares",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/plan-records.svg",
+      "subject": "Saved records",
+      "purpose": "",
+      "alt": "Saved records",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "plan-records",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/plan-credits.svg",
+      "subject": "One-time comparison credits",
+      "purpose": "",
+      "alt": "One-time comparison credits",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "plan-credits",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    }
+  ],
   "recipeCss": ":root{--background:#F2F3F5;--surface:#FFFFFF;--text:#15171C;--accent:#C2331F;--on-accent:#FFFFFF;--secondary:#5A6170;--accent-deep:#A32918;--well:#F7F8FA;--line:#C6CBD5;--flag:3px;--radius:16px;--radius-control:10px;--font-heading:'Red Hat Display','Helvetica Neue',Arial,sans-serif;--font-body:'Red Hat Text','Helvetica Neue',Arial,sans-serif;--font-mono:'JetBrains Mono',ui-monospace,monospace}html{background:var(--background);color:var(--text);font-family:var(--font-body)}h1,h2,h3{font-family:var(--font-heading);font-weight:650;letter-spacing:-0.01em}code,pre,.mono{font-family:var(--font-mono)}:focus-visible{outline:3px solid rgba(194,51,31,0.45);outline-offset:2px}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important}}",
   "qualityContractVersion": "site-factory-v2.1@2.1.0",
   "runtimeCapabilityTruth": {
-  "executableCapabilityIds": [
-    "contact-message",
-    "code-pattern-detector"
+    "executableCapabilityIds": [
+      "contact-message",
+      "code-pattern-detector"
+    ],
+    "authE2E": false,
+    "billingE2E": false,
+    "backendMode": "WORKER_REQUIRED"
+  },
+  "fontLinks": [
+    "https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@400;700&display=swap",
+    "https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;700&display=swap"
   ],
-  "authE2E": false,
-  "billingE2E": false,
-  "backendMode": "WORKER_REQUIRED"
-},
-  "fontLinks": ["https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@400;700&display=swap","https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;700&display=swap"],
   "ogImage": "/images/slots/home-hero.png",
   "brandLogo": "/brand/logo.svg",
   "footerGroups": [
-  {
-    "title": "Product",
-    "links": [
-      {
-        "label": "AI Code Detector",
-        "href": "/"
-      },
-      {
-        "label": "Pricing",
-        "href": "/pricing/"
-      }
+    {
+      "title": "Product",
+      "links": [
+        {
+          "label": "AI Code Detector",
+          "href": "/"
+        },
+        {
+          "label": "Pricing",
+          "href": "/pricing/"
+        }
+      ]
+    },
+    {
+      "title": "Support",
+      "links": [
+        {
+          "label": "Contact",
+          "href": "/contact/"
+        }
+      ]
+    },
+    {
+      "title": "Legal",
+      "links": [
+        {
+          "label": "Privacy",
+          "href": "/privacy/"
+        },
+        {
+          "label": "Terms",
+          "href": "/terms/"
+        },
+        {
+          "label": "Cookie Policy",
+          "href": "/cookies/"
+        },
+        {
+          "label": "Refund Policy",
+          "href": "/refund/"
+        }
+      ]
+    }
+  ],
+  "footerNote": "AI Code Detector is an independent site, not affiliated with or endorsed by any AI vendor, model provider, code host or school. Nothing here is a verdict on who wrote your code, and no result should be used for disciplinary or hiring decisions. No code, filenames or results leave your browser.",
+  "freeFirstLaunch": {
+    "reason": "no_domain",
+    "deferred": [
+      "own_domain",
+      "google_sign_in"
     ]
   },
-  {
-    "title": "Support",
-    "links": [
-      {
-        "label": "Contact",
-        "href": "/contact/"
-      }
-    ]
-  },
-  {
-    "title": "Legal",
-    "links": [
-      {
-        "label": "Privacy",
-        "href": "/privacy/"
-      },
-      {
-        "label": "Terms",
-        "href": "/terms/"
-      },
-      {
-        "label": "Cookie Policy",
-        "href": "/cookies/"
-      },
-      {
-        "label": "Refund Policy",
-        "href": "/refund/"
-      }
-    ]
+  "analyticsTags": {
+    "clarity": "zwjkor81uv",
+    "gtm": "GTM-PHDNHLVQ",
+    "plausible": {
+      "src": "https://plausible.shipsolo.io/js/script.js",
+      "domain": "aicode-detector.com"
+    }
   }
-],
-  "footerNote": "AI Code Detector is an independent site, not affiliated with or endorsed by any AI vendor, model provider, code host or school. Nothing here is a verdict on who wrote your code, and no result should be used for disciplinary or hiring decisions. No code, filenames or results leave your browser."
 }

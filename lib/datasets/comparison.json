@@ -1,0 +1,21 @@
+{
+ "collection": "comparison",
+ "observedAt": "2026-12-21T17:20:15.366Z",
+ "recordCount": 1,
+ "records": [
+  {
+   "name": "AI Checker",
+   "fields": {
+    "tagline": "Trusted AI Detector",
+    "description": "Detect AI-generated content",
+    "detection-result": "Authoritative conclusion showing AI and human probability",
+    "probability-analysis": "Percentage AI generated and percentage human",
+    "input-methods": "Paste Text, Upload Document, Bulk Scan",
+    "word-limit": "0/1000 words",
+    "example-inputs": "ChatGPT, Claude, Gemini, Human",
+    "optional-add-ons": "AI Checker, Plagiarism Checker, Grammar Checker, Fact Checker Free"
+   },
+   "sourceUrl": "https://dechecker.ai/"
+  }
+ ]
+}

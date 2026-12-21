@@ -1,0 +1,38 @@
+{
+  "title": "Refund Policy — AI Code Detector",
+  "description": "How cancelling works on AI Code Detector and how to ask about a payment you have already made.",
+  "h1": "Refund Policy",
+  "heroText": "Short version: you can cancel anytime and paid features run to the end of the period you paid for. The details follow; the legal frame is in the [terms](/terms/).",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "cancelling",
+      "title": "Cancelling",
+      "body": "Cancel from your account at any time. You keep paid features until the end of the period you have already paid for, and nothing is charged after that. A credit pack needs no cancelling: it is a one-time purchase and its credits never expire."
+    },
+    {
+      "id": "asking-for-a-refund",
+      "title": "Asking for a refund",
+      "body": "If a charge looks wrong, message us through the [contact page](/contact/) with the email address used for the payment and the date of the charge. Each request is reviewed individually, and a payment taken in error is refunded."
+    },
+    {
+      "id": "what-to-include",
+      "title": "What helps us resolve it faster",
+      "body": "One message is usually enough. Include the email on the account, the charge date and amount as they appear on your payment statement, and a line on what went wrong — an unintended renewal, a double charge, or a purchase made by mistake."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "Refund Policy",
+        "publisher": {
+          "@type": "Organization",
+          "name": "AI Code Detector",
+          "url": "https://aicode-detector.com/"
+        }
+      }
+    ]
+  }
+}

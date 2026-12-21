@@ -1,0 +1,22 @@
+{
+  "available": [
+    "/images/official/og-1.jpg",
+    "/images/official/og-2.jpg",
+    "/images/official/og-4.png",
+    "/images/pricing/instructor-grading.jpg",
+    "/images/pricing/reviewer-pr.jpg",
+    "/images/pricing/student-before-submit.jpg",
+    "/images/slots/home-hero.png",
+    "/images/vision-manifest.json",
+    "/images/entities/repeated-structures.svg",
+    "/images/entities/naming-patterns.svg",
+    "/images/entities/comment-patterns.svg",
+    "/images/entities/counterexample.svg",
+    "/images/entities/inconclusive-state.svg",
+    "/images/entities/plan-analyses.svg",
+    "/images/entities/plan-compares.svg",
+    "/images/entities/plan-records.svg",
+    "/images/entities/plan-credits.svg"
+  ],
+  "missing": []
+}

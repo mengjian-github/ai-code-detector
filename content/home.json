@@ -1,0 +1,230 @@
+{
+  "title": "AI Code Detector — Check Code for AI Patterns, Free & Private",
+  "description": "Paste Python, JavaScript, or Java and get line-level evidence of AI-written patterns. Runs in your browser — no code upload, no sign-up, free.",
+  "h1": "AI Code Detector",
+  "heroText": "This AI code detector checks pasted code for AI-writing patterns and points at the exact lines: each flag comes with a plain explanation and a counterexample. The analysis is browser-only — no code upload, no account, no credits — and when a snippet is too short, mixed, or generic to judge, it tells you that instead of guessing.",
+  "ctas": [
+    {
+      "label": "Analyze my code",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "See how your code stays private",
+      "href": "/privacy/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "tool",
+      "title": "Check your code now",
+      "body": "The tool is right above. Paste your code, pick Python, JavaScript/TypeScript, or Java, and press Analyze. If you want to see the result before using your own work, the Try a sample action loads sample code you can run first.",
+      "steps": [
+        {
+          "title": "Paste or drop your code",
+          "body": "Paste from your editor, or drop a plain text file onto the editor. Line numbers stay in view so every flagged line is easy to find in your file."
+        },
+        {
+          "title": "Pick the language",
+          "body": "Python, JavaScript/TypeScript, and Java each have their own checks. Naming patterns that look machine-written in Java are normal in some Python frameworks, so the language choice shapes the flags."
+        },
+        {
+          "title": "Press Analyze",
+          "body": "You get flagged lines with reasons and counterexamples, or an honest inconclusive state for short, mixed, minified, or boilerplate input. Nothing is sent anywhere while any of this happens."
+        }
+      ]
+    },
+    {
+      "id": "how-it-works",
+      "title": "How the check works",
+      "body": "The check is static analysis that runs entirely on your device. It reads the text you pasted and looks for structures that AI-written code tends to repeat; it never runs, compiles, evaluates, or renders your code.",
+      "items": [
+        {
+          "title": "Repeated structures",
+          "body": "AI-written code often repeats the same helper shape, the same loop skeleton, or the same validation stanza across functions. The check maps these repeated structures and shows where they appear."
+        },
+        {
+          "title": "Naming patterns",
+          "body": "Machine-generated names lean on a narrow vocabulary: uniform camelCase abstractions, generic prefixes, and over-regular method names. You see the flagged names with more human alternatives."
+        },
+        {
+          "title": "Comment patterns",
+          "body": "AI comments restate the code line by line and land in even blocks. The check separates comments that carry intent from ones that narrate syntax."
+        },
+        {
+          "title": "Counterexamples",
+          "body": "Every flag comes with a counterexample: a line in the same language where the same pattern is normal human style. That context is what keeps a pattern from reading as a verdict."
+        }
+      ],
+      "table": {
+        "caption": "What the analyzer reports for each signal, checked against the released tool",
+        "columns": [
+          "Signal",
+          "What you get",
+          "Status"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Repeated structures",
+              "Flagged line numbers plus the places the same structure repeats",
+              ""
+            ],
+            "status": "working"
+          },
+          {
+            "cells": [
+              "Naming patterns",
+              "Flagged names with a plain explanation and a human-style alternative",
+              ""
+            ],
+            "status": "working"
+          },
+          {
+            "cells": [
+              "Comment patterns",
+              "Comment lines flagged as narration rather than intent",
+              ""
+            ],
+            "status": "working"
+          },
+          {
+            "cells": [
+              "Counterexample",
+              "A same-language example where the pattern is ordinary human style",
+              ""
+            ],
+            "status": "working"
+          },
+          {
+            "cells": [
+              "Inconclusive state",
+              "An explicit result for short, mixed, minified, or boilerplate input",
+              ""
+            ],
+            "status": "working"
+          }
+        ],
+        "lastCheckedAt": "2026-12-26"
+      }
+    },
+    {
+      "id": "limits",
+      "title": "Limits and false positives",
+      "body": "No detector can hand you a truth verdict on code. A UC Irvine study found text AI detectors distinguishing human-written from AI-written text at roughly coin-flip accuracy ([coverage of the study](https://dev.to/aijournalnow/ai-code-humanizer-does-it-work-and-should-you-use-one-3gc4)), and a 2026 review of the field concluded that no tool can credibly detect AI-generated code ([the review](https://prodogon.com/blog/software-engineering/can-ai-generated-code-be-detected)).",
+      "items": [
+        {
+          "title": "False positives",
+          "body": "Beginners, style-guide followers, and tutorial-trained developers write regular, well-commented code that overlaps machine patterns. Every flag is a question to review, not a finding; the counterexample shows you the innocent case."
+        },
+        {
+          "title": "No percentage score",
+          "body": "The tool reports line-level evidence and names what it saw, because a single percentage hides the reasoning and invites over-reading. There is no accuracy claim behind such a number for code."
+        },
+        {
+          "title": "When it says inconclusive",
+          "body": "Short snippets, mixed human and AI lines, minified bundles, and generated boilerplate leave too little pattern to say anything. The result then is an explicit inconclusive state, which is the honest answer."
+        },
+        {
+          "title": "What it is not for",
+          "body": "The report supports your own review before a submission or a code review. It is not evidence for disciplinary action, and it cannot prove who wrote a line."
+        }
+      ]
+    },
+    {
+      "id": "compare",
+      "title": "Two snippets, one question",
+      "body": "When the question is whether two pieces of code share a source — a suspected copied submission, your old draft versus what an AI tool returned — the code similarity comparison puts them side by side and reports the matched lines with their line numbers in both snippets, all in the browser, as part of the same free check."
+    },
+    {
+      "id": "start",
+      "title": "Check a snippet now",
+      "body": "Paste your code into the tool above and press Analyze — the first result is one paste away."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does my code get uploaded anywhere?",
+      "answer": "No. The analysis is browser-only: the code you paste is read by the page itself, and there is no code upload at any point. After the page has loaded, the check even works with your network blocked, which is the easiest way to confirm nothing leaves the device."
+    },
+    {
+      "question": "Why is there no AI-percentage score?",
+      "answer": "Because a percentage would be invented. Independent studies put text-detector accuracy near coin-flip level, and this tool will not attach a made-for-marketing number to your code. You get named patterns at specific lines instead, plus an inconclusive state when the input is too thin to judge."
+    },
+    {
+      "question": "When should I ignore a flag?",
+      "answer": "When the counterexample makes the pattern look ordinary for the language, or when the flagged code is yours and you know where it came from. Flags are review questions. False positives are expected, especially for tidy beginner code and framework boilerplate."
+    },
+    {
+      "question": "Can it compare two snippets for similarity?",
+      "answer": "Yes — the code similarity comparison runs two pasted snippets in the browser and reports the lines they share, with line numbers in both. It is free, like the detector here."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "AI Code Detector",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Any (browser)",
+        "url": "https://aicode-detector.com/",
+        "description": "Browser-only AI code detector: paste Python, JavaScript, or Java and get line-level evidence of AI-writing patterns, with no code upload.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "WebSite",
+        "name": "AI Code Detector",
+        "url": "https://aicode-detector.com/"
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does my code get uploaded anywhere?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. The analysis is browser-only: the code you paste is read by the page itself, and there is no code upload at any point. After the page has loaded, the check works even with your network blocked."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why is there no AI-percentage score?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Independent studies put text-detector accuracy near coin-flip level, so the tool reports named patterns at specific lines instead of an invented percentage, and returns an inconclusive state when input is too thin to judge."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "When should I ignore a flag?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "When the counterexample shows the pattern is ordinary for the language, or the flagged code is your own. Flags are review questions; false positives are expected for tidy beginner code and boilerplate."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can it compare two snippets for similarity?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes — the code similarity comparison runs two pasted snippets in the browser and reports the lines they share, with line numbers in both, on the comparison page."
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "hero": {
+    "src": "/images/slots/home-hero.png",
+    "alt": "Close-up of source code displayed on a computer screen",
+    "credit": "Markus Spiske / Pexels",
+    "sourceUrl": "https://www.pexels.com/photo/code-on-a-screen-4383298/"
+  }
+}

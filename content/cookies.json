@@ -1,0 +1,38 @@
+{
+  "title": "Cookie Policy — AI Code Detector",
+  "description": "Which cookies AI Code Detector uses, which it does not, and how to clear them.",
+  "h1": "Cookie Policy",
+  "heroText": "This page explains the cookies the site sets and the ones it deliberately avoids. Data handling is described in the [privacy policy](/privacy/).",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "cookies-we-use",
+      "title": "Cookies we use",
+      "body": "Only what a session needs. If you buy a plan, essential cookies keep you signed in between pages and keep checkout working. Without an account, the tool sets no cookies at all: your preferences and your session state stay in your browser's local storage and never leave your device."
+    },
+    {
+      "id": "what-we-do-not-store",
+      "title": "What we do not use",
+      "body": "No analytics cookies, no advertising cookies, no third-party trackers, and no social media pixels. The code you paste is analyzed in your browser and is never placed in a cookie or sent anywhere, so there is nothing of yours to find in a cookie list beyond a sign-in session."
+    },
+    {
+      "id": "managing",
+      "title": "Managing cookies",
+      "body": "Your browser's settings let you block or delete cookies at any time. Blocking them may sign you out of a purchased plan, but the free tool keeps working as before, since it depends on nothing stored."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "Cookie Policy",
+        "publisher": {
+          "@type": "Organization",
+          "name": "AI Code Detector",
+          "url": "https://aicode-detector.com/"
+        }
+      }
+    ]
+  }
+}

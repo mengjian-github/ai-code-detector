@@ -1,0 +1,16 @@
+{
+  "name": "AI Code Detector",
+  "short_name": "AI Code Detector",
+  "description": "Paste code, get line-level evidence of AI-written patterns — without uploading it. Free, no sign-up, runs in your browser. Python, JavaScript/TypeScript, Java.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#f2f3f5",
+  "theme_color": "#f2f3f5",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    }
+  ]
+}

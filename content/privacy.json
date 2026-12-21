@@ -1,0 +1,65 @@
+{
+  "title": "Privacy — AI Code Detector",
+  "description": "What AI Code Detector collects: nothing when you analyze code. Browser-only analysis means no code upload, and this page lists the few cases where data exists.",
+  "h1": "Privacy policy",
+  "heroText": "",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "code",
+      "title": "Your code never leaves the browser",
+      "body": "The detector is browser-only analysis. The code you paste or drop is read and checked by the page running on your own device: there is no code upload, no server call, and no storage of code, filenames, results, or hashes. Once the page has loaded, the check works with your network blocked."
+    },
+    {
+      "id": "data",
+      "title": "What data exists at all",
+      "body": "Two categories only, and neither includes your code.",
+      "items": [
+        {
+          "title": "What you give the tool",
+          "body": "The text you paste stays in your browser for the moment of the check and is gone when you clear the editor or close the tab. Nothing is kept after it."
+        },
+        {
+          "title": "Account and payment data",
+          "body": "If you sign in or buy a plan, the email you sign in with and the payment record held by our payment provider exist for your account, receipts, and notices. The payment provider holds payment details; this site never sees them."
+        }
+      ]
+    },
+    {
+      "id": "processors",
+      "title": "Who processes what",
+      "body": "For analysis, no processor at all: the work happens in your browser. For accounts, our sign-in provider handles your email address. For payments, our hosted payment provider handles the transaction and holds payment details. No advertising or tracking cookies are used; only the cookies sign-in and checkout need exist."
+    },
+    {
+      "id": "retention",
+      "title": "How long anything is kept",
+      "body": "Pasted code: not kept, not even briefly, beyond the page session on your device. Account email: while the account is open, then deleted on request. Payment details: held by the payment provider under its own terms, never by this site."
+    },
+    {
+      "id": "rights",
+      "title": "Your rights and how to use them",
+      "body": "You can ask what data exists about you, ask for its deletion, or close your account. Use the message form on [the contact page](/contact/) and say which request it is; deletion requests are answered by removing the account record. If you want to verify the no-upload claim yourself, load the page, open your browser's network tools, run an analysis, and watch that no request carries your code — or load it once and block the network."
+    },
+    {
+      "id": "your-files",
+      "title": "Your Files",
+      "body": "Processing that runs on your device uploads no file. The site records only an anonymous summary of each job (such as its length, format and whether it succeeded), never a file's content or name."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Do you use analytics or tracking cookies?",
+      "answer": "No. The site sets no advertising or tracking cookies. The only cookies that ever exist are the ones sign-in and checkout need, and clearing them in your browser withdraws any consent they imply."
+    },
+    {
+      "question": "If I buy a plan, does my pasted code become stored?",
+      "answer": "No. Paid plans add saved records and comparison capacity as features of your account, but the analysis itself still runs in your browser and no code upload happens. What is stored is what your plan says it saves, on your terms."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Privacy policy",
+    "url": "https://aicode-detector.com/privacy/"
+  }
+}

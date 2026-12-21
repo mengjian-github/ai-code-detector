@@ -1,0 +1,53 @@
+{
+  "title": "Terms of Use — AI Code Detector",
+  "description": "The terms for using AI Code Detector: what the service does, what it does not promise, and the rules for using it.",
+  "h1": "Terms of Use",
+  "heroText": "These terms govern your use of AI Code Detector at https://aicode-detector.com/. By using the site you accept them. See also our [privacy policy](/privacy/).",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "what-the-service-does",
+      "title": "What the service does",
+      "body": "AI Code Detector performs browser-only static analysis on source code you paste or drop into it, for Python, JavaScript/TypeScript and Java. It flags lines that carry hallmarks often found in AI-generated code — repeated structures, distinctive comment patterns, naming choices — and shows each flagged line with an explanation and a counterexample. It returns an inconclusive result for input too short, mixed, minified, or boilerplate-like to say anything. Nothing you paste is uploaded, executed, or stored; the analysis is local, and you can print the findings as a printable report for your own records."
+    },
+    {
+      "id": "no-guarantee",
+      "title": "What it does not promise",
+      "body": "The tool reports patterns, not provenance. It can miss AI-generated code, and it can flag human-written code that happens to show the same patterns. A finding is a reason to look closer, never a verdict on who wrote a file or on any person. We make no accuracy claim, and we do not support decisions made on the tool's output alone."
+    },
+    {
+      "id": "acceptable-use",
+      "title": "Acceptable use",
+      "body": "Use the tool on code you have the right to analyze. Do not use its output as the sole basis for an accusation, a grade, or a disciplinary action, and do not present a result as proof of how a file was written. Do not attempt to disrupt the site or to use it in a way that breaks applicable law."
+    },
+    {
+      "id": "accounts-payments",
+      "title": "Accounts and payments",
+      "body": "The core tool is free and needs no account. Optional paid plans add comparisons and saved records; their prices and limits are on the [pricing page](/pricing/), and payments are processed by Stripe. Cancelling and refunds are described on the [refund policy page](/refund/)."
+    },
+    {
+      "id": "no-affiliation",
+      "title": "No affiliation",
+      "body": "AI Code Detector is an independent site run by its owner. It is not affiliated with, endorsed by, or connected to any AI provider, code host, or educational institution named anywhere on the site."
+    },
+    {
+      "id": "changes",
+      "title": "Changes to these terms",
+      "body": "We may update these terms as the service changes. The current version is always this page. Questions go through the [contact page](/contact/)."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "Terms of Use",
+        "publisher": {
+          "@type": "Organization",
+          "name": "AI Code Detector",
+          "url": "https://aicode-detector.com/"
+        }
+      }
+    ]
+  }
+}

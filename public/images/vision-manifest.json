@@ -1,0 +1,200 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-21T17:25:52.161Z",
+  "assets": {
+    "/images/official/og-1.jpg": {
+      "path": "/images/official/og-1.jpg",
+      "width": 1250,
+      "height": 703,
+      "orientation": "landscape",
+      "dominantColors": [],
+      "contentDescription": "Solid blue background with the white Telefónica dot-cluster logo and wordmark centered in the frame.",
+      "subjectTags": [
+        "telefonica",
+        "logo",
+        "brand",
+        "blue",
+        "wordmark"
+      ],
+      "composition": "logo-mark",
+      "textDensity": "some",
+      "qualityScore": 95,
+      "suitableRoles": [
+        "entity-icon",
+        "section-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-21T17:19:35.141Z",
+      "sourceEtag": "653774b6dab11dea0ad8669e948a6860"
+    },
+    "/images/official/og-2.jpg": {
+      "path": "/images/official/og-2.jpg",
+      "width": 1200,
+      "height": 630,
+      "orientation": "landscape",
+      "dominantColors": [],
+      "contentDescription": "GitHub Octocat mascot and logo above the text 'Software still starts with you' on a light gray background with colorful square blocks along the edges.",
+      "subjectTags": [
+        "github",
+        "octocat",
+        "mascot",
+        "logo",
+        "text",
+        "squares"
+      ],
+      "composition": "text-heavy-graphic",
+      "textDensity": "some",
+      "qualityScore": 92,
+      "suitableRoles": [
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "reference-only",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-21T17:25:52.161Z",
+      "sourceEtag": "1f3b404e461fac921edd79330b481a22"
+    },
+    "/images/official/og-4.png": {
+      "path": "/images/official/og-4.png",
+      "width": 1200,
+      "height": 630,
+      "orientation": "landscape",
+      "dominantColors": [],
+      "contentDescription": "Sectora logo with a hexagonal layered icon and the text 'MULTI-LAYER APPSEC' above 'Multi-Layer Application Security Platform' on a dark navy background.",
+      "subjectTags": [
+        "sectora",
+        "logo",
+        "branding",
+        "text",
+        "hexagon",
+        "appsec"
+      ],
+      "composition": "text-heavy-graphic",
+      "textDensity": "some",
+      "qualityScore": 90,
+      "suitableRoles": [
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "reference-only",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-21T17:25:52.161Z",
+      "sourceEtag": "46540a3a478b186289bad02352d2b1b5"
+    },
+    "/images/pricing/instructor-grading.jpg": {
+      "path": "/images/pricing/instructor-grading.jpg",
+      "width": 1880,
+      "height": 1253,
+      "orientation": "landscape",
+      "dominantColors": [],
+      "contentDescription": "A woman in a green cardigan sits at a classroom desk marking papers with a pencil; window blinds and a bulletin board behind her.",
+      "subjectTags": [
+        "instructor",
+        "grading",
+        "classroom",
+        "desk",
+        "pencil",
+        "papers"
+      ],
+      "composition": "full-scene",
+      "textDensity": "some",
+      "qualityScore": 88,
+      "suitableRoles": [
+        "hero-subject",
+        "section-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-21T17:19:35.141Z",
+      "sourceEtag": "ac0a56f5e6298d0ee99711a7886584fe"
+    },
+    "/images/pricing/reviewer-pr.jpg": {
+      "path": "/images/pricing/reviewer-pr.jpg",
+      "width": 1880,
+      "height": 1253,
+      "orientation": "landscape",
+      "dominantColors": [],
+      "contentDescription": "Close-up photograph of a computer monitor showing colorful syntax-highlighted source code in a dark code editor, with a blurred sidebar on the left.",
+      "subjectTags": [
+        "code",
+        "monitor",
+        "editor",
+        "python",
+        "programming",
+        "screen"
+      ],
+      "composition": "full-scene",
+      "textDensity": "heavy",
+      "qualityScore": 85,
+      "suitableRoles": [
+        "section-media",
+        "gallery-media",
+        "atmospheric-background"
+      ],
+      "usage": "reference-only",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-21T17:25:52.161Z",
+      "sourceEtag": "912ceb2812c5b5685acd7cb374ee5b12"
+    },
+    "/images/pricing/student-before-submit.jpg": {
+      "path": "/images/pricing/student-before-submit.jpg",
+      "width": 867,
+      "height": 1300,
+      "orientation": "portrait",
+      "dominantColors": [],
+      "contentDescription": "A student wearing a red beanie and glasses sits at a lecture hall desk, looking at a laptop with a pen and notebook; another student is blurred in the background.",
+      "subjectTags": [
+        "student",
+        "laptop",
+        "lecture-hall",
+        "studying",
+        "desk",
+        "education"
+      ],
+      "composition": "full-scene",
+      "textDensity": "none",
+      "qualityScore": 88,
+      "suitableRoles": [
+        "section-media",
+        "gallery-media",
+        "hero-subject"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-21T17:25:52.161Z",
+      "sourceEtag": "d49631b1bb6865436abdebbc3c184a28"
+    },
+    "/images/slots/home-hero.png": {
+      "path": "/images/slots/home-hero.png",
+      "width": 1733,
+      "height": 1300,
+      "orientation": "landscape",
+      "dominantColors": [],
+      "contentDescription": "Close-up of a computer screen showing a code editor file tree on the left and syntax-highlighted Ruby code with line numbers on the right.",
+      "subjectTags": [
+        "code",
+        "editor",
+        "programming",
+        "screenshot",
+        "syntax-highlight",
+        "file-tree"
+      ],
+      "composition": "ui-screenshot",
+      "textDensity": "heavy",
+      "qualityScore": 82,
+      "suitableRoles": [
+        "hero-subject",
+        "section-media",
+        "decorative-texture"
+      ],
+      "usage": "reference-only",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-21T17:19:35.141Z",
+      "sourceEtag": "fcd3d553b05fd8fa5e8fc9175beb5fa6"
+    }
+  },
+  "vision": {
+    "lastVlmSuccessAt": "2026-12-21T17:25:52.161Z"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "title": "Contact — AI Code Detector",
+  "description": "Write to AI Code Detector about a wrong-looking result, a missing feature, a billing question, or a privacy request — through the message form on this page.",
+  "h1": "Contact",
+  "heroText": "",
+  "ctas": [
+    {
+      "label": "Back to the detector",
+      "href": "/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "write",
+      "title": "What to write about",
+      "body": "The message form below reaches the site's owner directly. People usually write about one of these things.",
+      "items": [
+        {
+          "title": "A result that looks wrong",
+          "body": "A flag that should not be there, a miss the check should have caught, or an inconclusive state where you expected evidence. Tell us the language you picked and paste the snippet, plus the result you expected."
+        },
+        {
+          "title": "A missing feature or language",
+          "body": "Requests for a language, a report format, or a check that is not there yet. Say what you were trying to decide and what output would have settled it."
+        },
+        {
+          "title": "A billing or plan question",
+          "body": "Questions about a paid plan, a charge, or cancellation. Include the email on the account and roughly when the charge happened so the payment record can be found."
+        },
+        {
+          "title": "A privacy or deletion request",
+          "body": "Ask what data exists about you or have it deleted. Name the request and the account email; see [the privacy page](/privacy/) for what that data is first."
+        }
+      ]
+    },
+    {
+      "id": "include",
+      "title": "What to include so a reply is possible",
+      "body": "The more specific the message, the faster it can be acted on. For a wrong result, the input and the expected result are the two things that make it checkable. For anything about an account, the account email. Nothing you paste into the form is run through the detector or stored as analysis data."
+    },
+    {
+      "id": "not-help",
+      "title": "What this site cannot help with",
+      "body": "The tool supports your own review; it cannot certify who wrote a line of code, provide evidence for a disciplinary case, or serve as an audit report. Requests for a guaranteed accuracy figure or a verdict on a specific person's authorship will be declined, because the tool does not produce either."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Contact",
+    "url": "https://aicode-detector.com/contact/"
+  }
+}

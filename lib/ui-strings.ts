@@ -82,7 +82,6 @@ const EN: UiStrings = {
   signalCommentDetail: "Comments that restate the code beneath them, or a comment density no working copy keeps.",
   signalRepeatedDetail: "Twin declarations whose bodies match almost token for token.",
   signalNamingDetail: "Identifiers that spell out their own task, and bodies that end far from where a reader would close them.",
-  lineN: (n: number) => `line ${n}`,
   excerptHead: "Evidence on your lines",
   resultNote: "A verdict is a reading of patterns, not proof of who wrote the code. Use it as one signal.",
 

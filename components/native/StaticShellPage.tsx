@@ -1,0 +1,69 @@
+import type { ReactNode } from "react";
+import type { NativeRouteProps } from "./registry";
+import { PageShell } from "./PageShell";
+import { Section, SectionHead, Point } from "./page-parts";
+
+type Item = { title?: string; body?: string };
+type Sec = { id?: string; title?: string; body?: string; items?: Item[] };
+
+function inline(body: string): ReactNode {
+  // The frozen copy uses markdown links [label](/path/).
+  const parts = body.split(/(\[[^\]]+\]\([^)]+\))/g);
+  return parts.map((part, i) => {
+    const m = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+    if (m) {
+      return <a key={i} href={m[2]}>{m[1]}</a>;
+    }
+    return <span key={i}>{part}</span>;
+  });
+}
+
+/** A plain content page: the document shell around the copy's own sections. */
+export default function StaticShellPage({ route, content, config }: NativeRouteProps) {
+  const sections = (content.sections ?? []) as Sec[];
+  const faq = (content as { faq?: { question: string; answer: string }[] }).faq ?? [];
+  return (
+    <PageShell config={config} currentPath={route.path}>
+      <section className="ss-band" aria-label={content.h1}>
+        <div className="ss-container">
+          <p className="ss-eyebrow">{config.name}</p>
+          <h1 className="ss-h1">{content.h1}</h1>
+          {content.heroText ? <p className="ss-hero-lead">{inline(content.heroText)}</p> : null}
+          <div className="ss-closing-action">
+            <a className="btn btn--secondary" href="/">Back to the detector</a>
+          </div>
+        </div>
+      </section>
+      {sections.map((section, index) => (
+        <Section key={section.id ?? index} labelledBy={`sec-${index}`}>
+          <SectionHead eyebrow={String(index + 1).padStart(2, "0")} title={section.title ?? ""} id={`sec-${index}`} />
+          {section.body ? <p className="ss-lead">{inline(section.body)}</p> : null}
+          {section.items?.length ? (
+            <ol className="ss-points">
+              {section.items.map((item, i) => (
+                <li key={i}>
+                  <Point index={String(i + 1).padStart(2, "0")} title={item.title ?? ""}>
+                    {item.body ? <span>{inline(item.body)}</span> : null}
+                  </Point>
+                </li>
+              ))}
+            </ol>
+          ) : null}
+        </Section>
+      ))}
+      {faq.length ? (
+        <Section labelledBy="page-faq">
+          <SectionHead eyebrow="FAQ" title="Common questions" id="page-faq" />
+          <div className="ss-faq-list">
+            {faq.map((item) => (
+              <details key={item.question} className="ss-faq-item">
+                <summary>{item.question}</summary>
+                <p>{inline(item.answer)}</p>
+              </details>
+            ))}
+          </div>
+        </Section>
+      ) : null}
+    </PageShell>
+  );
+}

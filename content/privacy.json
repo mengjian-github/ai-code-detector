@@ -39,6 +39,11 @@
       "id": "rights",
       "title": "Your rights and how to use them",
       "body": "You can ask what data exists about you, ask for its deletion, or close your account. Use the message form on [the contact page](/contact/) and say which request it is; deletion requests are answered by removing the account record. If you want to verify the no-upload claim yourself, load the page, open your browser's network tools, run an analysis, and watch that no request carries your code — or load it once and block the network."
+    },
+    {
+      "id": "your-files",
+      "title": "Your Files",
+      "body": "Processing that runs on your device uploads no file. The site records only an anonymous summary of each job (such as its length, format and whether it succeeded), never a file's content or name."
     }
   ],
   "faq": [

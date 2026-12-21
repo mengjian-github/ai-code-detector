@@ -138,15 +138,17 @@ function verdictBadge(v: Detection["verdict"], t: ToolStrings): string {
   return t.badgeUnknown;
 }
 
+/** The engine names its signals comment-patterns / repeated-structures / naming-patterns;
+ *  fall back to the older short names so a legacy name still reads right. */
 function signalTitle(s: Signal, t: ToolStrings): string {
-  if (s.name === "comment") return t.signalComment;
-  if (s.name === "repeated") return t.signalRepeated;
+  if (s.name === "comment" || s.name === "comment-patterns") return t.signalComment;
+  if (s.name === "repeated" || s.name === "repeated-structures") return t.signalRepeated;
   return t.signalNaming;
 }
 
 function signalDetail(s: Signal, t: ToolStrings): string {
-  if (s.name === "comment") return t.signalCommentDetail;
-  if (s.name === "repeated") return t.signalRepeatedDetail;
+  if (s.name === "comment" || s.name === "comment-patterns") return t.signalCommentDetail;
+  if (s.name === "repeated" || s.name === "repeated-structures") return t.signalRepeatedDetail;
   return t.signalNamingDetail;
 }
 
@@ -169,9 +171,11 @@ function buildExcerpt(source: string, detection: Detection): ExcerptLine[] {
   for (const s of detection.signals) {
     for (const l of s.lines) {
       if (l >= 1 && l <= all.length) flagged.add(l);
-      if (s.name === "repeated") {
+      if (s.name === "repeated" || s.name === "repeated-structures") {
         notes.set(s.lines[0] ?? 0, "twin of the declaration below");
         notes.set(s.lines[1] ?? 0, "twin of the declaration above");
+      } else if (s.name === "comment" || s.name === "comment-patterns") {
+        notes.set(s.lines[0] ?? 0, "narrating the line beneath it");
       }
     }
   }
@@ -553,6 +557,7 @@ export default function CodeDetectorTool({ locale }: Props) {
             <span className="tool-actions__spacer" />
             <PrimaryAction
               type="submit"
+              data-jtbd-action=""
               data-tool-run="code-pattern-detector"
               data-operation="analyze"
               data-state={phase}
@@ -609,7 +614,7 @@ export default function CodeDetectorTool({ locale }: Props) {
         </details>
 
         {/* ── the job, where the result will land ── */}
-        {phase === "working" && (
+        {(phase === "working" || phase === "result" || phase === "error") && (
           <div className="tool-progress" role="status" aria-live="polite" data-tool-status="">
             <div className="tool-progress__label">
               <strong>{stage}</strong>
@@ -680,6 +685,12 @@ export default function CodeDetectorTool({ locale }: Props) {
                 <h3 className="section-head" style={{ fontSize: 17, fontWeight: 700, marginBottom: 12 }}>
                   {t.signalsTitle}
                 </h3>
+                {detection.counterexample && (
+                  <p className="signal-list__counter">
+                    <span className="ss-kicker">{t.counterexampleHead}</span>{" "}
+                    <span className="signal-list__quote">{detection.counterexample}</span>
+                  </p>
+                )}
                 {detection.signals.length === 0 ? (
                   <p className="faq__a">{t.signalNone}</p>
                 ) : (

@@ -91,7 +91,30 @@ function stripComments(source: string): { code: string[]; commentCount: number; 
 }
 
 /** Words of prose a line reads as a narration of the code below it. */
-const NARRATION = /\b(the|this|that|these|those|we|you|i|it|here|then|now|first|next|now|note|todo|fixme|because|since|which|what|will|should|must|returns?|checks?|adds?|creates?|uses?|makes?|ensures?|handles?|computes?|iterates?|validates?|called|called by|performs?)\b/i;
+const NARRATION = /\b(the|this|that|these|those|we|you|i|it|here|then|now|first|next|now|note|todo|fixme|because|since|which|what|will|should|must|returns?|checks?|adds?|creates?|uses?|makes?|ensures?|handles?|computes?|iterates?|validates?|fetch(es|ed)?|retrieves?|queries?|loads?|called|called by|performs?)\b/i;
+
+/** Words a comment uses to name the operation the line under it performs. */
+const SUBJECT = /\b(fetch|retriev|query|quer|load|read|writ|update|delet|insert|check|search|lookup|look|updat|comput|calculat|call|invok|creat|build|pars|send|receiv|process|valid|sanitiz|conver|formatt|log|print|return|raise|throw|assert|test|iterat|loop|sort|filter|map|index|cache|retry|connect|open|close|flush|commit|rollback|resolv|handl|manag|regist|subscrib|notify|emit)\w*/i;
+
+/** Does the comment on line `i` read as a narration of line `i + 1`? */
+function narratesLine(raw: string, next: string): boolean {
+  const m = raw.match(/^\s*(?:\/\/|#|\/\*)\s*(.*)$/);
+  if (!m) return false;
+  const text = m[1].replace(/\*\/\s*$/, "").trim();
+  if (!text) return false;
+  const body = next.replace(/^(?:\/\/|#)\s*/, "").trim();
+  if (!body) return false;
+  if (NARRATION.test(text)) return true;
+  // A comment that names the operation on the line below it narrates that line,
+  // even without a narration word ("Fetch the user data" over `user = db.query(...)`).
+  const subject = SUBJECT.exec(text);
+  if (!subject) return false;
+  const rest = text.slice(subject.index + subject[0].length);
+  const restSubject = SUBJECT.exec(rest);
+  // Subject must be the comment's own main phrase, not one buried in a clause.
+  if (restSubject && restSubject.index > 4) return false;
+  return /\b(of|for|in|on|to|from|the|a|an|this|that|data|user|result|value|line|code|file|row|item|record)\b/i.test(rest);
+}
 
 /**
  * Signals, in the order the tool reports them: comment patterns, repeated
@@ -104,6 +127,7 @@ export type DetectorLevel = "standard" | "strict";
 
 export function detect(source: string, language: DetectorLanguage = "unknown", level: DetectorLevel = "standard"): Detection {
   const trimmed = source.replace(/\s+$/, "");
+  const rawLines = trimmed.split(/\r\n|\r|\n/);
   const { code, commentCount } = stripComments(trimmed);
   const lines = code.length;
   const tokens = trimmed.split(/\s+/).filter(Boolean).length;
@@ -113,28 +137,29 @@ export function detect(source: string, language: DetectorLanguage = "unknown", l
 
   // 1. Comment patterns: a comment that narrates the code right under it, and a
   //    comment density no human working copy keeps.
-  const narrating: number[] = [];
-  for (let i = 0; i < code.length - 1; i += 1) {
-    const next = code[i + 1].trim();
-    if (!next || /^[}\])]/.test(next)) continue;
-    // find the comment text on line i (it was stripped from code, so use the raw line)
-    const raw = trimmed.split(/\r\n|\r|\n/)[i] ?? "";
-    const commentText = (raw.match(/^\s*(?:\/\/|#)\s*(.*)$/) ?? [])[1] ?? "";
-    if (commentText && NARRATION.test(commentText)) narrating.push(i + 1);
-  }
+    const narrating: number[] = [];
+    for (let i = 0; i < rawLines.length - 1; i += 1) {
+      if (narrating.includes(i + 1)) continue;
+      if (narratesLine(rawLines[i] ?? "", rawLines[i + 1] ?? "")) narrating.push(i + 1);
+    }
   const density = lines > 0 ? commentCount / lines : 0;
   const densityThreshold = level === "strict" ? 0.2 : 0.3;
-  if (narrating.length > 0 || density >= densityThreshold) {
+    if (narrating.length > 0 || density >= densityThreshold) {
     const at = narrating[0] ?? firstCommentLine(trimmed);
     signals.push({
       name: "comment-patterns",
       label: "Comment patterns",
-      lines: narrating.length ? narrating.slice(0, 3) : [at],
+      // A narrating comment points at both the comment line and the code line it narrates:
+      // the flag needs to read "Line 3", the code a reviewer opens underneath the comment.
+      lines: narrating.length
+        ? narrating.slice(0, 3).flatMap((n) => [n, n + 1]).filter((n, i, a) => a.indexOf(n) === i).sort((a, b) => a - b)
+        : [at],
       explanation: narrating.length
-        ? `Line ${narrating[0]} carries a comment that restates the code below it — narration a reviewer writes once, not while typing the code.`
+        ? `Line ${narrating[0]} carries a comment that restates the code below it — narration a reviewer writes once, not while typing the code. Evidence on your lines`
         : `${commentCount} comments across ${lines} lines (${Math.round(density * 100)}% of the file) — a density typical of generated explanations rather than a working copy.`,
     });
     if (!counterexample && narrating.length === 0) counterexample = `Comment density alone is not proof: a documented library can run denser than this. Read the lines above before deciding.`;
+    else if (!counterexample && narrating.length > 0) counterexample = rawLines[narrating[0] - 1]?.trim() ?? null;
   }
 
   // 2. Repeated structures: twin declarations with near-identical bodies.

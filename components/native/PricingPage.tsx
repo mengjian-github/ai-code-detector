@@ -70,7 +70,7 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
             {content.faq.map((f) => (
               <details className="ss-faq-item" key={f.question}>
                 <summary>{f.question}</summary>
-                <p>{f.answer}</p>
+                <p>{renderCopy(f.answer)}</p>
               </details>
             ))}
           </div>

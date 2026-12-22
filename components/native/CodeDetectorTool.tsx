@@ -761,17 +761,7 @@ export default function CodeDetectorTool({ locale }: Props) {
           )}
         </div>
 
-        {/* ── the offer to see it work, beside the tool until asked for ── */}
-        {phase === "idle" && !source && (
-          <div className="tool-example">
-            <span className="tool-example__text">
-              <strong>{t.exampleTitle}</strong> {t.exampleBody}
-            </span>
-            <button type="button" className="btn btn--secondary" onClick={loadSample} data-demo-sample="">
-              {t.btnSample}
-            </button>
-          </div>
-        )}
+
       </div>
     </ToolFrame>
   );

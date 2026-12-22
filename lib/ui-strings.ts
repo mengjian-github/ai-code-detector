@@ -74,7 +74,7 @@ const EN: UiStrings = {
   signalsTitle: "Signals found",
   signalNone: "No flag — this code shows none of the patterns the tool looks for.",
   signalComment: "Comment patterns",
-  lineN: (n: number) => `line ${n}`,
+  lineN: (n: number) => `Line ${n}`,
   flaggedLines: (n: number) => `${n} lines flagged`,
   counterexampleHead: "Counterexample",
   signalRepeated: "Repeated structures",

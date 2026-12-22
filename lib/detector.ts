@@ -43,6 +43,9 @@ export function detectLanguage(source: string): DetectorLanguage {
   const has = (re: RegExp) => re.test(text);
   if (has(/\bdef\s+\w+\s*\(/) || has(/^\s*import\s+\w+\s*$/m) || has(/:\s*$/m) && has(/#/) && has(/self\b/)) return "python";
   if (has(/\bpublic\s+(static\s+)?(final\s+)?\w+\s+\w+\s*\(/) && has(/\bimport\s+[\w.]+;/)) return "java";
+  // A class with a modifier method inside it reads as Java even when the
+  // snippet has no import or package line of its own.
+  if (has(/\bpublic\s+(?:static\s+)?(?:final\s+)?class\s+\w+/) && has(/\b(?:public|private|protected)\s+(?:static\s+)?\w+/)) return "java";
   if (has(/\binterface\s+\w+\s*\{/)) return "typescript";
   if (has(/\b(let|const|function|console\.)\b/) || has(/=>\s*\{/)) return "javascript";
   if (has(/\bpackage\s+[\w.]+;/)) return "java";
@@ -175,10 +178,19 @@ export function detect(source: string, language: DetectorLanguage = "unknown", l
 
   // 2. Repeated structures: twin declarations with near-identical bodies.
   const decl = /^\s*(?:export\s+)?(?:async\s+)?(function|def|class)\s+([A-Za-z_$][\w$]*)/;
+  // Java-style declarations: modifiers, an optional type (generics included),
+  // an identifier and a parameter list opening a brace. They feed the same
+  // decls list, so naming and repetition logic applies to Java too.
+  const javaDecl = /^\s*(?:public|private|protected)(?:\s+(?:static|final|abstract|synchronized|native|transient|volatile))*\s+(?:[\w.$]+(?:<[^()]*>)?(?:\[\])*)\s+[A-Za-z_$][\w$]*\s*\([^)]*\)\s*(?:throws\s+[\w.,\s]+)?\{/;
   const decls: { line: number; kind: string; name: string; body: string }[] = [];
   for (let i = 0; i < code.length; i += 1) {
-    const m = code[i].match(decl);
+    const js = code[i].match(decl);
+    const m = js ?? code[i].match(javaDecl);
     if (!m) continue;
+    // The JS/Python match carries its own kind and name; a Java declaration
+    // only matches the shape, so name it as the method it is.
+    const kind = js ? m[1] : "method";
+    const name = js ? m[2] : (code[i].match(/[A-Za-z_$][\w$]*\s*\([^)]*\)\s*\{/) ?? ["", ""])[0].replace(/\s*\(.*$/, "").trim();
     let depth = 0;
     let body = "";
     let started = false;
@@ -191,7 +203,7 @@ export function detect(source: string, language: DetectorLanguage = "unknown", l
       if (started && depth <= 0) break;
       if (j - i > 120) break;
     }
-    decls.push({ line: i + 1, kind: m[1], name: m[2], body });
+    decls.push({ line: i + 1, kind, name, body });
   }
   // A body of two lines is thin for a token-overlap score, so the score is
   // counted over their shared line shape as well: twin one-line for-loops are
@@ -228,17 +240,22 @@ export function detect(source: string, language: DetectorLanguage = "unknown", l
     if (d.kind === "class") continue;
     const bodyLines = d.body.split("\n").filter(Boolean);
     // A method of three real lines is long enough to name; a shorter one only
-    // counts when its declaration spells out its own task. The anchor stays the
-    // declaration line — the one a reviewer opens — never its closing brace.
-    if (bodyLines.length >= 3 || /^(get|set|is|has|with)[A-Z]|Data|Info|Details|Manager|Helper|Impl$/.test(d.name)) {
-      methodEnds.push({ line: d.line, name: d.name, span: bodyLines.length });
-    }
+      // counts when its declaration spells out its own task. The anchor is the
+      // first statement line of that body — the line a reviewer opens when the
+      // name or the span is what the flag is about — never its closing brace.
+      const declIdx = d.line - 1;
+      const firstBodyLine = code.slice(declIdx + 1, declIdx + 1 + bodyLines.length).findIndex((s) => s.trim() !== "");
+      const bodyLine = firstBodyLine >= 0 ? d.line + 1 + firstBodyLine : d.line + 1;
+      if (bodyLines.length >= 3 || /^(get|set|is|has|with)[A-Z]|Data|Info|Details|Manager|Helper|Impl$/.test(d.name)) {
+        methodEnds.push({ line: bodyLine, name: d.name, span: bodyLines.length });
+      }
   }
   const verbose = decls.filter((d) => /^(get|set|is|has|with)[A-Z]|Data|Info|Details|Manager|Helper|Impl$/.test(d.name));
   const spanThreshold = level === "strict" ? 3 : 4;
   if (methodEnds.length > 0 && (verbose.length > 0 || methodEnds.some((m) => m.span >= spanThreshold))) {
-    // The anchor a reviewer opens: a verbose method is the declaration itself;
-    // a long method is the declaration of the first one seen, not its closing brace.
+    // The anchor a reviewer opens: a verbose method and a long method both
+    // point at the first statement of the body the flag is about — the
+    // declaration line itself is named in the explanation.
     const anchor = methodEnds.find((m) => m.span >= spanThreshold) ?? methodEnds[0];
     signals.push({
       name: "naming-patterns",

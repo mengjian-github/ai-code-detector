@@ -1036,7 +1036,7 @@
         {
           "id": "java-naming",
           "given": {
-            "source": "public class UserService {\n    public String getUserData(String userId) {\n        return repository.findById(userId);\n    }\n}"
+            "source": "public class UserService {\n\n    public String getUserData(String userId) {\n        return repository.findById(userId);\n    }\n\n}"
           },
           "expect": [
             {

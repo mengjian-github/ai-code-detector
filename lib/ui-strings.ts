@@ -63,11 +63,11 @@ const EN: UiStrings = {
   stageDone: "Finishing up…",
 
   verdict: "Verdict",
-  verdicts: { likely: "Likely AI-written", mixed: "Mixed signals", human: "Looks human-written", inconclusive: "Not enough to judge" },
+  verdicts: { likely: "Likely AI-written", mixed: "Mixed signals", human: "Looks human-written", inconclusive: "Inconclusive" },
   verdictAiHeadline: "These patterns point to AI-written code.",
   verdictUnknownHeadline: "Not enough pattern to call it either way.",
   badgeAi: "AI patterns likely",
-  badgeInconclusive: "Not enough to judge",
+  badgeInconclusive: "Inconclusive",
   badgeUnknown: "Not enough to judge",
   score: "Pattern score",
   ofTen: "of 10",
@@ -102,7 +102,7 @@ const EN: UiStrings = {
   exampleTitle: "No code at hand?",
   exampleBody: "Load a small sample file and see the verdict, the signals and the evidence together.",
 
-  errEmpty: "Nothing to analyze yet — paste some code or choose a file first.",
+  errEmpty: "Paste code to analyze — nothing to check yet.",
   errTooLarge: "That file is over 1 MB. Try a smaller one, or paste the part you want checked.",
   errFileRead: "That file could not be read as text. Try a plain source file.",
   errUnknown: "Something went wrong while analyzing. Your code is still here — try again.",
@@ -195,7 +195,7 @@ const ZH: UiStrings = {
   exampleTitle: "手边没有代码？",
   exampleBody: "载入一个小示例文件，一次看全结论、信号与证据。",
 
-  errEmpty: "还没有可分析的内容——先粘贴代码或选择文件。",
+  errEmpty: "请粘贴代码再分析——目前没有可检查的内容。",
   errTooLarge: "文件超过 1 MB。换个小一点的文件，或粘贴你想检查的部分。",
   errFileRead: "该文件无法按文本读取。请尝试纯源码文件。",
   errUnknown: "分析时出现问题。你的代码还在——请重试。",

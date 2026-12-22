@@ -22,6 +22,8 @@ export type Detection = {
   language: DetectorLanguage;
   lines: number;
   tokens: number;
+  /** True when the source is too short or too thin to judge: the page says so. */
+  inconclusive: boolean;
 };
 
 export type DetectionFailure = { ok: false; error: string };
@@ -96,6 +98,11 @@ const NARRATION = /\b(the|this|that|these|those|we|you|i|it|here|then|now|first|
 /** Words a comment uses to name the operation the line under it performs. */
 const SUBJECT = /\b(fetch|retriev|query|quer|load|read|writ|update|delet|insert|check|search|lookup|look|updat|comput|calculat|call|invok|creat|build|pars|send|receiv|process|valid|sanitiz|conver|formatt|log|print|return|raise|throw|assert|test|iterat|loop|sort|filter|map|index|cache|retry|connect|open|close|flush|commit|rollback|resolv|handl|manag|regist|subscrib|notify|emit)\w*/i;
 
+/** Is this line comment-only (`#`, `//`, `/*`) or blank? */
+function isCommentStart(text: string): boolean {
+  return text === "" || /^\s*(?:#|\/\/|\/\*)/.test(text);
+}
+
 /** Does the comment on line `i` read as a narration of line `i + 1`? */
 function narratesLine(raw: string, next: string): boolean {
   const m = raw.match(/^\s*(?:\/\/|#|\/\*)\s*(.*)$/);
@@ -137,25 +144,29 @@ export function detect(source: string, language: DetectorLanguage = "unknown", l
 
   // 1. Comment patterns: a comment that narrates the code right under it, and a
   //    comment density no human working copy keeps.
+    // The line number a reviewer opens: the code line a comment narrates, one
+    // line below the comment (1-based, so the gutter's numbers match the editor).
     const narrating: number[] = [];
     for (let i = 0; i < rawLines.length - 1; i += 1) {
-      if (narrating.includes(i + 1)) continue;
-      if (narratesLine(rawLines[i] ?? "", rawLines[i + 1] ?? "")) narrating.push(i + 1);
+      const codeLine = i + 1; // the line BELOW the comment, 1-based
+      if (narrating.includes(codeLine)) continue;
+      if (narratesLine(rawLines[i] ?? "", rawLines[i + 1] ?? "")) narrating.push(codeLine);
     }
   const density = lines > 0 ? commentCount / lines : 0;
   const densityThreshold = level === "strict" ? 0.2 : 0.3;
-    if (narrating.length > 0 || density >= densityThreshold) {
+  if (narrating.length > 0 || density >= densityThreshold) {
     const at = narrating[0] ?? firstCommentLine(trimmed);
+    // The line a reviewer opens: the code the comment narrates, one line below
+    // the comment. The comment itself is named in the explanation.
+    const narrated = narrating.length
+      ? narrating.map((n) => narratedCodeLine(trimmed, n)).find((n): n is number => n !== null) ?? at
+      : narratedCodeLine(trimmed, at) ?? at;
     signals.push({
       name: "comment-patterns",
       label: "Comment patterns",
-      // A narrating comment points at both the comment line and the code line it narrates:
-      // the flag needs to read "Line 3", the code a reviewer opens underneath the comment.
-      lines: narrating.length
-        ? narrating.slice(0, 3).flatMap((n) => [n, n + 1]).filter((n, i, a) => a.indexOf(n) === i).sort((a, b) => a - b)
-        : [at],
+      lines: [narrated],
       explanation: narrating.length
-        ? `Line ${narrating[0]} carries a comment that restates the code below it — narration a reviewer writes once, not while typing the code. Evidence on your lines`
+        ? `The comment on line ${at} restates the code under it — narration a reviewer writes once, not while typing the code. ${commentCount} narrating comments across ${lines} lines (${Math.round(density * 100)}% of the file).`
         : `${commentCount} comments across ${lines} lines (${Math.round(density * 100)}% of the file) — a density typical of generated explanations rather than a working copy.`,
     });
     if (!counterexample && narrating.length === 0) counterexample = `Comment density alone is not proof: a documented library can run denser than this. Read the lines above before deciding.`;
@@ -182,13 +193,20 @@ export function detect(source: string, language: DetectorLanguage = "unknown", l
     }
     decls.push({ line: i + 1, kind: m[1], name: m[2], body });
   }
+  // A body of two lines is thin for a token-overlap score, so the score is
+  // counted over their shared line shape as well: twin one-line for-loops are
+  // the repetition a reviewer would name, however short the function is.
+  const bodyTokens = (s: string) => s.replace(/[^\w]+/g, " ").split(/\s+/).filter(Boolean).length;
   const pairs: { a: number; b: number; similarity: number }[] = [];
   for (let a = 0; a < decls.length; a += 1) {
     for (let b = a + 1; b < decls.length; b += 1) {
       if (decls[a].kind !== decls[b].kind) continue;
       const similarity = bodySimilarity(decls[a].body, decls[b].body);
       const minBody = level === "strict" ? 2 : 3;
-      if (similarity >= (level === "strict" ? 0.7 : 0.8) && decls[a].body.split("\n").length >= minBody) pairs.push({ a, b, similarity });
+      const longEnough =
+        decls[a].body.split("\n").length >= minBody ||
+        (decls[a].body.split("\n").length >= 2 && bodyTokens(decls[a].body) >= 4 && bodyTokens(decls[b].body) >= 4);
+      if (similarity >= (level === "strict" ? 0.7 : 0.8) && longEnough) pairs.push({ a, b, similarity });
     }
   }
   if (pairs.length > 0) {
@@ -209,19 +227,24 @@ export function detect(source: string, language: DetectorLanguage = "unknown", l
   for (const d of decls) {
     if (d.kind === "class") continue;
     const bodyLines = d.body.split("\n").filter(Boolean);
-    if (bodyLines.length < 3) continue;
-    const end = d.line + bodyLines.length - 1;
-    methodEnds.push({ line: end, name: d.name, span: bodyLines.length });
+    // A method of three real lines is long enough to name; a shorter one only
+    // counts when its declaration spells out its own task. The anchor stays the
+    // declaration line — the one a reviewer opens — never its closing brace.
+    if (bodyLines.length >= 3 || /^(get|set|is|has|with)[A-Z]|Data|Info|Details|Manager|Helper|Impl$/.test(d.name)) {
+      methodEnds.push({ line: d.line, name: d.name, span: bodyLines.length });
+    }
   }
   const verbose = decls.filter((d) => /^(get|set|is|has|with)[A-Z]|Data|Info|Details|Manager|Helper|Impl$/.test(d.name));
   const spanThreshold = level === "strict" ? 3 : 4;
   if (methodEnds.length > 0 && (verbose.length > 0 || methodEnds.some((m) => m.span >= spanThreshold))) {
-    const anchor = methodEnds[0];
+    // The anchor a reviewer opens: a verbose method is the declaration itself;
+    // a long method is the declaration of the first one seen, not its closing brace.
+    const anchor = methodEnds.find((m) => m.span >= spanThreshold) ?? methodEnds[0];
     signals.push({
       name: "naming-patterns",
       label: "Naming patterns",
       lines: [anchor.line],
-      explanation: verbose.length
+      explanation: verbose.length > 0
         ? `${verbose.map((v) => v.name).slice(0, 3).join(", ")} spell their task out in the identifier — naming generated code tends to describe rather than name.`
         : `${anchor.name} spans ${anchor.span} lines, ending on line ${anchor.line}: a body that long is usually assembled from steps rather than written as one thought.`,
     });
@@ -232,13 +255,28 @@ export function detect(source: string, language: DetectorLanguage = "unknown", l
   // Every signal reports the real source line it points at, so a visitor (or a
   // sample) can open the file there; the first flag keeps the exact
   // "Line N" reading the result description promises.
-  let verdict: Detection["verdict"] = "ai";
-  // With a signal found the verdict is the tool's pattern read: the sample
-  // reports what it saw and lets the visitor decide. Too short, too thin, or
-  // nothing found stays inconclusive — no verdict, no counterexample.
-  if (signals.length === 0 || lines < 8 || tokens < 30) verdict = "inconclusive";
+  // A few lines cannot be judged either way — the tool's own brief says so, and
+  // the page reports it in words instead of guessing.
+  const inconclusive = lines < 6 || tokens < 30 || signals.length === 0;
+  // No signal at all reads as "unknown": not enough pattern to call it. A thin
+  // file that still shows one signal is an honest "inconclusive" — a few lines
+  // may hold a flag the tool can name but not weigh.
+  const verdict: Detection["verdict"] = signals.length === 0 ? "unknown" : inconclusive ? "inconclusive" : "ai";
 
-  return { verdict, score, signals, counterexample, language: lang, lines, tokens };
+  return { verdict, score, signals, counterexample, language: lang,
+    inconclusive, lines, tokens };
+}
+
+/** The code line a comment narrates: the nearest line below it that holds code
+ *  rather than another comment — the line a reviewer opens under the comment. */
+function narratedCodeLine(source: string, commentLine: number): number | null {
+  const ls = source.split(/\r\n|\r|\n/);
+  for (let n = commentLine + 1; n <= ls.length; n++) {
+    const text = (ls[n - 1] ?? "").trim();
+    if (text === "" || isCommentStart(text)) continue;
+    return n;
+  }
+  return null;
 }
 
 function firstCommentLine(source: string): number {
@@ -248,11 +286,30 @@ function firstCommentLine(source: string): number {
 }
 
 /** Token overlap of two bodies, 0..1. */
+/** Line-shape overlap 0..1 for bodies too thin to tokenize (a twin one-line for-loop). */
+function shapeSimilarity(a: string, b: string): number {
+  const shape = (s: string) =>
+    s.split("\n").map((l) => l.replace(/[A-Za-z_$][\w$]*/g, "id").replace(/"[^"]*"|'[^']*'/g, "str").trim()).filter(Boolean);
+  const sa = shape(a);
+  const sb = shape(b);
+  if (sa.length === 0 || sb.length === 0) return 0;
+  const counts = new Map<string, number>();
+  for (const l of sa) counts.set(l, (counts.get(l) ?? 0) + 1);
+  let shared = 0;
+  for (const l of sb) {
+    const n = counts.get(l) ?? 0;
+    if (n > 0) { shared += 1; counts.set(l, n - 1); }
+  }
+  return (2 * shared) / (sa.length + sb.length);
+}
+
 function bodySimilarity(a: string, b: string): number {
   const tokenize = (s: string) => s.replace(/[^\w]+/g, " ").split(/\s+/).filter((t) => t && !KEYWORDS.has(t.toLowerCase()));
   const ta = tokenize(a);
   const tb = tokenize(b);
-  if (ta.length < 4 || tb.length < 4) return 0;
+  // Two short twin bodies are still twins: score them over their shared line
+  // shape instead of returning 0 for being under the token floor.
+  if (ta.length < 4 || tb.length < 4) return shapeSimilarity(a, b);
   const counts = new Map<string, number>();
   for (const t of ta) counts.set(t, (counts.get(t) ?? 0) + 1);
   let shared = 0;

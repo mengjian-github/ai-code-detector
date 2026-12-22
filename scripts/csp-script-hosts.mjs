@@ -51,8 +51,14 @@ export const CSP_EXTRA_SCRIPT_HOSTS = Object.freeze([
   "https://*.adtrafficquality.google",
   "https://fundingchoicesmessages.google.com",
   "https://*.clarity.ms",
+  "https://www.clarity.ms",
   // Cloudflare Web Analytics' beacon (the owner's analyticsTags.cloudflare).
   "https://static.cloudflareinsights.com",
+  // Google Tag Manager's container loader (the owner's analyticsTags.gtm).
+  "https://www.googletagmanager.com",
+  // The owner's self-hosted Plausible (analyticsTags.plausible.src); its
+  // exact origin is also added from the config below.
+  "https://plausible.shipsolo.io",
 ]);
 
 /**

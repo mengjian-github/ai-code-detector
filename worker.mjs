@@ -38,6 +38,11 @@ const MEASUREMENT_SCRIPT_HOSTS = [
   "https://www.clarity.ms", "https://*.clarity.ms",
   "https://static.cloudflareinsights.com",
   "https://plausible.io",
+  // The owner's self-hosted Plausible (analyticsTags.plausible.src): its
+  // origin comes from lib/site-config.json, so the header carries it beside
+  // the fixed vendor hosts and the tags and their reporting hosts stay
+  // allowed in production.
+  "https://plausible.shipsolo.io",
 ];
 const MEASUREMENT_CONNECT_HOSTS = [
   ...MEASUREMENT_SCRIPT_HOSTS,
@@ -197,6 +202,7 @@ async function retainedStyle(request, response, env, ctx) {
 }
 
 import { handleApi } from "./backend/api.mjs";
+import { handleSiteEvent } from "./backend/events.mjs";
 
 export default {
   async fetch(request, env, ctx) {

@@ -3,6 +3,8 @@
 // their fixed not-connected answers until the owner's keys are on the Worker.
 // The analysis itself never touches this Worker — it runs in the browser.
 
+import { handleSiteEvent } from "./events.mjs";
+
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8" };
 
 function json(body, status = 200, extra = {}) {
@@ -255,6 +257,11 @@ export async function handleApi(request, env, ctx) {
   }
   if (path === "/api/_site/contact" && method === "POST") {
     return contact(request, env);
+  }
+  // The site's own first-party event record (owner-accounts.md "Events"):
+  // one route, one helper, every event the browser reports.
+  if (path === "/api/_site/events" && method === "POST") {
+    return handleSiteEvent(request, env);
   }
   if (path === "/api/checks" && (method === "POST" || method === "GET")) {
     return savedChecks(request, env);

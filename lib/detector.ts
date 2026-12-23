@@ -228,7 +228,7 @@ export function detect(source: string, language: DetectorLanguage = "unknown", l
       name: "repeated-structures",
       label: "Repeated structures",
       lines: span,
-      explanation: `Line ${span[0]} declares ${decls[first.a].kind} ${decls[first.a].name} and line ${span[1]} declares ${decls[first.b].name} — their bodies match in ${Math.round(first.similarity * 100)}% of their tokens, the shape generated code repeats when it expands one example into a family.`,
+      explanation: `Line ${span[0]} declares ${decls[first.a].kind} ${decls[first.a].name} and Line ${span[1]} declares ${decls[first.b].name} — their bodies match in ${Math.round(first.similarity * 100)}% of their tokens, the shape generated code repeats when it expands one example into a family.`,
     });
     if (!counterexample) counterexample = `Two similar functions are not proof on their own: a pair of CRUD handlers reads the same way when a person writes both. Check whether the names differ only by their noun.`;
   }
@@ -320,10 +320,13 @@ function shapeSimilarity(a: string, b: string): number {
   return (2 * shared) / (sa.length + sb.length);
 }
 
+/** Identifiers renamed apart still spell the same body: fold each unique
+ * identifier down to a shape token, so two twins read as one text. */
 function bodySimilarity(a: string, b: string): number {
-  const tokenize = (s: string) => s.replace(/[^\w]+/g, " ").split(/\s+/).filter((t) => t && !KEYWORDS.has(t.toLowerCase()));
-  const ta = tokenize(a);
-  const tb = tokenize(b);
+  const shape = (s: string) =>
+    s.replace(/[^\w]+/g, " ").split(/\s+/).map((t) => (t && !KEYWORDS.has(t.toLowerCase()) ? "@" : t));
+  const ta = shape(a);
+  const tb = shape(b);
   // Two short twin bodies are still twins: score them over their shared line
   // shape instead of returning 0 for being under the token floor.
   if (ta.length < 4 || tb.length < 4) return shapeSimilarity(a, b);

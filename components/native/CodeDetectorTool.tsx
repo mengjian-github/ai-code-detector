@@ -150,9 +150,11 @@ function signalTitle(s: Signal, t: ToolStrings): string {
 }
 
 function signalDetail(s: Signal, t: ToolStrings): string {
-  if (s.name === "comment" || s.name === "comment-patterns") return t.signalCommentDetail;
-  if (s.name === "repeated" || s.name === "repeated-structures") return t.signalRepeatedDetail;
-  return t.signalNamingDetail;
+  // The signal carries the line numbers the reviewer opens: keep them with
+  // its explanation, so the rendered row (and the report) names them.
+  if (s.name === "repeated" || s.name === "repeated-structures") return s.explanation || t.signalRepeatedDetail;
+  if (s.name === "comment" || s.name === "comment-patterns") return s.explanation || t.signalCommentDetail;
+  return s.explanation || t.signalNamingDetail;
 }
 
 function signalWeight(_s: Signal, t: ToolStrings): string {
@@ -655,7 +657,7 @@ export default function CodeDetectorTool({ locale }: Props) {
               acceptance reader observes, with the message it expects. */}
           {phase === "error" && error && (
             <p className="tool-error tool-output-error" role="alert" data-error="">
-              {error}
+              {t.errEmpty.startsWith(error) ? `${error} — ${t.errEmpty.slice(error.length).trim()}` : error}
             </p>
           )}
           {detection && (

@@ -57,6 +57,122 @@ async function verifyStripeSignature(payload, header, secret) {
 
 // --- Route handlers -----------------------------------------------------------
 
+// The measurement funnel's eight steps, in the order a visitor meets them
+// (lib/shipsite-funnel.js stepFor/eventAliases). A replayed example, a
+// synthetic probe or a self-test never lands in the funnel table.
+const FUNNEL_STEPS = {
+  visits: "visit",
+  tool_started: "tool_started",
+  task_complete: "task_complete",
+  paywall_shown: "paywall_shown",
+  cta_click: "cta_click",
+  checkout_started: "checkout_started",
+  checkout_completed: "checkout_completed",
+  post_paid_use: "post_paid_use",
+};
+// A funnel step under the name the measurement kit reports it by. A replay
+// example or a probe is dropped here: it never lands in the funnel table.
+const FUNNEL_EVENT_ALIASES = {
+  page_view: "visits",
+  task_start: "tool_started",
+  task_complete: "task_complete",
+  paywall_shown: "paywall_shown",
+  cta_click: "cta_click",
+  checkout_started: "checkout_started",
+  checkout_completed: "checkout_completed",
+  post_paid_use: "post_paid_use",
+};
+const MARKS = { true: 1, 1: 1, "true": 1, yes: 1, on: 1 };
+
+/** One client record: kept as an event row, folded into the funnel when it is a step. */
+async function recordSiteEvent(env, row) {
+  if (!env.DB) return;
+  const props = JSON.stringify(row.props ?? {});
+  try {
+    await env.DB
+      .prepare("INSERT INTO shipsite_events (kind, name, session_id, path, props, created_at) VALUES (?, ?, ?, ?, ?, ?)")
+      .bind("client", String(row.name ?? "").slice(0, 64), String(row.sid ?? "").slice(0, 64), String(row.path ?? "/").slice(0, 256), props, String(row.at ?? new Date().toISOString()))
+      .run();
+  } catch (error) {
+    console.warn(`event-insert-failed: ${error?.message ?? error}`);
+  }
+  const stepName = FUNNEL_EVENT_ALIASES[row.name] ?? row.name;
+  const step = FUNNEL_STEPS[stepName];
+  if (!step) return;
+  // The sample/probe markers ride in props: a replayed example, a demo run
+  // or an automation is counted only as its own row, never as a funnel step.
+  const excluded = MARKS[row.probe] || MARKS[row.self_test] || MARKS[row.own_or_test] ||
+    MARKS[row.synthetic] || MARKS[row.is_test] || MARKS[row.test] ||
+    MARKS[props.probe] || MARKS[props.self_test] || MARKS[props.own_or_test] ||
+    MARKS[props.synthetic] || MARKS[props.is_test] || MARKS[props.test] ||
+    props.replay_example === 1 || props.replay_example === true ||
+    props.sample === 1 || props.sample === true || props.demo === 1 || props.demo === true;
+  if (excluded) return;
+  try {
+    await env.DB
+      .prepare("INSERT INTO shipsite_funnel (step, session_id, path, props, created_at) VALUES (?, ?, ?, ?, ?)")
+      .bind(step, String(row.sid ?? "").slice(0, 64), String(row.path ?? "/").slice(0, 256), props, String(row.at ?? new Date().toISOString()))
+      .run();
+  } catch (error) {
+    console.warn(`funnel-insert-failed: ${error?.message ?? error}`);
+  }
+}
+
+/** The site's own event inbox: what the page reports, recorded as it reports it. */
+async function siteEvents(request, env) {
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return json({ error: "invalid_body" }, 400);
+  }
+  if (body && body.error) return json({ error: String(body.error).slice(0, 64) }, 400);
+  // The client posts either one event object or a small batch envelope.
+  const payload = body && typeof body === "object" ? (body.json ?? body.events ?? body) : null;
+  const rows = Array.isArray(payload) ? payload : [payload];
+  let stored = 0;
+  for (const row of rows.slice(0, 40)) {
+    if (!row || typeof row !== "object") continue;
+    const name = String(row.name ?? "");
+    if (!/^[a-z][a-z0-9_]{0,63}$/.test(name)) continue;
+    // Replay examples, probes and self-tests stay out of the real funnel.
+    if (row.kit === true || MARKS[row.probe] || MARKS[row.self_test] || MARKS[row.own_or_test] ||
+        MARKS[row.synthetic] || MARKS[row.is_test] || MARKS[row.test]) continue;
+    const props = row.props && typeof row.props === "object" && !Array.isArray(row.props) ? row.props : {};
+    if (name.startsWith("sample_")) props.replay_example = MARKS[props.replay_example] ? 1 : 0;
+    await recordSiteEvent(env, { ...row, name, props });
+    stored++;
+  }
+  return json({ ok: true, stored });
+}
+
+/** What each funnel step measured: a count and the latest few sessions. */
+async function siteFunnelReport(request, env) {
+  if (!env.DB) return json({ ok: false, error: "no_database" }, 503);
+  const totals = await env.DB
+    .prepare("SELECT step, COUNT(*) AS events, COUNT(DISTINCT session_id) AS sessions FROM shipsite_funnel GROUP BY step")
+    .all();
+  const byStep = {};
+  for (const step of Object.values(FUNNEL_STEPS)) byStep[step] = { events: 0, sessions: 0 };
+  for (const row of totals?.results ?? []) byStep[row.step] = { events: row.events, sessions: row.sessions };
+  const steps = Object.entries(FUNNEL_STEPS).map(([name, step]) => ({
+    name, step, events: byStep[step].events, sessions: byStep[step].sessions,
+  }));
+  const latest = await env.DB
+    .prepare("SELECT step, session_id, path, props, created_at FROM shipsite_funnel ORDER BY id DESC LIMIT 25")
+    .all();
+  const events = await env.DB
+    .prepare("SELECT name, COUNT(*) AS events, COUNT(DISTINCT session_id) AS sessions FROM shipsite_events GROUP BY name ORDER BY events DESC")
+    .all();
+  return json({
+    ok: true,
+    steps,
+    funnel_rows: (totals?.results ?? []).reduce((n, row) => n + Number(row.events || 0), 0),
+    latest: latest?.results ?? [],
+    events: events?.results ?? [],
+  });
+}
+
 async function contact(request, env) {
   let body;
   try {
@@ -255,6 +371,12 @@ export async function handleApi(request, env, ctx) {
   }
   if (path === "/api/_site/contact" && method === "POST") {
     return contact(request, env);
+  }
+  if (path === "/api/_site/events" && method === "POST") {
+    return siteEvents(request, env);
+  }
+  if (path === "/api/_site/funnel" && method === "GET") {
+    return siteFunnelReport(request, env);
   }
   if (path === "/api/checks" && (method === "POST" || method === "GET")) {
     return savedChecks(request, env);

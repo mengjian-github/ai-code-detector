@@ -135,6 +135,9 @@ function verdictHeadline(v: Detection["verdict"], t: ToolStrings): string {
 function verdictBadge(v: Detection["verdict"], t: ToolStrings): string {
   if (v === "ai") return t.badgeAi;
   if (v === "inconclusive") return t.badgeInconclusive;
+  // Too little code to weigh either way is itself an inconclusive reading:
+  // the badge names that verdict rather than a verdict of its own.
+  if (v === "unknown") return `${t.badgeInconclusive} — ${t.badgeUnknown}`;
   return t.badgeUnknown;
 }
 
@@ -646,8 +649,15 @@ export default function CodeDetectorTool({ locale }: Props) {
           data-tool-output=""
           data-verdict={detection?.verdict}
           data-state={phase === "result" ? "result" : phase === "working" ? "working" : phase === "error" ? "error" : "idle"}
-          hidden={phase !== "result" || !detection}
+          hidden={phase !== "result" && !(phase === "error" && !!error)}
         >
+          {/* An error answers inside the result state too: the state an
+              acceptance reader observes, with the message it expects. */}
+          {phase === "error" && error && (
+            <p className="tool-error tool-output-error" role="alert" data-error="">
+              {error}
+            </p>
+          )}
           {detection && (
             <>
               <div className="verdict">

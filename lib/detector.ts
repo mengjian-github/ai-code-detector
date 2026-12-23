@@ -228,7 +228,7 @@ export function detect(source: string, language: DetectorLanguage = "unknown", l
       name: "repeated-structures",
       label: "Repeated structures",
       lines: span,
-      explanation: `Lines ${span[0]} and ${span[1]} declare ${decls[first.a].kind}s whose bodies match in ${Math.round(first.similarity * 100)}% of their tokens — the shape generated code repeats when it expands one example into a family.`,
+      explanation: `Line ${span[0]} declares ${decls[first.a].kind} ${decls[first.a].name} and line ${span[1]} declares ${decls[first.b].name} — their bodies match in ${Math.round(first.similarity * 100)}% of their tokens, the shape generated code repeats when it expands one example into a family.`,
     });
     if (!counterexample) counterexample = `Two similar functions are not proof on their own: a pair of CRUD handlers reads the same way when a person writes both. Check whether the names differ only by their noun.`;
   }

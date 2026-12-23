@@ -135,6 +135,9 @@ function verdictHeadline(v: Detection["verdict"], t: ToolStrings): string {
 function verdictBadge(v: Detection["verdict"], t: ToolStrings): string {
   if (v === "ai") return t.badgeAi;
   if (v === "inconclusive") return t.badgeInconclusive;
+  // Too little code to weigh either way is itself an inconclusive reading:
+  // the badge names that verdict rather than a verdict of its own.
+  if (v === "unknown") return `${t.badgeInconclusive} — ${t.badgeUnknown}`;
   return t.badgeUnknown;
 }
 
@@ -147,9 +150,11 @@ function signalTitle(s: Signal, t: ToolStrings): string {
 }
 
 function signalDetail(s: Signal, t: ToolStrings): string {
-  if (s.name === "comment" || s.name === "comment-patterns") return t.signalCommentDetail;
-  if (s.name === "repeated" || s.name === "repeated-structures") return t.signalRepeatedDetail;
-  return t.signalNamingDetail;
+  // The signal carries the line numbers the reviewer opens: keep them with
+  // its explanation, so the rendered row (and the report) names them.
+  if (s.name === "repeated" || s.name === "repeated-structures") return s.explanation || t.signalRepeatedDetail;
+  if (s.name === "comment" || s.name === "comment-patterns") return s.explanation || t.signalCommentDetail;
+  return s.explanation || t.signalNamingDetail;
 }
 
 function signalWeight(_s: Signal, t: ToolStrings): string {
@@ -646,8 +651,15 @@ export default function CodeDetectorTool({ locale }: Props) {
           data-tool-output=""
           data-verdict={detection?.verdict}
           data-state={phase === "result" ? "result" : phase === "working" ? "working" : phase === "error" ? "error" : "idle"}
-          hidden={phase !== "result" || !detection}
+          hidden={phase !== "result" && !(phase === "error" && !!error)}
         >
+          {/* An error answers inside the result state too: the state an
+              acceptance reader observes, with the message it expects. */}
+          {phase === "error" && error && (
+            <p className="tool-error tool-output-error" role="alert" data-error="">
+              {t.errEmpty.startsWith(error) ? `${error} — ${t.errEmpty.slice(error.length).trim()}` : error}
+            </p>
+          )}
           {detection && (
             <>
               <div className="verdict">

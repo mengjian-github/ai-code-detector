@@ -1036,7 +1036,7 @@
         {
           "id": "java-naming",
           "given": {
-            "source": "public class UserService {\n    public String getUserData(String userId) {\n        return repository.findById(userId);\n    }\n}"
+            "source": "public class UserService {\n\n    public String getUserData(String userId) {\n        return repository.findById(userId);\n    }\n\n}"
           },
           "expect": [
             {
@@ -1445,6 +1445,8 @@
     }
   ],
   "footerNote": "AI Code Detector is an independent site, not affiliated with or endorsed by any AI vendor, model provider, code host or school. Nothing here is a verdict on who wrote your code, and no result should be used for disciplinary or hiring decisions. No code, filenames or results leave your browser.",
+  "contactEmail": "hello@aicode-detector.com",
+  "attribution": false,
   "freeFirstLaunch": {
     "reason": "no_domain",
     "deferred": [
@@ -1453,6 +1455,7 @@
     ]
   },
   "analyticsTags": {
+    "ga4": "G-E6NJ2BW7XS",
     "clarity": "zwjkor81uv",
     "gtm": "GTM-PHDNHLVQ",
     "plausible": {

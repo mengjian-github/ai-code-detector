@@ -38,6 +38,10 @@ const MEASUREMENT_SCRIPT_HOSTS = [
   "https://www.clarity.ms", "https://*.clarity.ms",
   "https://static.cloudflareinsights.com",
   "https://plausible.io",
+  // The site's own Plausible reporting host (analyticsTags.plausible.src);
+  // its origin is added by the build's csp.json hosts too, this keeps the
+  // header complete for that tag wherever it is read.
+  "https://plausible.shipsolo.io",
 ];
 const MEASUREMENT_CONNECT_HOSTS = [
   ...MEASUREMENT_SCRIPT_HOSTS,
@@ -53,9 +57,17 @@ export function withMeasurementHosts(policy, extraHosts = []) {
   for (const [directive, hosts] of [["connect-src", MEASUREMENT_CONNECT_HOSTS], ["script-src", MEASUREMENT_SCRIPT_HOSTS]]) {
     let at = named(directive);
     if (at < 0) {
-      if (fallback < 0) continue;
-      parts.push(`${directive} ${parts[fallback].split(/\s+/).slice(1).join(" ")}`.trim());
-      at = parts.length - 1;
+      // A policy that names neither this directive nor a default-src allows
+      // everything by default; still spell the measurement hosts out so the
+      // analytics tags and their reporting hosts are allowed explicitly
+      // (they are the site's own tags, never a platform addition).
+      if (fallback < 0) {
+        parts.push(`${directive} 'self'`);
+        at = parts.length - 1;
+      } else {
+        parts.push(`${directive} ${parts[fallback].split(/\s+/).slice(1).join(" ")}`.trim());
+        at = parts.length - 1;
+      }
     }
     const [name, ...sources] = parts[at].split(/\s+/);
     const kept = sources.filter((source) => source.toLowerCase() !== "'none'");
@@ -197,9 +209,12 @@ async function retainedStyle(request, response, env, ctx) {
 }
 
 import { handleApi } from "./backend/api.mjs";
+import { handleAuth } from "./backend/auth.mjs";
 
 export default {
   async fetch(request, env, ctx) {
+    const auth = await handleAuth(request, env, ctx);
+    if (auth) return auth;
     const api = await handleApi(request, env, ctx);
     if (api) return api;
     const secureUrl = httpsRedirectFor(request.url);

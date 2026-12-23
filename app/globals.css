@@ -1119,6 +1119,13 @@ img { max-width: 100%; height: auto; }
 }
 .tool-result[hidden] { display: none; }
 
+/* In the error state the result block carries the message alone; it needs
+   its own margin and no progress/summary styling. */
+.tool-result > .tool-output-error { margin-top: 0; }
+
+/* The message keeps the visitor's own words as it is; never clipped. */
+.tool-result > .tool-output-error { overflow-wrap: anywhere; }
+
 .verdict {
   display: flex;
   align-items: flex-start;

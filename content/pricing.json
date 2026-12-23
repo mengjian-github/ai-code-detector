@@ -29,7 +29,7 @@
       "action": "none"
     },
     {
-      "label": "Buy 500 Compare Credits",
+      "label": "Buy Compare Credits",
       "href": "/pricing/",
       "primary": false,
       "action": "none"
@@ -43,23 +43,23 @@
       "items": [
         {
           "title": "Pro",
-          "body": "$3 for your first month (new customers), then $5/mo — regular price ~~$5/mo~~. For one reviewer: everything the free tool checks, plus a monthly comparison allowance and a saved history. Cancel anytime. Coming soon."
+          "body": "$9 for your first month (new customers), then $19/mo — regular price ~~$19/mo~~. For one reviewer: everything the free tool checks, plus 100 files a month at 5000 lines each, private notes and Compare Credits. Cancel anytime. Coming soon."
         },
         {
           "title": "Pro yearly",
-          "body": "$4.17/mo — billed $50 yearly. Save 17% against monthly billing. The same plan as Pro, paid once a year."
+          "body": "$15.83/mo — billed $190 yearly. Save 17% against monthly billing. The same plan as Pro, paid once a year."
         },
         {
           "title": "Studio",
-          "body": "$8 for your first month (new customers), then $12/mo — regular price ~~$12/mo~~. For classes and teams that compare many snippets a month. Cancel anytime. Coming soon."
+          "body": "$49/mo, billed monthly. For classes and teams that compare many snippets a month: unlimited files at 10000 lines each and 5 Compare Credits monthly. Cancel anytime. Coming soon."
         },
         {
           "title": "Studio yearly",
-          "body": "$10/mo — billed $120 yearly. Save 17% against monthly billing. The same plan as Studio, paid once a year."
+          "body": "$40.83/mo — billed $490 yearly. Save 17% against monthly billing. The same plan as Studio, paid once a year."
         },
         {
           "title": "500 Compare Credits",
-          "body": "$9 billed once. 500 comparison credits that never expire, for occasional use without a subscription."
+          "body": "$10 for 5 Compare Credits, or $60 for 50 — a one-time purchase whose credits never expire, for occasional use without a subscription."
         }
       ]
     },

@@ -66,6 +66,22 @@ export function payable(): boolean {
   return PAYMENT_STATUS.live;
 }
 
+/* ── aliases CodeDetectorTool's result card imports ─────────────────────── */
+/** The entry offer as the result card prints it. */
+export type EntryOffer = { amount: number; intro: boolean; renewal: string };
+/** The Pro plan as the result card names it. */
+export type Tier = { id: PricingTier; name: string; price: number; period: Period };
+export const ENTRY_OFFER: EntryOffer = {
+  amount: TIERS.pro.intro.usd ?? TIERS.pro.price,
+  intro: TIERS.pro.intro.isIntro,
+  renewal: TIERS.pro.intro.renewal,
+};
+export const PRO_TIER: Tier = { id: TIERS.pro.id, name: TIERS.pro.name, price: TIERS.pro.price, period: TIERS.pro.period };
+/** The one approved offer sentence, exactly as the contract words it. */
+export function proCopy(): string {
+  return entryOfferCopy("pro");
+}
+
 /**
  * The contract's approved public figures, used when content/pricing.json does
  * not carry a figure. These are the pricing contract's own numbers, not guesses.

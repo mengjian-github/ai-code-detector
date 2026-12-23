@@ -209,9 +209,12 @@ async function retainedStyle(request, response, env, ctx) {
 }
 
 import { handleApi } from "./backend/api.mjs";
+import { handleAuth } from "./backend/auth.mjs";
 
 export default {
   async fetch(request, env, ctx) {
+    const auth = await handleAuth(request, env, ctx);
+    if (auth) return auth;
     const api = await handleApi(request, env, ctx);
     if (api) return api;
     const secureUrl = httpsRedirectFor(request.url);

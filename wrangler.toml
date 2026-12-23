@@ -65,14 +65,32 @@ NEXT_PUBLIC_SITE_URL = "https://prj-173978a7-b1f-ai-code-detecto.shipsite-previe
 SHIPSITE_ENVIRONMENT = "production"
 SHIPSITE_PROJECT_ID = "prj_173978a7-b1f"
 
+# The billing/database DB of this site (worker-owned vars may read it); the
+# events route below never writes to it — see EVENTS_DB.
 [[env.preview.d1_databases]]
 binding = "DB"
 database_name = "code-detector"
-database_id = "b0b3b39f-a414-496b-934b-7cb57333378c"
+# This site's own database, found in the owner's account by name.
+database_id = "e602bce8-6b61-43eb-9ab2-39f2b1fadb87"
 migrations_dir = "db/migrations"
 
 [[env.production.d1_databases]]
 binding = "DB"
 database_name = "code-detector"
-database_id = "b0b3b39f-a414-496b-934b-7cb57333378c"
+database_id = "e602bce8-6b61-43eb-9ab2-39f2b1fadb87"
 migrations_dir = "db/migrations"
+
+# The site's own event store (owner-accounts.md, Events): POST /api/_site/events
+# inserts here. Preview and production each get the events database of this site
+# (not the billing DB, not a preview database, not another site's).
+[[env.preview.d1_databases]]
+binding = "EVENTS_DB"
+database_name = "aicode-detector-events"
+database_id = "1360be31-3d68-473c-8f72-28ff51c9bc06"
+migrations_dir = "migrations"
+
+[[env.production.d1_databases]]
+binding = "EVENTS_DB"
+database_name = "aicode-detector-events"
+database_id = "1360be31-3d68-473c-8f72-28ff51c9bc06"
+migrations_dir = "migrations"

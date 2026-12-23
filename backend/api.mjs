@@ -57,6 +57,63 @@ async function verifyStripeSignature(payload, header, secret) {
 
 // --- Route handlers -----------------------------------------------------------
 
+/**
+ * The names a browser may report to /api/_site/events, each only when its step
+ * actually happens (the measurement kit's own reports and the plan's funnel steps).
+ * A name outside this list is dropped: the event store holds nothing else.
+ */
+const EVENT_NAMES = new Set([
+  "task_start", "task_complete", "export", "cta_click",
+  "checkout_started", "purchase", "sample_load",
+  "similarity_start", "similarity_complete", "page_view",
+]);
+
+/** "evt_" + 16 hex. */
+function eventId() {
+  const bytes = crypto.getRandomValues(new Uint8Array(8));
+  return "evt_" + Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/**
+ * POST /api/_site/events — one row per event in the site's own D1 (EVENTS_DB,
+ * migrations/0001_shipsite_events.sql). Additive: this route only inserts; it
+ * never deletes or cleans up (a retention cut needs its own authorization).
+ */
+async function siteEvents(request, env) {
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return json({ error: "invalid_body" }, 400);
+  }
+  const name = String(body.name || "");
+  if (!EVENT_NAMES.has(name)) return json({ error: "unknown_event" }, 400);
+  const path = String(body.path || "").slice(0, 512);
+  const sid = typeof body.sid === "string" ? body.sid.slice(0, 64) : "";
+  let props = {};
+  if (body.props && typeof body.props === "object" && !Array.isArray(body.props)) {
+    try {
+      const raw = JSON.stringify(body.props);
+      if (raw.length > 4000) return json({ error: "props_too_large" }, 400);
+      props = JSON.parse(raw);
+    } catch {
+      return json({ error: "invalid_body" }, 400);
+    }
+  }
+  const occurredAt = new Date().toISOString();
+  // EVENTS_DB is this site's own events database (owner-accounts.md, Events).
+  // Never BILLING_DB's env.DB and never a preview/other-site database: with
+  // only unrelated bindings the row is dropped, never written elsewhere.
+  if (env.EVENTS_DB) {
+    await env.EVENTS_DB.prepare(
+      "INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)",
+    ).bind(eventId(), name, path, JSON.stringify(props), occurredAt, sid).run();
+  }
+  // The 200 is the browser's ack; without the events binding nothing is stored,
+  // and the event is never retried into another database.
+  return json({ ok: true });
+}
+
 async function contact(request, env) {
   let body;
   try {
@@ -255,6 +312,9 @@ export async function handleApi(request, env, ctx) {
   }
   if (path === "/api/_site/contact" && method === "POST") {
     return contact(request, env);
+  }
+  if (path === "/api/_site/events" && method === "POST") {
+    return siteEvents(request, env);
   }
   if (path === "/api/checks" && (method === "POST" || method === "GET")) {
     return savedChecks(request, env);

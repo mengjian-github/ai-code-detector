@@ -39,8 +39,12 @@ export function AnalyticsTags() {
     if (document.head.dataset.shipsiteAnalytics === "on") return; // no duplicates
     document.head.dataset.shipsiteAnalytics = "on";
 
-    const tags = (siteConfig as { analyticsTags?: AnalyticsTags }).analyticsTags;
-    if (!tags) return;
+    // owner-accounts.md, Analytics: the ids are read from lib/site-config.json
+    // analyticsTags, which Shipsite keeps current from the owner's settings —
+    // never written into a component here and never read from the environment
+    // at build time, so a new id changes that one key and goes live by itself.
+    const tags: AnalyticsTags = (siteConfig as { analyticsTags?: AnalyticsTags }).analyticsTags ?? {};
+    if (!tags.ga4 && !tags.clarity && !tags.gtm && !tags.plausible && !tags.cloudflare) return;
 
     // GA4 — window.dataLayer + gtag bootstrap, then the gtag/js source.
     if (typeof tags.ga4 === "string" && tags.ga4.length > 0) {
@@ -85,13 +89,6 @@ export function AnalyticsTags() {
       w.dataLayer = w.dataLayer || [];
       w.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
       addScript(GTM_SRC + encodeURIComponent(tags.gtm));
-    }
-
-    // Cloudflare Web Analytics — beacon script with its token.
-    if (typeof tags.cloudflare === "string" && tags.cloudflare.length > 0) {
-      addScript(CF_BEACON_SRC, {
-        "data-cf-beacon": JSON.stringify({ token: tags.cloudflare }),
-      });
     }
 
     // Plausible — src read from the config, never written here; https only.

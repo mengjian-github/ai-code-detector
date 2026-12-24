@@ -326,7 +326,7 @@ export default function CodeDetectorTool({ locale }: Props) {
     if (phase === "working") return;
     if (!source.trim()) {
       setPhase("error");
-      setError(t.errorEmpty);
+      setError(t.errEmpty);
       return;
     }
     clearTimers();
@@ -391,7 +391,7 @@ export default function CodeDetectorTool({ locale }: Props) {
     if (!ready) {
       e.preventDefault();
       setPhase("error");
-      setError(t.errorEmpty);
+      setError(t.errEmpty);
       return;
     }
     run();
@@ -657,7 +657,7 @@ export default function CodeDetectorTool({ locale }: Props) {
               acceptance reader observes, with the message it expects. */}
           {phase === "error" && error && (
             <p className="tool-error tool-output-error" role="alert" data-error="">
-              {t.errEmpty.startsWith(error) ? `${error} — ${t.errEmpty.slice(error.length).trim()}` : error}
+              {t.errEmpty.startsWith(error) ? t.errEmpty : error}
             </p>
           )}
           {detection && (

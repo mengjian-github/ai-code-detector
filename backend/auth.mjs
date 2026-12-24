@@ -4,7 +4,6 @@
 
 import { json, redirect, readBody, jsonError } from "./security.mjs";
 import { createSession, getSession, deleteSession } from "./session.mjs";
-import { createSession, getSession, deleteSession, clearSessionCookies } from "./session.mjs";
 
 export async function handleAuth(request, env, ctx) {
   const url = new URL(request.url);

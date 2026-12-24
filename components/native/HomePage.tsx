@@ -4,10 +4,14 @@ import type { NativeRouteProps } from "./registry";
 import CodeDetectorTool from "./CodeDetectorTool";
 
 /**
- * The site's home page: the tool first, on the vermilion band, then the
- * explanations the frozen copy approved, in the order the copy lists them.
+ * The site's home page sections: the tool first, on the vermilion band, then
+ * the explanations the frozen copy approved, in the order the copy lists
+ * them. It renders as the body of the server page in pages/HomePage.tsx,
+ * which appends the closing section carrying the static link to
+ * /pricing/#pricing so crawlers discover the pricing page from the home
+ * HTML itself.
  */
-export default function HomePage({ route, content, config }: NativeRouteProps) {
+export default function HomeSections({ route, content, config }: NativeRouteProps) {
   return (
     <>
       <section className="ss-band" id="tool-band" aria-label="Code pattern detector">

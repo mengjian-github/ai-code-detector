@@ -1,4 +1,6 @@
-import HomePage from "./HomePage";
+// Home renders on the server (see pages/HomePage.tsx) so its crawler-facing
+// links ship in the static HTML; every other page renders in its client file.
+import HomePage from "../pages/HomePage";
 import PrivacyPage from "./PrivacyPage";
 import TermsPage from "./TermsPage";
 import ContactPage from "./ContactPage";

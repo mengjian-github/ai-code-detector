@@ -5,6 +5,7 @@ import ContactPage from "./ContactPage";
 import PricingPage from "./PricingPage";
 import CookiesPage from "./CookiesPage";
 import RefundPage from "./RefundPage";
+import ComparisonPage from "./ComparisonPage";
 import type { ComponentType } from "react";
 import type { Route, SiteConfig } from "../../lib/site-config";
 import type { PageContent } from "../../lib/content";
@@ -29,4 +30,5 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/pricing/": PricingPage,
   "/cookies/": CookiesPage,
   "/refund/": RefundPage,
+  "/comparison/": ComparisonPage,
 };

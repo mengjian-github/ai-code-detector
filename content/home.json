@@ -135,7 +135,7 @@
     {
       "id": "compare",
       "title": "Two snippets, one question",
-      "body": "When the question is whether two pieces of code share a source — a suspected copied submission, your old draft versus what an AI tool returned — the code similarity comparison puts them side by side and reports the matched lines with their line numbers in both snippets, all in the browser, as part of the same free check."
+      "body": "When the question is whether two pieces of code share a source — a suspected copied submission, your old draft versus what an AI tool returned — the code similarity comparison puts them side by side and reports the matched lines with their line numbers in both snippets, all in the browser, as part of the same free check. To see how this detector compares with other tools, read the [detector comparison](/comparison/)."
     },
     {
       "id": "start",

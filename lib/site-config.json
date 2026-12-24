@@ -210,6 +210,17 @@
       "copyContractRef": "copy:386a2c38d8abcaa8c744630bdfc66fa789ea8a8c6c1bc7c13216e9351f14f1f5",
       "verdict": "not_applicable",
       "lastModified": "2026-12-21"
+    },
+    {
+      "path": "/comparison/",
+      "contentKey": "comparison",
+      "role": "compare",
+      "title": "Best AI Code Detector: Evidence, Languages, Privacy",
+      "description": "Compare AI code detectors by verifiable evidence, language support and privacy, with reproducible Python and JavaScript samples you can run here.",
+      "index": true,
+      "navLabel": "Compare detectors",
+      "lastModified": "2026-12-24",
+      "canonical": "/comparison/"
     }
   ],
   "nav": [
@@ -220,6 +231,10 @@
     {
       "label": "Pricing",
       "href": "/pricing/"
+    },
+    {
+      "label": "Compare detectors",
+      "href": "/comparison/"
     }
   ],
   "navGroups": [],
@@ -1410,6 +1425,10 @@
         {
           "label": "Pricing",
           "href": "/pricing/"
+        },
+        {
+          "label": "Compare detectors",
+          "href": "/comparison/"
         }
       ]
     },

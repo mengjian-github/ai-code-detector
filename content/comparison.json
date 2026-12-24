@@ -1,0 +1,110 @@
+{
+  "title": "Best AI Code Detector: Evidence, Languages, Privacy — AI Code Detector",
+  "description": "Compare AI code detectors by verifiable evidence, language support and privacy, with reproducible Python and JavaScript samples you can run here.",
+  "h1": "Best AI Code Detector: A Comparison You Can Verify",
+  "heroText": "The short answer: there is no overall best AI code detector, and any page claiming one ranking is selling you something. The right tool depends on three things you can actually check — whether the evidence it gives you is verifiable, whether it reads your language, and what happens to your code when you paste it. This page compares those three across the two approaches on the market, names where each one wins honestly, and lets you run the [detector](/) right here on editable samples so the comparison is something you test, not something you take on faith.",
+  "ctas": [
+    {
+      "label": "See how the method works",
+      "href": "/"
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-detectors-prove",
+      "title": "What any code detector can and cannot prove",
+      "body": "Before comparing tools, fix what the tool can honestly deliver. A code detector inspects patterns — repeated structure, generic naming, formulaic comments, templated control flow — and reports where they appear. What it cannot do is prove authorship. A human who writes conventionally produces AI-looking code; an AI asked to write awkwardly produces human-looking code. The research backs this caution: a widely cited evaluation found detection accuracy of roughly 48–51% — coin-flip territory — for binary AI-vs-human judgment of code (source: Liang et al., \"Can AI-generated code be reliably detected?\", arxiv.org/abs/2406.14928, published June 2024). A 2026 literature review reached the same conclusion: verdict-style scores are not trustworthy evidence of authorship (source: \"AI Code Detection: A 2026 Review\", aicode-detector.com/methodology/, January 2026). Two consequences follow. First, any tool that hands you a percentage and implies certainty is overstating what the method supports. Second, and more useful: even if a score cannot prove authorship, the specific lines it points at can be checked by you. That is the standard this page compares tools against — not \"which score is highest\" but \"which output can you verify yourself.\"",
+      "items": [
+        {
+          "title": "What evidence is verifiable",
+          "body": "A line number, the pattern found there, and a counterexample showing the same pattern in clearly human-written code. You can read it, agree or disagree, and show it to a reviewer."
+        },
+        {
+          "title": "What no detector can prove",
+          "body": "Authorship. Detection output is conversation material for a review or a discussion with an instructor, never a verdict — which is why this site's tool reports evidence or an explicit \"cannot determine\" state, and never a percentage."
+        },
+        {
+          "title": "Accuracy claims we have not tested",
+          "body": "Competitor pages cite their own accuracy figures. We have not reproduced those numbers, and we mark every such claim in the table below as not verified by us — the same courtesy we would ask for our own method."
+        }
+      ]
+    },
+    {
+      "id": "table",
+      "title": "The comparison in one table",
+      "body": "The two real approaches are browser-local static checks (how this site's tool works) and cloud detectors (paste, upload, and the code is processed on someone else's server). The rows are the three deciding factors plus the practical limits. Where a cell says \"vendor-stated\", it is the competitor's own published claim, not our measurement."
+    },
+    {
+      "id": "where-rivals-win",
+      "title": "Where cloud detectors genuinely win",
+      "body": "A comparison that hides the other side's strengths is not a comparison. Here is what cloud tools do better, stated plainly, so you can decide whether those strengths matter for your situation.",
+      "items": [
+        {
+          "title": "Broader language coverage on paid plans",
+          "body": "Several vendors support C++, Go, Ruby and others that a static browser check does not. If your code is outside Python, JavaScript/TypeScript and Java, a cloud tool is currently the only option — and this site will tell you so rather than pretend otherwise."
+        },
+        {
+          "title": "Bulk and batch workflows",
+          "body": "If you need a whole repository scored at once, or an organization-level dashboard across many contributors, cloud platforms are built for that. This tool is a self-check for one snippet at a time; we do not serve management audits, by design."
+        },
+        {
+          "title": "A single number to forward",
+          "body": "Some reviewers and instructors ask for \"the score\". A cloud detector gives them one. We give you evidence instead, because the score is the part the research says not to trust — but if the recipient wants a number, a score-producer will smooth that conversation."
+        }
+      ]
+    },
+    {
+      "id": "samples",
+      "title": "Two reproducible test samples",
+      "body": "Editorial claims are cheap; code is checkable. Each sample below demonstrates one pattern and its counterexample, and each is preloaded into the detector further down the page. Run them, edit them, and see exactly which lines light up and why. The facts about each pattern are stated here once and nowhere else on this page.",
+      "items": [
+        {
+          "title": "Python: templated loop structure and its counterexample",
+          "body": "The sample shows the pattern first — a helper that returns a list built by a formulaic loop with an abstract name (`process_data`) and a generic docstring. The counterexample in the same file is a loop written around a domain-specific invariant, with names (`overdue_invoices`) that only make sense once you know the business problem. Static analysis flags the first shape and explains why the second reads as human-specific, even though both are plain Python."
+        },
+        {
+          "title": "JavaScript: redundant defensive checks and its counterexample",
+          "body": "The sample pairs the pattern — repeated `typeof x !== 'undefined'` guards on values that cannot be undefined, layered around simple logic — against a counterexample using idiomatic optional chaining for a genuinely uncertain API result. Same language, same construct family, opposite provenance signal. If a detector cannot tell these apart line by line, its score is decoration."
+        }
+      ]
+    },
+    {
+      "id": "worked-example",
+      "title": "A worked example: from paste to checked output",
+      "body": "Say you inherit this Python function and want to know whether it reads as AI-generated before your instructor sees it:",
+      "items": [
+        {
+          "title": "Input",
+          "body": "You paste the snippet — a `process_data` helper looping over items with a generic docstring — into the editor below, with Python selected. Nothing uploads; the text never leaves your browser tab."
+        },
+        {
+          "title": "Checked output",
+          "body": "The tool highlights the generic helper name, the templated loop shape, and the boilerplate docstring, each with a line number and a one-line reason, and pairs the flags with a counterexample so you can see the difference. If you shorten the function to two lines, the tool switches to an explicit \"cannot determine\" state instead of guessing — that branch is a feature, not a failure."
+        },
+        {
+          "title": "What you do with it",
+          "body": "Download the report and use it as a discussion record: here are the lines, here is the pattern, here is the counterexample, and here is what the tool refuses to conclude. If a flagged line is code you wrote yourself and know the history of, you now have the exact point to explain."
+        }
+      ]
+    },
+    {
+      "id": "try-it",
+      "title": "Run it here — editable sample, no upload",
+      "body": "The detector below is the same browser-only tool as on the [home page](/), preloaded with an editable sample. Change the code, switch the language, and analyze: you get line-level evidence, counterexamples and a downloadable report, and every computation happens on your device. Disconnect your network after the page loads and it still works — that is the privacy row of the table above, demonstrated rather than asserted. For the full method, its known false positives and the observation dates behind every claim, see the [methodology on the home page](/); for what happens to data, the [privacy page](/privacy/) is one short read; and [pricing](/pricing/) lists the optional paid plans — the free tool you are about to use has no caps and needs no account."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Why doesn't this site just publish a ranked list of the best detectors?",
+      "answer": "Because the accuracy research above shows the underlying verdicts are close to coin-flips, a ranking of scores would rank noise. Ranking by what you can verify — evidence, language support, privacy behavior — is what this page does instead."
+    },
+    {
+      "question": "Which detector should I pick for a language you don't support, like C++ or MATLAB?",
+      "answer": "This tool checks Python, JavaScript/TypeScript and Java only, and we don't publish pages for languages the analysis doesn't genuinely cover. For other languages, a cloud detector is currently your only option — see the \"where cloud detectors genuinely win\" section for what to expect."
+    },
+    {
+      "question": "Can a detector result be used against me in an academic conduct case?",
+      "answer": "A score should not be, and this tool produces no score. It produces checkable evidence and explicit \"cannot determine\" states you can discuss with your instructor, which is a far more defensible position than either an unverified percentage or no preparation at all."
+    }
+  ]
+}

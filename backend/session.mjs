@@ -5,6 +5,8 @@ const SESSION_COOKIE = "sid";
 const SESSION_TTL_SECONDS = 30 * 24 * 60 * 60; // 30 days
 
 export async function createSession(db, googleSub, email) {
+  // No database (preview binds none): create no session and touch nothing.
+  if (!db) return null;
   const id = crypto.randomUUID();
   const expires = new Date(Date.now() + SESSION_TTL_SECONDS * 1000).toISOString();
   await db

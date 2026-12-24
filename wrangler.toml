@@ -65,11 +65,9 @@ NEXT_PUBLIC_SITE_URL = "https://prj-173978a7-b1f-ai-code-detecto.shipsite-previe
 SHIPSITE_ENVIRONMENT = "production"
 SHIPSITE_PROJECT_ID = "prj_173978a7-b1f"
 
-[[env.preview.d1_databases]]
-binding = "DB"
-database_name = "code-detector"
-database_id = "b0b3b39f-a414-496b-934b-7cb57333378c"
-migrations_dir = "db/migrations"
+# Preview deliberately has no D1 binding: the preview Worker must never bind
+# or touch the production database (preview_isolation). Every route below
+# handles a missing env.DB without falling back to any database.
 
 [[env.production.d1_databases]]
 binding = "DB"

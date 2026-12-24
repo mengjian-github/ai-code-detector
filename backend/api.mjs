@@ -94,6 +94,7 @@ async function savedChecks(request, env) {
   const session = await readSession(request, env);
   if (!session) return json({ error: "unauthenticated" }, 401);
   if (request.method === "GET") {
+    if (!env.DB) return json({ checks: [] });
     const rows = await env.DB.prepare(
       "SELECT id, title, summary, created_at, expires_at FROM saved_checks WHERE session_id = ? ORDER BY created_at DESC LIMIT 100",
     ).bind(session.id).all();
@@ -105,6 +106,7 @@ async function savedChecks(request, env) {
   } catch {
     return json({ error: "invalid_body" }, 400);
   }
+  if (!env.DB) return json({ error: "database_unavailable" }, 503);
   const id = "chk_" + [...crypto.getRandomValues(new Uint8Array(8))].map((b) => b.toString(16).padStart(2, "0")).join("");
   await env.DB.prepare(
     "INSERT INTO saved_checks (id, session_id, title, summary, evidence, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
@@ -168,6 +170,7 @@ export async function handleApi(request, env, ctx) {
     );
   }
   if (path === "/api/auth/google/callback" && method === "GET") {
+    if (!env.DB) return redirect("/?sign_in=database_unavailable");
     const code = url.searchParams.get("code");
     if (!hasGoogle(env) || !code || !env.DB) return redirect("/");
     const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
@@ -189,7 +192,7 @@ export async function handleApi(request, env, ctx) {
     const info = await infoRes.json();
     const sid = crypto.randomUUID();
     const expires = new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString();
-    await env.DB.prepare("INSERT INTO sessions (id, google_sub, email, expires_at) VALUES (?, ?, ?, ?)")
+    if (env.DB) await env.DB.prepare("INSERT INTO sessions (id, google_sub, email, expires_at) VALUES (?, ?, ?, ?)")
       .bind(sid, String(info.sub || ""), String(info.email || ""), expires).run();
     return new Response(null, {
       status: 302,

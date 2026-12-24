@@ -326,7 +326,7 @@ export default function CodeDetectorTool({ locale }: Props) {
     if (phase === "working") return;
     if (!source.trim()) {
       setPhase("error");
-      setError(t.errorEmpty);
+      setError(t.errEmpty);
       return;
     }
     clearTimers();
@@ -391,7 +391,7 @@ export default function CodeDetectorTool({ locale }: Props) {
     if (!ready) {
       e.preventDefault();
       setPhase("error");
-      setError(t.errorEmpty);
+      setError(t.errEmpty);
       return;
     }
     run();

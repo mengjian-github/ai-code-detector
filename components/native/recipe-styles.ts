@@ -25,7 +25,7 @@ export const recipeStyles: string = `
   --font-mono:'JetBrains Mono',ui-monospace,monospace;
   --ink:#15171C;
   --ink-soft:#5A6170;
-  --ink-faint:#767C88;
+  --ink-faint:#656B75;
   --line-soft:#E3E6EB;
 }
 html{background:var(--background);color:var(--text);font-family:var(--font-body);

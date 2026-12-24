@@ -209,12 +209,25 @@ async function retainedStyle(request, response, env, ctx) {
 }
 
 import { handleApi } from "./backend/api.mjs";
-import { handleAuth } from "./backend/auth.mjs";
+import { handleShipsiteAuth } from "./lib/shipsite-auth.mjs";
+import { handleShipsiteRelay } from "./lib/shipsite-relay.mjs";
+import { fulfillStripeEvent } from "./backend/pay.mjs";
 
 export default {
   async fetch(request, env, ctx) {
-    const auth = await handleAuth(request, env, ctx);
-    if (auth) return auth;
+    // Platform mounts, before the static fallback, catch-all 404 and
+    // handleApi: they own only their own paths and answer null otherwise,
+    // so /api/auth/me, /api/auth/logout and /api/pay/webhook still reach
+    // the site's own handlers below these mounts.
+    const authResponse = await handleShipsiteAuth(request, env, { projectId: env.SHIPSITE_PROJECT_ID });
+    if (authResponse) return authResponse;
+
+    const relayResponse = await handleShipsiteRelay(request, env, {
+      projectId: env.SHIPSITE_PROJECT_ID,
+      fulfill: (event, e) => fulfillStripeEvent(event, e),
+    });
+    if (relayResponse) return relayResponse;
+
     const api = await handleApi(request, env, ctx);
     if (api) return api;
     const secureUrl = httpsRedirectFor(request.url);

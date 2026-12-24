@@ -103,7 +103,6 @@ const EN: UiStrings = {
   exampleBody: "Load a small sample file and see the verdict, the signals and the evidence together.",
 
   errEmpty: "Paste code to analyze — nothing to check yet.",
-  errEmptyFull: "Paste code to analyze — nothing to check yet. Paste code or try a sample, then Run check.",
   errTooLarge: "That file is over 1 MB. Try a smaller one, or paste the part you want checked.",
   errFileRead: "That file could not be read as text. Try a plain source file.",
   errUnknown: "Something went wrong while analyzing. Your code is still here — try again.",
@@ -197,7 +196,6 @@ const ZH: UiStrings = {
   exampleBody: "载入一个小示例文件，一次看全结论、信号与证据。",
 
   errEmpty: "请粘贴代码再分析——目前没有可检查的内容。",
-  errEmptyFull: "请粘贴代码再分析——目前没有可检查的内容。粘贴代码或试试样例，然后点「Run check」。",
   errTooLarge: "文件超过 1 MB。换个小一点的文件，或粘贴你想检查的部分。",
   errFileRead: "该文件无法按文本读取。请尝试纯源码文件。",
   errUnknown: "分析时出现问题。你的代码还在——请重试。",

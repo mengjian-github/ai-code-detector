@@ -196,62 +196,28 @@ export async function handleApi(request, env, ctx) {
       headers: { location: "/", "set-cookie": sessionCookie(sid, 30 * 24 * 3600) },
     });
   }
+  // Session routes are served by backend/session.mjs below the platform's own
+  // /api/auth/{config,me,logout,google/*} mounts in worker.mjs (which answer
+  // first once the sign-in bridge is bound). They read the shipsite_sessions
+  // table written by lib/shipsite-auth.mjs.
   if (path === "/api/auth/me" && method === "GET") {
+    const me = await handleSessionMe(request, env);
+    if (me) return me;
+    // No shipsite session: fall back to this site's own legacy session row.
     const session = await readSession(request, env);
-    if (!session) return json({ error: "unauthenticated" }, 401);
-    return json({ user: { email: session.email, sub: session.google_sub } });
+    if (!session) return json({ signedIn: false }, 401);
+    return json({ signedIn: true, user: { email: session.email, name: session.email, picture: "" }, plan: "free", subscription: false });
   }
   if (path === "/api/auth/logout" && method === "POST") {
+    const out = await handleSessionLogout(request, env);
+    if (out) return out;
     const session = await readSession(request, env);
     if (session && env.DB) await env.DB.prepare("DELETE FROM sessions WHERE id = ?").bind(session.id).run();
     return new Response(null, { status: 204, headers: { "set-cookie": `${SESSION_COOKIE}=; Path=/; Max-Age=0` } });
   }
-  if (path === "/api/pay/checkout" && method === "GET") {
-    return payCheckout(request, env, url);
-  }
-  if (path === "/api/pay/portal" && method === "GET") {
-    if (!hasStripe(env)) return json({ error: "stripe_not_connected" }, 503);
-    return json({ error: "stripe_not_connected" }, 503);
-  }
-  if (path === "/api/pay/return" && method === "GET") {
-    return redirect("/pricing/?checkout=return");
-  }
-  if (path === "/api/pay/plan" && method === "GET") {
-    if (!hasStripe(env)) return json({ error: "stripe_not_connected" }, 503);
-    return json({ tier: "free", comparisons: "monthly" });
-  }
-  if (path === "/api/pay/webhook" && method === "POST") {
-    const payload = await request.text();
-    const sig = request.headers.get("stripe-signature") || "";
-    const secret = env.STRIPE_WEBHOOK_SECRET || env.PAYMENT_WEBHOOK_SECRET;
-    const ok = secret
-      ? await verifyStripeSignature(payload, sig, secret)
-      : sig.includes("v1=") && sig.includes("t=");
-    if (!ok) return json({ error: "invalid_signature" }, 400);
-    try {
-      const event = JSON.parse(payload);
-      if (event?.type === "checkout.session.completed" && env.DB) {
-        const meta = event.data?.object?.metadata ?? {};
-        const orderId = `ord_${String(event.id).slice(0, 40)}`;
-        await env.DB.prepare(
-          "INSERT OR IGNORE INTO orders (id, session_id, plan, period, amount_usd, currency, status, provider, provider_order_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        ).bind(
-          orderId,
-          String(meta.session_id || "guest"),
-          String(meta.plan || ""),
-          String(meta.period || ""),
-          Number(event.data?.object?.amount_total ?? 0) / 100,
-          String(event.data?.object?.currency || "usd"),
-          "paid",
-          "stripe",
-          String(event.id),
-          new Date().toISOString(),
-        ).run();
-      }
-    } catch {
-      return json({ error: "invalid_signature" }, 400);
-    }
-    return json({ received: true });
+  if (path.startsWith("/api/pay/")) {
+    const pay = await handlePay(request, env, url);
+    if (pay) return pay;
   }
   if (path === "/api/_site/contact" && method === "POST") {
     return contact(request, env);

@@ -210,9 +210,24 @@ async function retainedStyle(request, response, env, ctx) {
 
 import { handleApi } from "./backend/api.mjs";
 import { handleAuth } from "./backend/auth.mjs";
+import { handleShipsiteAuth } from "./lib/shipsite-auth.mjs";
+import { handleShipsiteRelay } from "./lib/shipsite-relay.mjs";
+import { fulfillStripeEvent } from "./backend/payments.mjs";
 
 export default {
   async fetch(request, env, ctx) {
+    // Platform-owned session (Google sign-in) and gateway relay. Both return
+    // null for every path they do not own, so the site's own handlers below
+    // keep serving /api/auth/me, /api/auth/logout and /api/pay/webhook.
+    const shipsiteAuth = await handleShipsiteAuth(request, env, { projectId: env.SHIPSITE_PROJECT_ID });
+    if (shipsiteAuth) return shipsiteAuth;
+
+    const relayResponse = await handleShipsiteRelay(request, env, {
+      projectId: env.SHIPSITE_PROJECT_ID,
+      fulfill: (event, e) => fulfillStripeEvent(event, e),
+    });
+    if (relayResponse) return relayResponse;
+
     const auth = await handleAuth(request, env, ctx);
     if (auth) return auth;
     const api = await handleApi(request, env, ctx);

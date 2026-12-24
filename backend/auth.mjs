@@ -36,8 +36,12 @@ export async function handleAuth(request, env, ctx) {
     authUrl.searchParams.set("prompt", "select_account");
     authUrl.searchParams.set("state", state);
     authUrl.searchParams.set("nonce", nonce);
+    // Where to send the visitor back to, from ?returnTo= — only a path on this
+    // site ("/…", never "//…", never a scheme), so it cannot leave the origin.
+    const returnTo = safeReturnTo(url.searchParams.get("returnTo"));
     const response = redirect(authUrl.toString());
     response.headers.append("Set-Cookie", cookie);
+    if (returnTo) response.headers.append("Set-Cookie", `rtn=${encodeURIComponent(returnTo)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=3600`);
     return response;
   }
 
@@ -73,10 +77,15 @@ export async function handleAuth(request, env, ctx) {
     const profile = await profileRes.json();
     if (!profile.sub) return redirect("/?sign_in=google_auth_failed");
     const session = await createSession(env.DB, profile.sub, profile.email || "");
-    // Clear the one-shot state cookie so it cannot be replayed.
-    const response = redirect("/");
+    // Clear the one-shot state cookie so it cannot be replayed; send the
+    // visitor back where they came from when a validated return path was kept.
+    const returnTo = safeReturnTo(
+      decodeURIComponent((getCookie(request.headers.get("Cookie"), "rtn") || "").replace(/^"|"$/g, ""))
+    );
+    const response = redirect(returnTo || "/");
     response.headers.append("Set-Cookie", createSessionCookie(session.id, url));
     response.headers.append("Set-Cookie", clearStateCookie());
+    response.headers.append("Set-Cookie", "rtn=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; Secure; SameSite=Lax");
     return response;
   }
 
@@ -97,6 +106,14 @@ export async function handleAuth(request, env, ctx) {
   }
 
   return null;
+}
+
+/** Only a path on this site may serve as a post-sign-in destination. */
+function safeReturnTo(value) {
+  if (!value || value.length > 512) return null;
+  if (!value.startsWith("/") || value.startsWith("//")) return null;
+  if (value.includes("://")) return null;
+  return value;
 }
 
 function hasGoogle(env) {

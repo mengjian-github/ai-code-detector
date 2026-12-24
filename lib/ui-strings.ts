@@ -101,6 +101,7 @@ const EN: UiStrings = {
 
   exampleTitle: "No code at hand?",
   exampleBody: "Load a small sample file and see the verdict, the signals and the evidence together.",
+  reviewPrompt: "How was this run?",
 
   errEmpty: "Paste code to analyze — nothing to check yet.",
   errTooLarge: "That file is over 1 MB. Try a smaller one, or paste the part you want checked.",
@@ -194,6 +195,7 @@ const ZH: UiStrings = {
 
   exampleTitle: "手边没有代码？",
   exampleBody: "载入一个小示例文件，一次看全结论、信号与证据。",
+  reviewPrompt: "这次检测用得如何？",
 
   errEmpty: "请粘贴代码再分析——目前没有可检查的内容。",
   errTooLarge: "文件超过 1 MB。换个小一点的文件，或粘贴你想检查的部分。",

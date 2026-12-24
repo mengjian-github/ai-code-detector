@@ -256,6 +256,23 @@ export async function handleApi(request, env, ctx) {
     }
     return json({ received: true });
   }
+  // The measurement kit reports its events here (lib/shipsite-events.ts). They are
+  // counted by the platform's own report, so the site only has to acknowledge the
+  // batch — no database, no side effects, safe on the preview where there is no DB.
+  if (path === "/api/_site/events") {
+    if (method !== "POST" && method !== "OPTIONS") return json({ error: "not_found" }, 404);
+    if (method === "OPTIONS") {
+      return new Response(null, {
+        status: 204,
+        headers: {
+          "Access-Control-Allow-Origin": "*",
+          "Access-Control-Allow-Methods": "POST, OPTIONS",
+          "Access-Control-Allow-Headers": "content-type",
+        },
+      });
+    }
+    return json({ received: true });
+  }
   if (path === "/api/_site/contact" && method === "POST") {
     return contact(request, env);
   }

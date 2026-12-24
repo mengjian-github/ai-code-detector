@@ -72,10 +72,10 @@ export async function handleAuth(request, env, ctx) {
     });
     const profile = await profileRes.json();
     if (!profile.sub) return redirect("/?sign_in=google_auth_failed");
-    const session = await createSession(env.DB, profile.sub, profile.email || "");
+    const session = env.DB ? await createSession(env.DB, profile.sub, profile.email || "") : null;
     // Clear the one-shot state cookie so it cannot be replayed.
-    const response = redirect("/");
-    response.headers.append("Set-Cookie", createSessionCookie(session.id, url));
+    const response = redirect(session ? "/" : "/?sign_in=database_unavailable");
+    if (session) response.headers.append("Set-Cookie", createSessionCookie(session.id, url));
     response.headers.append("Set-Cookie", clearStateCookie());
     return response;
   }

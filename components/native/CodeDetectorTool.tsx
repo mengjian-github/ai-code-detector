@@ -693,6 +693,13 @@ export default function CodeDetectorTool({ locale }: Props) {
                 </span>
               </div>
 
+              {/* After a finished run, invite feedback (a question, never a fake review). */}
+              <p className="result-review" data-shipsite-review-prompt="">
+                <a href="/contact/" className="link">
+                  {t.reviewPrompt}
+                </a>
+              </p>
+
               <div>
                 <h3 className="section-head" style={{ fontSize: 17, fontWeight: 700, marginBottom: 12 }}>
                   {t.signalsTitle}

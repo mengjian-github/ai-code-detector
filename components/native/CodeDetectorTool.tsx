@@ -318,6 +318,9 @@ export default function CodeDetectorTool({ locale }: Props) {
     setError(null);
     setDetection(null);
     setExcerpt([]);
+    // A replayed example is its own step in the funnel: it must never count as a
+    // visitor's own "used the tool" input (sample isolation, conversion check step 1).
+    void postShipsiteEvent("sample_load", { tool_id: "code-pattern-detector", sample_id: s.id });
   };
 
   /* ── the run: real compute, with the job's own visible stages ── */
@@ -326,7 +329,7 @@ export default function CodeDetectorTool({ locale }: Props) {
     if (phase === "working") return;
     if (!source.trim()) {
       setPhase("error");
-      setError(t.errorEmpty);
+      setError(t.errEmptyFull);
       return;
     }
     clearTimers();
@@ -391,7 +394,7 @@ export default function CodeDetectorTool({ locale }: Props) {
     if (!ready) {
       e.preventDefault();
       setPhase("error");
-      setError(t.errorEmpty);
+      setError(t.errEmptyFull);
       return;
     }
     run();
@@ -521,7 +524,7 @@ export default function CodeDetectorTool({ locale }: Props) {
               autoCapitalize="off"
               placeholder={t.inputPlaceholder}
               aria-label={t.inputAria}
-              aria-invalid={phase === "error" && error === t.errEmpty ? true : undefined}
+              aria-invalid={phase === "error" && error === t.errEmptyFull ? true : undefined}
               onChange={(e) => onTextChange(e.target.value)}
               onKeyDown={(e) => {
                 if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {

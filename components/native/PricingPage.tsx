@@ -1,6 +1,6 @@
 import type { NativeRouteProps } from "./registry";
 import { PageShell } from "./PageShell";
-import { Section, SectionHead, Grid, Point } from "./page-parts";
+import { Section, SectionHead, Grid, Point, MediaFigure } from "./page-parts";
 import { resolveHref } from "@/lib/content";
 import type { PageSection } from "@/lib/content";
 
@@ -62,6 +62,34 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
           </div>
         </Section>
       ) : null}
+
+      <Section labelledBy="audience-gallery-title">
+        <SectionHead
+          title="Who checks code here"
+          lead="The people the free tool is built for, checking work before it goes out."
+          id="audience-gallery-title"
+        />
+        <Grid columns={3}>
+          <MediaFigure
+            src="/images/pricing/student-before-submit.jpg"
+            alt="A student working at a laptop"
+            caption="Checking a file before it goes in — the moment the free tool is built for."
+            attribution="Yan Krukau via Pexels"
+          />
+          <MediaFigure
+            src="/images/pricing/reviewer-pr.jpg"
+            alt="A developer reviewing code at a desk"
+            caption="A reviewer deciding what to say about a pull request."
+            attribution="Nemuel Sereti via Pexels"
+          />
+          <MediaFigure
+            src="/images/pricing/instructor-grading.jpg"
+            alt="An instructor grading coursework at a desk"
+            caption="An instructor keeping a printed record of a check."
+            attribution="RDNE Stock project via Pexels"
+          />
+        </Grid>
+      </Section>
 
       {content.faq?.length ? (
         <Section labelledBy="faq-title">

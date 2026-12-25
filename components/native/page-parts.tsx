@@ -2,6 +2,41 @@
 // list classes. Every page of this site composes from these, so the rhythm
 // (eyebrow → headline → lead → content) is identical on every route.
 import type { ReactNode } from "react";
+import { imageDerivatives } from "@/lib/images";
+
+/** One planned page image: original or derived variants, caption and credit below. */
+export function MediaFigure({
+  src,
+  alt,
+  caption,
+  attribution,
+  className = "media-figure",
+}: {
+  src: string;
+  alt: string;
+  caption: string;
+  attribution: string;
+  className?: string;
+}) {
+  const derived = imageDerivatives(src);
+  return (
+    <figure className={className}>
+      {derived ? (
+        <picture>
+          {derived.sources.map((source) => (
+            <source key={source.type} type={source.type} srcSet={source.srcSet} />
+          ))}
+          <img src={src} alt={alt} width={derived.width} height={derived.height} loading="lazy" decoding="async" />
+        </picture>
+      ) : (
+        <img src={src} alt={alt} loading="lazy" decoding="async" />
+      )}
+      <figcaption>
+        {caption} <span className="media-figure__credit">{attribution}</span>
+      </figcaption>
+    </figure>
+  );
+}
 
 export function Section({
   children,

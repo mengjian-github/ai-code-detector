@@ -1414,6 +1414,34 @@ img { max-width: 100%; height: auto; }
   .excerpt__note { margin-left: 42px; }
 }
 
+/* ── planned page media ── */
+
+.media-figure { margin: 0; }
+.media-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-lg, 16px);
+}
+.media-figure figcaption {
+  margin-top: var(--space-2, 8px);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.media-figure--wide { margin-top: var(--space-5); }
+.media-figure--small img { border-radius: var(--radius-sm, 10px); }
+
+.ss-media-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4, 24px);
+  margin-top: var(--space-5);
+}
+@media (max-width: 720px) {
+  .ss-media-row { grid-template-columns: 1fr; }
+}
+
 /* ── closing section ── */
 
 .closing {

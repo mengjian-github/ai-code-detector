@@ -447,18 +447,8 @@ export default function CodeDetectorTool({ locale }: Props) {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
-  const startAgain = () => {
-    clearTimers();
-    setSource("");
-    setFileName(null);
-    setSampleLoaded(false);
-    setPhase("idle");
-    setDetection(null);
-    setExcerpt([]);
-    setError(null);
-    setProgress(0);
-    setCopied(false);
-  };
+  /* P5: no control repeats another — pasting new code resets the tool (onTextChange),
+   * so a separate "start again" button would duplicate that. */
 
   /* ── render ── */
 
@@ -761,9 +751,6 @@ export default function CodeDetectorTool({ locale }: Props) {
                 </button>
                 <button type="button" className="btn btn--secondary" onClick={copyReport}>
                   {t.btnCopy}
-                </button>
-                <button type="button" className="btn btn--quiet" onClick={startAgain}>
-                  {t.btnStartAgain}
                 </button>
                 <span className="copy-status" data-state={copied ? "copied" : undefined} aria-live="polite">
                   {copied ? t.copied : ""}

@@ -50,6 +50,37 @@ export default function StaticShellPage({ route, content, config }: NativeRouteP
               ))}
             </ol>
           ) : null}
+          {section.id === "data" ? (
+            <div className="ss-scroll" data-visual="data-map">
+              <table className="data-table">
+                <caption>Data at a glance — who holds it, and for how long</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Data</th>
+                    <th scope="col">Who holds it</th>
+                    <th scope="col">How long</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Pasted code</th>
+                    <td>Your browser only</td>
+                    <td>Gone when you clear the editor or close the tab</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Account email</th>
+                    <td>The sign-in provider, for your account</td>
+                    <td>While the account is open; deleted on request</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Payment details</th>
+                    <td>The payment provider — never this site</td>
+                    <td>Under the provider&apos;s own terms, for receipts</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          ) : null}
         </Section>
       ))}
       {faq.length ? (

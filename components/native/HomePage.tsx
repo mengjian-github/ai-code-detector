@@ -31,28 +31,26 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
             </p>
           </div>
           <div className="ss-flow">
-            <ol className="ss-points">
-              <li><div className="ss-point"><strong className="ss-point-title">Give the code</strong><span>Paste it, drop a file, or choose one from disk. Nothing is uploaded.</span></div></li>
-              <li><div className="ss-point"><strong className="ss-point-title">Watch the stages</strong><span>Stripping comments, scoring signals, weighing the evidence — each stage reports as it runs.</span></div></li>
-              <li><div className="ss-point"><strong className="ss-point-title">Read the verdict</strong><span>A clear label, the lines it anchored to, and a counterexample for each signal.</span></div></li>
-              <li><div className="ss-point"><strong className="ss-point-title">Keep the report</strong><span>Copy it or download it as a file, then start again with new code.</span></div></li>
-            </ol>
             <MediaFigure
               src="/images/slots/home-hero.png"
               alt="Editorial drawing of a line-numbered code page; a slim vermilion bar marks three of the rows in the gutter"
               caption="What a flag looks like: a slim red bar beside the line number, one per flagged row."
               attribution="Digital Buggu via Pexels"
-              className="media-figure media-figure--wide"
+              className="media-figure"
             />
-            {content.sections.filter((section) => section.id !== "how-to-detect").map((section) => (
+            {content.sections
+              .filter((section) => !["how-to-detect", "tool", "start", "how-it-works", "compare"].includes(section.id ?? ""))
+              .map((section) => (
               <div key={section.id} className="ss-flow">
-                <h3>{section.title}</h3>
-                {section.body ? <p>{renderCopy(section.body)}</p> : null}
-                {section.items?.map((item, i) => (
-                  <p key={i}><strong>{item.title}</strong>{item.body ? ` — ${item.body}` : ""}</p>
-                ))}
                 {section.id === "limits" ? (
-                  <div className="ss-media-row">
+                  <details className="ss-faq-item">
+                    <summary>{section.title}</summary>
+                    <div className="ss-faq-answer">
+                      {section.body ? <p>{renderCopy(section.body)}</p> : null}
+                      {section.items?.map((item, i) => (
+                        <p key={i}><strong>{item.title}</strong>{item.body ? ` — ${item.body}` : ""}</p>
+                      ))}
+                      <div className="ss-media-row">
                     <MediaFigure
                       src="/images/official/og-2.jpg"
                       alt="FastReload/AICodeDetector: Detect whether code was AI-written — official share image"
@@ -68,7 +66,17 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
                       className="media-figure media-figure--small"
                     />
                   </div>
-                ) : null}
+                    </div>
+                  </details>
+                ) : (
+                  <>
+                    <h3>{section.title}</h3>
+                    {section.body ? <p>{renderCopy(section.body)}</p> : null}
+                    {section.items?.map((item, i) => (
+                      <p key={i}><strong>{item.title}</strong>{item.body ? ` — ${item.body}` : ""}</p>
+                    ))}
+                  </>
+                )}
               </div>
             ))}
           </div>
@@ -96,7 +104,7 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
                 </ul>
               ) : null}
               {detect.snippets && detect.snippets.length > 0
-                ? detect.snippets.map((pair) => (
+                ? detect.snippets.slice(0, 1).map((pair) => (
                     <div key={pair.language} className="ss-snippet-pair">
                       <p className="ss-snippet-lang">{pair.language}</p>
                       <div className="ss-snippet-row">

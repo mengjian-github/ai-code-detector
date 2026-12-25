@@ -44,7 +44,7 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
               attribution="Digital Buggu via Pexels"
               className="media-figure media-figure--wide"
             />
-            {content.sections.map((section) => (
+            {content.sections.filter((section) => section.id !== "how-to-detect").map((section) => (
               <div key={section.id} className="ss-flow">
                 <h3>{section.title}</h3>
                 {section.body ? <p>{renderCopy(section.body)}</p> : null}
@@ -74,6 +74,54 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
           </div>
         </div>
       </section>
+
+      {(() => {
+        const detect = content.sections.find((section) => section.id === "how-to-detect");
+        if (!detect) return null;
+        return (
+          <section className="ss-section ss-lines" id="how-to-detect">
+            <div className="ss-container">
+              <div className="ss-head">
+                <h2>{detect.title}</h2>
+                {detect.body ? <p className="ss-lead">{renderCopy(detect.body)}</p> : null}
+              </div>
+              {detect.items && detect.items.length > 0 ? (
+                <ul className="ss-checklist">
+                  {detect.items.map((item) => (
+                    <li key={item.title}>
+                      <strong>{item.title}</strong>
+                      {item.body ? <span>{renderCopy(item.body)}</span> : null}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {detect.snippets && detect.snippets.length > 0
+                ? detect.snippets.map((pair) => (
+                    <div key={pair.language} className="ss-snippet-pair">
+                      <p className="ss-snippet-lang">{pair.language}</p>
+                      <div className="ss-snippet-row">
+                        <figure className="ss-snippet">
+                          <figcaption>
+                            <span className="ss-snippet-tag ss-snippet-tag--ai">AI-typical</span>
+                          </figcaption>
+                          <pre><code>{pair.ai}</code></pre>
+                        </figure>
+                        <figure className="ss-snippet">
+                          <figcaption>
+                            <span className="ss-snippet-tag">Human-typical</span>
+                          </figcaption>
+                          <pre><code>{pair.human}</code></pre>
+                        </figure>
+                      </div>
+                      {pair.caption ? <p className="ss-snippet-caption">{pair.caption}</p> : null}
+                    </div>
+                  ))
+                : null}
+              {detect.limitsNote ? <p className="ss-limits-note">{renderCopy(detect.limitsNote)}</p> : null}
+            </div>
+          </section>
+        );
+      })()}
 
       <section className="ss-section ss-lines">
         <div className="ss-container">

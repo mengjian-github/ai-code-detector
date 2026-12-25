@@ -110,6 +110,48 @@
       }
     },
     {
+      "id": "how-to-detect",
+      "title": "How to detect AI-generated code",
+      "body": "Before you reach for a tool, most AI-written code gives itself away to a careful reader. These are the signals you can verify by eye — the same patterns the detector at the top of this page scores automatically.",
+      "items": [
+        {
+          "title": "Uniform naming",
+          "body": "Every function and variable follows one tidy template: process_data, handle_input, format_output — same style, same length, same abstraction level throughout the file."
+        },
+        {
+          "title": "Boilerplate comments",
+          "body": "Each function opens with a one-line summary, and block comments restate the code beneath them instead of explaining why it is written that way."
+        },
+        {
+          "title": "Overly even structure",
+          "body": "Functions come in near-identical sizes, each with the same guard clause, loop skeleton, and return shape — a rhythm no single human author sustains."
+        },
+        {
+          "title": "Missing edge-case handling",
+          "body": "Empty input, unusual encodings, and boundary values go unhandled while the happy path is polished; nothing raises or refuses bad input."
+        },
+        {
+          "title": "Generic error handling",
+          "body": "Broad catch-all blocks — except Exception or catch (e) — that log and move on instead of telling one failure from another."
+        }
+      ],
+      "snippets": [
+        {
+          "language": "Python",
+          "caption": "Left: narration comments and a hand-rolled loop. Right: a specific name, a refused edge case, and a comment that carries intent.",
+          "ai": "def process_data(data):\n    # Process the input data\n    result = []\n    for item in data:\n        # Append processed item\n        result.append(item * 2)\n    return result",
+          "human": "def double_all(xs):\n    # doubling per element; None is a caller bug, not an empty list\n    if xs is None:\n        raise ValueError(\"xs required\")\n    return [x * 2 for x in xs]"
+        },
+        {
+          "language": "JavaScript",
+          "caption": "Left: generic names, a swallowed error, placeholder defaults. Right: named failure, a real default, one narrow catch.",
+          "ai": "async function fetchData(url) {\n  // Fetch data from the url\n  try {\n    const res = await fetch(url);\n    return await res.json();\n  } catch (e) {\n    console.error(e);\n    return null;\n  }\n}",
+          "human": "async function loadSnapshot(url, timeoutMs = 5000) {\n  const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });\n  if (!res.ok) throw new Error(`snapshot ${res.status}: ${url}`);\n  return res.json();\n}"
+        }
+      ],
+      "limitsNote": "Treat every one of these signals as evidence, not proof: tidy beginners, style-guide followers, and framework boilerplate all produce machine-like regularity, and no reading of the text can settle who wrote a line. When the verdict matters, run the detector at the top of this page — it weighs these same signals line by line, shows the exact lines behind each flag, and returns an explicit inconclusive state when the code is too short or too mixed to judge."
+    },
+    {
       "id": "limits",
       "title": "Limits and false positives",
       "body": "No detector can hand you a truth verdict on code. A UC Irvine study found text AI detectors distinguishing human-written from AI-written text at roughly coin-flip accuracy ([coverage of the study](https://dev.to/aijournalnow/ai-code-humanizer-does-it-work-and-should-you-use-one-3gc4)), and a 2026 review of the field concluded that no tool can credibly detect AI-generated code ([the review](https://prodogon.com/blog/software-engineering/can-ai-generated-code-be-detected)).",

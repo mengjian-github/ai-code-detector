@@ -210,9 +210,20 @@ async function retainedStyle(request, response, env, ctx) {
 
 import { handleApi } from "./backend/api.mjs";
 import { handleAuth } from "./backend/auth.mjs";
+import { handleShipsiteAuth } from "./lib/shipsite-auth.mjs";
+import { handleShipsiteRelay } from "./lib/shipsite-relay.mjs";
+import { fulfillStripeEvent } from "./backend/fulfill.mjs";
 
 export default {
   async fetch(request, env, ctx) {
+    // Platform bridge mounts: tenant sign-in broker (/api/shipsite/*) and the
+    // signed Stripe relay receiver (/api/pay/relay). They run first and return
+    // null for everything else, so /api/auth/me, /api/auth/logout and the
+    // site's own /api/pay/webhook fall through to the handlers below.
+    const authResponse = await handleShipsiteAuth(request, env, { projectId: env.SHIPSITE_PROJECT_ID });
+    if (authResponse) return authResponse;
+    const relayResponse = await handleShipsiteRelay(request, env, { projectId: env.SHIPSITE_PROJECT_ID, fulfill: (event, e) => fulfillStripeEvent(event, e) });
+    if (relayResponse) return relayResponse;
     const auth = await handleAuth(request, env, ctx);
     if (auth) return auth;
     const api = await handleApi(request, env, ctx);

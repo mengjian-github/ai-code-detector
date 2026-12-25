@@ -3,6 +3,8 @@
 // their fixed not-connected answers until the owner's keys are on the Worker.
 // The analysis itself never touches this Worker — it runs in the browser.
 
+import { fulfillStripeEvent } from "./fulfill.mjs";
+
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8" };
 
 function json(body, status = 200, extra = {}) {
@@ -228,28 +230,20 @@ export async function handleApi(request, env, ctx) {
       ? await verifyStripeSignature(payload, sig, secret)
       : sig.includes("v1=") && sig.includes("t=");
     if (!ok) return json({ error: "invalid_signature" }, 400);
+    let event;
     try {
-      const event = JSON.parse(payload);
-      if (event?.type === "checkout.session.completed" && env.DB) {
-        const meta = event.data?.object?.metadata ?? {};
-        const orderId = `ord_${String(event.id).slice(0, 40)}`;
-        await env.DB.prepare(
-          "INSERT OR IGNORE INTO orders (id, session_id, plan, period, amount_usd, currency, status, provider, provider_order_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        ).bind(
-          orderId,
-          String(meta.session_id || "guest"),
-          String(meta.plan || ""),
-          String(meta.period || ""),
-          Number(event.data?.object?.amount_total ?? 0) / 100,
-          String(event.data?.object?.currency || "usd"),
-          "paid",
-          "stripe",
-          String(event.id),
-          new Date().toISOString(),
-        ).run();
-      }
+      event = JSON.parse(payload);
     } catch {
       return json({ error: "invalid_signature" }, 400);
+    }
+    // The event is signature-verified; fulfillment (order, buyer, plan, price, currency,
+    // amount, livemode, refund, subscription, entitlement, dedupe) lives in one shared module
+    // also used by the relay. { received: true } only after its DB writes commit.
+    try {
+      const granted = await fulfillStripeEvent(event, env);
+      if (granted === false) return json({ error: "fulfillment_failed" }, 503);
+    } catch {
+      return json({ error: "fulfillment_failed" }, 503);
     }
     return json({ received: true });
   }

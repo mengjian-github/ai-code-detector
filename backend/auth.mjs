@@ -81,18 +81,39 @@ export async function handleAuth(request, env, ctx) {
   }
 
   if (path === "/api/auth/me" && method === "GET") {
-    const session = await getSession(env.DB, request.headers.get("Cookie"));
-    if (!session) return json({ error: "unauthenticated" }, 401);
-    return json({ user: { email: session.email, sub: session.sub } });
+    // The platform broker writes shipsite_sessions (token_hash = SHA-256 hex of the
+    // shipsite_session cookie token); this site's own Google callback writes the legacy
+    // `sessions` table under `sid`. Both stay valid, shipsite_sessions first.
+    const cookieHeader = request.headers.get("Cookie");
+    const token = getCookie(cookieHeader, "shipsite_session") || "";
+    if (token) {
+      const row = await env.DB
+        .prepare("SELECT id, user_sub, user_email, expires_at FROM shipsite_sessions WHERE token_hash = ? LIMIT 1")
+        .bind(await sha256Hex(token))
+        .first();
+      if (row && (!row.expires_at || row.expires_at >= new Date().toISOString())) {
+        return json(await accountPayload(env, row.user_email || "", row.user_sub || "", row.id));
+      }
+    }
+    const session = await getSession(env.DB, cookieHeader);
+    if (!session) return json({ signedIn: false }, 401);
+    return json(await accountPayload(env, session.email, session.sub, session.id));
   }
 
-  if (path === "/api/auth/logout" && method === "POST") {
-    await deleteSession(env.DB, request.headers.get("Cookie"));
-    const response = json({ ok: true });
-    response.headers.append(
-      "Set-Cookie",
-      "sid=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; Secure; SameSite=Lax",
-    );
+  if (path === "/api/auth/logout" && (method === "POST" || method === "GET")) {
+    const cookieHeader = request.headers.get("Cookie");
+    const token = getCookie(cookieHeader, "shipsite_session") || "";
+    if (token) {
+      await env.DB.prepare("DELETE FROM shipsite_sessions WHERE token_hash = ?").bind(await sha256Hex(token)).run();
+    }
+    await deleteSession(env.DB, cookieHeader);
+    const clear = (name) =>
+      `${name}=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; Secure; SameSite=Lax`;
+    const wantsHtml = (request.headers.get("Accept") || "").includes("text/html");
+    const response = wantsHtml ? redirect("/", 303) : json({ ok: true });
+    response.headers.append("Set-Cookie", clear("shipsite_session"));
+    response.headers.append("Set-Cookie", clear("shipsite_session_hint"));
+    response.headers.append("Set-Cookie", clear("sid"));
     return response;
   }
 
@@ -102,6 +123,43 @@ export async function handleAuth(request, env, ctx) {
 function hasGoogle(env) {
   return Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
 }
+
+async function sha256Hex(text) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** { signedIn, user, plan, subscription } for an authenticated visitor: the plan tier (or
+ *  "free"), with subscription true while an active shipsite_subscriptions row stands. */
+async function accountPayload(env, email, userSub, sessionKey) {
+  let plan = "free";
+  let subscription = false;
+  if (env.DB) {
+    try {
+      const sub = await env.DB.prepare(
+        "SELECT tier FROM shipsite_subscriptions WHERE (buyer_sub = ? OR buyer_email = ?) AND status IN ('active','trialing') ORDER BY updated_at DESC LIMIT 1"
+      ).bind(userSub || "", email || "").first();
+      if (sub) {
+        plan = sub.tier || plan;
+        subscription = true;
+      } else {
+        const ent = await env.DB.prepare(
+          "SELECT tier FROM plans WHERE session_id = ? AND status = 'active' LIMIT 1"
+        ).bind(sessionKey || "").first();
+        if (ent && ent.tier) plan = ent.tier;
+      }
+    } catch {
+      // Tables a migration has not created yet: the account itself still answers, free.
+    }
+  }
+  return {
+    signedIn: true,
+    user: { email: email || "", name: email ? email.split("@")[0] : "", picture: "" },
+    plan,
+    subscription,
+  };
+}
+
 
 function getCookie(header, name) {
   if (!header) return null;

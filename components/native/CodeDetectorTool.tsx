@@ -16,6 +16,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ToolFrame, PrimaryAction } from "@/components/Layout";
 import { uiStringsFor, type UiStrings, type VerdictKey } from "@/lib/ui-strings";
+import { track } from "@/lib/shipsite-events";
 
 /** The tool's own view of the strings: every key it reads is a plain string, except the
  *  interpolating helpers, which keep their function signatures. Narrowed at the one boundary. */
@@ -310,6 +311,7 @@ export default function CodeDetectorTool({ locale }: Props) {
   };
 
   const loadSample = () => {
+    track("sample_load", { path: "/" }, { kit: false });
     const s = SAMPLES[0];
     setSource(s.source);
     setFileName(s.file);

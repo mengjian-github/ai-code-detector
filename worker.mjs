@@ -210,9 +210,25 @@ async function retainedStyle(request, response, env, ctx) {
 
 import { handleApi } from "./backend/api.mjs";
 import { handleAuth } from "./backend/auth.mjs";
+// Platform-owned read-only kit (rewritten on every build; never edited here).
+// Mounted first: auth owns sign-in and the session routes when the broker pair
+// is bound; relay owns /api/pay/relay. Both return null when unbound, so the
+// site's own handlers below keep serving those routes.
+import { handleShipsiteAuth } from "./lib/shipsite-auth.mjs";
+import { handleShipsiteRelay } from "./lib/shipsite-relay.mjs";
+import { fulfillStripeEvent } from "./backend/pay.mjs";
 
 export default {
   async fetch(request, env, ctx) {
+    const authResponse = await handleShipsiteAuth(request, env, { projectId: env.SHIPSITE_PROJECT_ID });
+    if (authResponse) return authResponse;
+
+    const relayResponse = await handleShipsiteRelay(request, env, {
+      projectId: env.SHIPSITE_PROJECT_ID,
+      fulfill: (event, e) => fulfillStripeEvent(event, e),
+    });
+    if (relayResponse) return relayResponse;
+
     const auth = await handleAuth(request, env, ctx);
     if (auth) return auth;
     const api = await handleApi(request, env, ctx);

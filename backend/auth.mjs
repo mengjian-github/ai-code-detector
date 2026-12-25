@@ -80,21 +80,10 @@ export async function handleAuth(request, env, ctx) {
     return response;
   }
 
-  if (path === "/api/auth/me" && method === "GET") {
-    const session = await getSession(env.DB, request.headers.get("Cookie"));
-    if (!session) return json({ error: "unauthenticated" }, 401);
-    return json({ user: { email: session.email, sub: session.sub } });
-  }
-
-  if (path === "/api/auth/logout" && method === "POST") {
-    await deleteSession(env.DB, request.headers.get("Cookie"));
-    const response = json({ ok: true });
-    response.headers.append(
-      "Set-Cookie",
-      "sid=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; Secure; SameSite=Lax",
-    );
-    return response;
-  }
+  // /api/auth/me and /api/auth/logout are the site's session routes in
+  // backend/api.mjs: they read the unified shipsite_sessions table (written
+  // by lib/shipsite-auth.mjs) with a legacy fallback, so this file keeps only
+  // the Google OAuth routes (config/start/callback).
 
   return null;
 }

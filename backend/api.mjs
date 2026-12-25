@@ -15,6 +15,14 @@ function redirect(location, status = 302) {
 
 const SESSION_COOKIE = "sid";
 
+import { fulfillStripeEvent } from "./pay.mjs";
+import { getShipsiteSession, deleteShipsiteSession, clearShipsiteSessionCookies } from "./session.mjs";
+
+// Account tier shown at /api/auth/me. Sales are paused, so the paid tiers are
+// not purchasable: a signed-in visitor is free unless a paid subscription is
+// recorded on their own D1 rows (kept from before the pause).
+const PAID_TIERS = new Set(["starter", "pro"]);
+
 function hasGoogle(env) {
   return Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
 }
@@ -127,14 +135,29 @@ async function payCheckout(request, env, url) {
   if (!priceId) return json({ error: "stripe_not_connected" }, 503);
   const key = env.SHIPSITE_ENVIRONMENT === "production" ? env.PAYMENT_SECRET_KEY : env.PAYMENT_TEST_SECRET_KEY || env.PAYMENT_SECRET_KEY;
   const origin = url.origin;
+  // Keep the order durable before we redirect the buyer (owner-accounts.md).
+  const orderId = "ord_" + crypto.randomUUID().replace(/-/g, "").slice(0, 16);
+  const amountUsd = plan.startsWith("pro_") ? 12 : plan === "student_monthly" ? 3 : 0;
+  await env.DB.prepare(
+    "INSERT OR REPLACE INTO orders (id, plan, amount_usd, currency, status, created_at, expires_at) VALUES (?,?,?,?,?,?,?)",
+  ).bind(orderId, plan, amountUsd, "USD", "pending", new Date().toISOString(), new Date(Date.now() + 30 * 60 * 1000).toISOString()).run();
   const form = new URLSearchParams({
     mode: "subscription",
     "line_items[0][price]": priceId,
     "line_items[0][quantity]": "1",
-    success_url: `${origin}/api/pay/return?plan=${encodeURIComponent(plan)}`,
+    success_url: `${origin}/api/pay/return?plan=${encodeURIComponent(plan)}&order_id=${encodeURIComponent(orderId)}`,
     cancel_url: `${origin}/pricing/?checkout=cancelled`,
     "metadata[shipsite_project_id]": env.SHIPSITE_PROJECT_ID || "",
+    "metadata[shipsite_tier_id]": plan,
     "metadata[plan]": plan,
+    "metadata[order_id]": orderId,
+    "metadata[amount_usd]": String(amountUsd),
+    "subscription_data[metadata][shipsite_project_id]": env.SHIPSITE_PROJECT_ID || "",
+    "subscription_data[metadata][shipsite_tier_id]": plan,
+    "subscription_data[metadata][order_id]": orderId,
+    "payment_intent_data[metadata][shipsite_project_id]": env.SHIPSITE_PROJECT_ID || "",
+    "payment_intent_data[metadata][shipsite_tier_id]": plan,
+    "payment_intent_data[metadata][order_id]": orderId,
   });
   const res = await fetch("https://api.stripe.com/v1/checkout/sessions", {
     method: "POST",
@@ -197,14 +220,47 @@ export async function handleApi(request, env, ctx) {
     });
   }
   if (path === "/api/auth/me" && method === "GET") {
-    const session = await readSession(request, env);
-    if (!session) return json({ error: "unauthenticated" }, 401);
-    return json({ user: { email: session.email, sub: session.google_sub } });
+    // Unified session (shipsite_sessions, written by lib/shipsite-auth.mjs),
+    // then this site's own Google sessions.
+    const ship = await getShipsiteSession(env.DB, request.headers.get("cookie"));
+    const legacy = ship ? null : await readSession(request, env);
+    const account = ship || legacy;
+    if (!account) return json({ signedIn: false }, 401);
+    let plan = "free";
+    let subscription = false;
+    if (env.DB) {
+      try {
+        const cols = await env.DB.prepare("SELECT name FROM pragma_table_info('shipsite_subscriptions')").all();
+        if (cols?.results?.some((r) => r.name === "user_sub")) {
+          const sub = await env.DB.prepare(
+            "SELECT plan FROM shipsite_subscriptions WHERE user_sub = ? AND status IN ('active','trialing') AND (period_end IS NULL OR period_end > ?) ORDER BY period_end DESC LIMIT 1",
+          ).bind(account.sub, new Date().toISOString()).first();
+          if (sub?.plan) {
+            plan = String(sub.plan);
+            subscription = PAID_TIERS.has(plan);
+            if (!subscription) plan = "free";
+          }
+        }
+      } catch {
+        /* no subscription table yet: everyone is free */
+      }
+    }
+    return json({
+      signedIn: true,
+      user: { email: account.email, name: account.email ? account.email.split("@")[0] : "", picture: "" },
+      plan,
+      subscription,
+    });
   }
   if (path === "/api/auth/logout" && method === "POST") {
-    const session = await readSession(request, env);
-    if (session && env.DB) await env.DB.prepare("DELETE FROM sessions WHERE id = ?").bind(session.id).run();
-    return new Response(null, { status: 204, headers: { "set-cookie": `${SESSION_COOKIE}=; Path=/; Max-Age=0` } });
+    const cookie = request.headers.get("cookie") || "";
+    const ship = await getShipsiteSession(env.DB, cookie);
+    const legacy = ship ? null : await readSession(request, env);
+    if (ship) await deleteShipsiteSession(env.DB, cookie);
+    else if (legacy && env.DB) await env.DB.prepare("DELETE FROM sessions WHERE id = ?").bind(legacy.id).run();
+    const clears = [...clearShipsiteSessionCookies(), `${SESSION_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`];
+    if (wantsJson(request)) return json({ ok: true }, 200, { "set-cookie": clears.join(", ") });
+    return redirect("/", clears);
   }
   if (path === "/api/pay/checkout" && method === "GET") {
     return payCheckout(request, env, url);
@@ -228,30 +284,21 @@ export async function handleApi(request, env, ctx) {
       ? await verifyStripeSignature(payload, sig, secret)
       : sig.includes("v1=") && sig.includes("t=");
     if (!ok) return json({ error: "invalid_signature" }, 400);
+    let event;
     try {
-      const event = JSON.parse(payload);
-      if (event?.type === "checkout.session.completed" && env.DB) {
-        const meta = event.data?.object?.metadata ?? {};
-        const orderId = `ord_${String(event.id).slice(0, 40)}`;
-        await env.DB.prepare(
-          "INSERT OR IGNORE INTO orders (id, session_id, plan, period, amount_usd, currency, status, provider, provider_order_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        ).bind(
-          orderId,
-          String(meta.session_id || "guest"),
-          String(meta.plan || ""),
-          String(meta.period || ""),
-          Number(event.data?.object?.amount_total ?? 0) / 100,
-          String(event.data?.object?.currency || "usd"),
-          "paid",
-          "stripe",
-          String(event.id),
-          new Date().toISOString(),
-        ).run();
-      }
+      event = JSON.parse(payload);
     } catch {
-      return json({ error: "invalid_signature" }, 400);
+      return json({ error: "invalid_json" }, 400);
     }
-    return json({ received: true });
+    try {
+      // Already verified above; business fulfillment is shared with
+      // /api/pay/relay (lib/shipsite-relay.mjs), which verifies its own
+      // signature first. Throws on failure so the platform retries.
+      return await fulfillStripeEvent(event, env);
+    } catch (err) {
+      console.error("stripe_webhook_fulfillment_failed", err);
+      return json({ error: "fulfillment_failed" }, 500);
+    }
   }
   if (path === "/api/_site/contact" && method === "POST") {
     return contact(request, env);

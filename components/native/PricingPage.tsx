@@ -15,9 +15,9 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
 
   return (
     <PageShell config={config} currentPath={currentPath}>
-      <Section className="ss-hero">
+      <Section className="ss-hero pricing-hero">
         <p className="ss-eyebrow">Pricing</p>
-        <h1>{content.h1}</h1>
+        <h1 className="ss-h1">{content.h1}</h1>
         <p className="ss-lead">{renderCopy(content.heroText ?? "")}</p>
       </Section>
 

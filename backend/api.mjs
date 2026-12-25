@@ -256,8 +256,73 @@ export async function handleApi(request, env, ctx) {
   if (path === "/api/_site/contact" && method === "POST") {
     return contact(request, env);
   }
+  if (path === "/api/_site/events" && method === "POST") {
+    return siteEvents(request, env);
+  }
   if (path === "/api/checks" && (method === "POST" || method === "GET")) {
     return savedChecks(request, env);
   }
   return json({ error: "not_found" }, 404);
+}
+
+/* ── /api/_site/events — the measurement kit's event record ──
+ * One insert per browser event (owner-accounts.md "Events"). Server-only names
+ * (checkout_started, purchase, refund, …) are refused: the site never lets the
+ * browser report them. No cleanup here — the 90-day purge needs the owner's
+ * explicit authorization and never runs as a side effect of an insert.
+ */
+
+const SERVER_ONLY_EVENTS = new Set([
+  "checkout_started",
+  "checkout_completed",
+  "purchase",
+  "refund",
+  "paid_task",
+  "checkout_expired",
+  "payment_failed",
+]);
+
+function eventId() {
+  const bytes = new Uint8Array(8);
+  crypto.getRandomValues(bytes);
+  return "evt_" + Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function siteEvents(request, env) {
+  if (!env.DB) {
+    return json({ error: "events_db_unbound" }, 503);
+  }
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return json({ error: "invalid_body" }, 400);
+  }
+  const probe = request.headers.get("x-shipsite-probe") === "1" || Boolean(request.headers.get("x-shipsite-qa-visit"));
+  const sid = typeof body?.sid === "string" && /^[0-9a-f]{16}$/.test(body.sid) ? body.sid : "";
+  const batch = Array.isArray(body?.events) ? body.events : [body];
+  if (batch.length === 0 || batch.length > 25) {
+    return json({ error: "invalid_batch" }, 400);
+  }
+  const occurred = new Date().toISOString();
+  const rows = [];
+  for (const ev of batch) {
+    const name = typeof ev?.name === "string" ? ev.name : "";
+    if (SERVER_ONLY_EVENTS.has(name)) {
+      return json({ error: "server_only_event", name }, 400);
+    }
+    if (!/^[a-z][a-z0-9_]{1,39}$/.test(name)) {
+      return json({ error: "invalid_name", name }, 400);
+    }
+    let props = ev?.props && typeof ev.props === "object" ? ev.props : {};
+    if (probe) props = { ...props, probe: 1 };
+    let propsJson = JSON.stringify(props);
+    if (propsJson.length > 8000) propsJson = propsJson.slice(0, 8000);
+    rows.push([eventId(), name, String(ev?.path || "").slice(0, 500), propsJson, occurred, sid]);
+  }
+  const insert = env.DB.prepare(
+    "INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)",
+  );
+  await env.DB.batch(rows.map((row) => insert.bind(...row)));
+  return json({ stored: rows.length });
 }

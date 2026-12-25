@@ -791,7 +791,7 @@ img { max-width: 100%; height: auto; }
 /* A scroll table keeps its header cells readable instead of crushing a plan
    name into three cramped lines on a narrow phone: each header holds its
    words and the table scrolls for the rest. */
-.ss-scroll th { min-width: 150px; }
+.ss-scroll th { min-width: 180px; }
 .ss-scroll th:first-child { min-width: 110px; }
 .compare-table .plan-col { text-align: center; }
 .compare-table .plan-col--featured { background: var(--brand-tint); }
@@ -955,7 +955,7 @@ img { max-width: 100%; height: auto; }
    loop keeps the input, the run button, the result and its actions inside one
    screen instead of growing with the pasted file. */
 @media (min-width: 701px) {
-  .code-surface { max-height: 280px; overflow-y: auto; }
+  .code-surface { max-height: 232px; overflow-y: auto; }
   .code-textarea { max-height: none; }
 }
 
@@ -1337,7 +1337,7 @@ img { max-width: 100%; height: auto; }
    of pushing the result's actions below the fold (P4/P6). */
 @media (min-width: 701px) {
   .excerpt__body {
-    max-height: 236px;
+    max-height: 152px;
     overflow-y: auto;
   }
 }

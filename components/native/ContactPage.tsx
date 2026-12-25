@@ -85,12 +85,12 @@ export default function ContactPage({ route, content, config }: NativeRouteProps
             <span className="ss-point__index">01</span>
             <div className="ss-point__body">
               <h2 id="contact-write">{write?.title ?? "What to write about"}</h2>
-              <p>{write?.body}</p>
+              <p>{renderCopy(write?.body ?? "")}</p>
               <ul className="ss-list">
                 {listItems(write).map((item) => (
                   <li key={item.title}>
                     <strong>{item.title}</strong>
-                    {item.body ? <span> — {item.body}</span> : null}
+                    {item.body ? <span> — {renderCopy(item.body)}</span> : null}
                   </li>
                 ))}
               </ul>
@@ -163,7 +163,7 @@ export default function ContactPage({ route, content, config }: NativeRouteProps
             <span className="ss-point__index">03</span>
             <div className="ss-point__body">
               <h2 id="contact-not-help">{notHelp?.title ?? "What this site cannot help with"}</h2>
-              <p>{notHelp?.body}</p>
+              <p>{renderCopy(notHelp?.body ?? "")}</p>
             </div>
           </div>
         </div>

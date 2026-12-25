@@ -374,7 +374,7 @@ export default function CodeDetectorTool({ locale }: Props) {
         setProgress(100);
         // The result appears where the visitor is already looking.
         window.setTimeout(() => {
-          resultRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+          resultRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
         }, 60);
         void started;
       } catch {

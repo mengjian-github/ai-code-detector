@@ -2,6 +2,7 @@
 
 import type { NativeRouteProps } from "./registry";
 import CodeDetectorTool from "./CodeDetectorTool";
+import { MediaFigure } from "./page-parts";
 
 /**
  * The site's home page: the tool first, on the vermilion band, then the
@@ -15,9 +16,9 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
           <div className="ss-hero-head">
             <p className="ss-eyebrow">{config.brandName}</p>
             <h1 className="ss-h1">{content.h1}</h1>
-            <p className="ss-hero-lead">{renderCopy(content.heroText)}</p>
           </div>
           <CodeDetectorTool locale={config.language} />
+          <p className="ss-hero-lead">{renderCopy(content.heroText)}</p>
         </div>
       </section>
 
@@ -36,6 +37,13 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
               <li><div className="ss-point"><strong className="ss-point-title">Read the verdict</strong><span>A clear label, the lines it anchored to, and a counterexample for each signal.</span></div></li>
               <li><div className="ss-point"><strong className="ss-point-title">Keep the report</strong><span>Copy it or download it as a file, then start again with new code.</span></div></li>
             </ol>
+            <MediaFigure
+              src="/images/slots/home-hero.png"
+              alt="Editorial drawing of a line-numbered code page; a slim vermilion bar marks three of the rows in the gutter"
+              caption="What a flag looks like: a slim red bar beside the line number, one per flagged row."
+              attribution="Digital Buggu via Pexels"
+              className="media-figure media-figure--wide"
+            />
             {content.sections.map((section) => (
               <div key={section.id} className="ss-flow">
                 <h3>{section.title}</h3>
@@ -43,6 +51,24 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
                 {section.items?.map((item, i) => (
                   <p key={i}><strong>{item.title}</strong>{item.body ? ` — ${item.body}` : ""}</p>
                 ))}
+                {section.id === "limits" ? (
+                  <div className="ss-media-row">
+                    <MediaFigure
+                      src="/images/official/og-2.jpg"
+                      alt="FastReload/AICodeDetector: Detect whether code was AI-written — official share image"
+                      caption="The share image published on the FastReload/AICodeDetector GitHub repository page."
+                      attribution="github.com"
+                      className="media-figure media-figure--small"
+                    />
+                    <MediaFigure
+                      src="/images/official/og-4.png"
+                      alt="AI Code Detection - Sectora Docs — official share image"
+                      caption="The share image published on Sectora's documentation page for AI code detection."
+                      attribution="sectora.io"
+                      className="media-figure media-figure--small"
+                    />
+                  </div>
+                ) : null}
               </div>
             ))}
           </div>
@@ -80,7 +106,7 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
             <p className="ss-lead">Load the sample, or paste your own file. The tool runs in your browser.</p>
           </div>
           <div className="ss-closing-action">
-            <a className="btn btn--primary" href="#tool">Analyze code</a>
+            <a className="btn btn--primary" href="#detector">Analyze this code</a>
           </div>
         </div>
       </section>

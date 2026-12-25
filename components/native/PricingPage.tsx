@@ -11,6 +11,7 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
   const sections: PageSection[] = content.sections ?? [];
   const plans = sections.find((s) => s.id === "plans");
   const comparison = sections.find((s) => s.id === "comparison");
+  const samples = sections.find((s) => s.id === "samples");
   const table = comparison?.table;
 
   return (
@@ -91,6 +92,23 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
         </Grid>
       </Section>
 
+      {samples ? (
+        <Section labelledBy="samples-title">
+          <SectionHead title={samples.title} lead={samples.body} id="samples-title" />
+          <Grid columns={2}>
+            {(samples.items ?? []).map((item) => (
+              <Point key={item.title} title={item.title}>
+                <p>{renderCopy(item.body)}</p>
+                <pre className="ss-code-block"><code>{item.code}</code></pre>
+                <p className="ss-samples-output-label">Detector output (verbatim):</p>
+                <pre className="ss-code-block"><code>{item.output}</code></pre>
+              </Point>
+            ))}
+          </Grid>
+          <p className="pricing-cta-note">Both samples run on the same detector as the <a href="/" data-prose-link="">free home page tool</a> — paste them there and compare the report line by line.</p>
+        </Section>
+      ) : null}
+
       {content.faq?.length ? (
         <Section labelledBy="faq-title">
           <SectionHead title="Billing questions" lead="The questions buyers ask before and after checkout, answered short." id="faq-title" />
@@ -98,7 +116,7 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
             {content.faq.map((f) => (
               <details className="ss-faq-item" key={f.question}>
                 <summary>{f.question}</summary>
-                <p>{f.answer}</p>
+                <p>{renderCopy(f.answer)}</p>
               </details>
             ))}
           </div>

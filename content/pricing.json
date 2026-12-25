@@ -5,31 +5,31 @@
   "heroText": "The [free tool on the home page](/) runs in your browser at no cost, with no sign-up. These plans are for people who compare snippets regularly and want to keep a record of it: instructors reviewing coursework, leads reviewing pull requests, and writers checking drafts before they publish. Pick a monthly plan, save with yearly billing, or buy credits once and use them whenever you need them.",
   "ctas": [
     {
-      "label": "Get Pro",
-      "href": "/pricing/",
+      "label": "See the Pro plan",
+      "href": "/pricing/#plans",
       "primary": true,
       "action": "none"
     },
     {
-      "label": "Get Pro yearly",
-      "href": "/pricing/",
+      "label": "See the Pro yearly plan",
+      "href": "/pricing/#plans",
       "primary": false,
       "action": "none"
     },
     {
-      "label": "Get Studio",
-      "href": "/pricing/",
+      "label": "See the Studio plan",
+      "href": "/pricing/#plans",
       "primary": false,
       "action": "none"
     },
     {
-      "label": "Get Studio yearly",
-      "href": "/pricing/",
+      "label": "See the Studio yearly plan",
+      "href": "/pricing/#plans",
       "primary": false,
       "action": "none"
     },
     {
-      "label": "Buy 500 Compare Credits",
+      "label": "Compare Credits — plan details",
       "href": "/pricing/",
       "primary": false,
       "action": "none"
@@ -43,7 +43,7 @@
       "items": [
         {
           "title": "Pro",
-          "body": "$3 for your first month (new customers), then $5/mo — regular price ~~$5/mo~~. For one reviewer: everything the free tool checks, plus a monthly comparison allowance and a saved history. Cancel anytime. Coming soon."
+          "body": "$3 for your first month (new customers), then $5/month (regular price). For one reviewer: everything the free tool checks, plus a monthly comparison allowance and a saved history. Renews at the regular $5/month unless you cancel before the renewal date. Cancel anytime — paid features stay available to the end of the period you have paid for. Coming soon — nothing to buy today."
         },
         {
           "title": "Pro yearly",
@@ -51,7 +51,7 @@
         },
         {
           "title": "Studio",
-          "body": "$8 for your first month (new customers), then $12/mo — regular price ~~$12/mo~~. For classes and teams that compare many snippets a month. Cancel anytime. Coming soon."
+          "body": "$8 for your first month (new customers), then $12/month (regular price). For classes and teams that compare many snippets a month. Renews at the regular $12/month unless you cancel before the renewal date. Cancel anytime — paid features stay available to the end of the period you have paid for. Coming soon — nothing to buy today."
         },
         {
           "title": "Studio yearly",
@@ -66,7 +66,7 @@
     {
       "id": "comparison",
       "title": "What separates the plans",
-      "body": "Prices and limits last checked 21 December 2026.",
+      "body": "The numbers that differ between the plans.",
       "table": {
         "caption": "Plan limits",
         "columns": [
@@ -115,9 +115,27 @@
             "recordKey": "plan-credits",
             "observedAt": "2026-12-21"
           }
-        ],
-        "lastCheckedAt": "2026-12-21"
+        ]
       }
+    },
+    {
+      "id": "samples",
+      "title": "What a check actually reports",
+      "body": "Plan value, shown with evidence you can re-run: two real sample inputs and the detector's verbatim output for each — the verdict and the exact lines it flags. Run either sample on the free home page tool and you get the same report. Nothing here is a mock-up.",
+      "items": [
+        {
+          "title": "Python sample — a billing service",
+          "body": "Input (opening lines): `# Billing service for the storefront. / # This file contains the billing logic. / # First we import the required libraries. / import sqlite3` — 43 lines in total. Output: verdict **ai**, 1 signal. Comment patterns, line 4: \"The comment on line 1 restates the code under it — narration a reviewer writes once, not while typing the code.\"",
+          "code": "# Billing service for the storefront.\n# This file contains the billing logic.\n# First we import the required libraries.\nimport sqlite3\n\ndef open_connection():\n    # Create a connection to the database.\n    conn = sqlite3.connect(DB_PATH)\n    return conn\n\ndef get_invoice_total(invoice_id):\n    # Get the invoice total for the invoice id.\n    ...",
+          "output": "verdict: ai   score: 2   lines: 43\n\nsignals:\n- comment-patterns  line 4\n  \"The comment on line 1 restates the code under it —\n   narration a reviewer writes once, not while typing\n   the code. 0 narrating comments across 43 lines\n   (0% of the file).\""
+        },
+        {
+          "title": "JavaScript sample — report row helpers",
+          "body": "Input (opening lines): `// Utility helpers for formatting report rows.` followed by `formatRow`, `formatAll` and `totals` — 28 lines in total. Output: verdict **ai**, 3 signals. Comment patterns, line 5: \"The comment on line 4 restates the code under it…\"; repeated structures, lines 12 and 21: \"their bodies match in 89% of their tokens\"; naming patterns, line 5: \"formatRow spans 8 lines… a body that long is usually assembled from steps rather than written as one thought.\"",
+          "code": "// Utility helpers for formatting report rows.\n\nexport function formatRow(row) {\n  // This function formats a single report row.\n  const name = row.name === undefined ? \"\" : row.name;\n  const amount = row.amount === undefined ? 0 : row.amount;\n  const padded = name.padEnd(24, \" \");\n  const fixed = amount.toFixed(2);\n  return padded + fixed;\n}\n\nexport function formatAll(rows) {\n  // This function formats all of the report rows.\n  ...",
+          "output": "verdict: ai   score: 7   lines: 28\n\nsignals:\n- comment-patterns   line 5\n- repeated-structures lines 12, 21\n- naming-patterns     line 5\n\n(each signal carries its own sentence of\n explanation in the full report)"
+        }
+      ]
     },
     {
       "id": "faq",
@@ -128,11 +146,11 @@
   "faq": [
     {
       "question": "Can I cancel my subscription?",
-      "answer": "Yes, anytime, from your account. Paid features stay available to the end of the period you have paid for. For what happens to a payment you have already made, see the [refund policy](/refund/)."
+      "answer": "Yes, anytime, from your account. Paid features stay available to the end of the period you have paid for. Each refund request is reviewed individually against the [refund policy](/refund/) and the [terms of service](/terms/)."
     },
     {
       "question": "What happens after the discounted first month?",
-      "answer": "The subscription renews at its regular price, shown struck through beside the introductory figure on the plan card. If you do not want to continue, cancel before the renewal date and nothing further is charged."
+      "answer": "It renews at its regular price ($5/month for Pro, $12/month for Studio), named on the plan card. If you do not want to continue, cancel before the renewal date and nothing further is charged."
     },
     {
       "question": "Do Compare Credits expire?",

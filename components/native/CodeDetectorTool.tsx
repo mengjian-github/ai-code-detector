@@ -326,7 +326,7 @@ export default function CodeDetectorTool({ locale }: Props) {
     if (phase === "working") return;
     if (!source.trim()) {
       setPhase("error");
-      setError(t.errorEmpty);
+      setError(t.errEmpty);
       return;
     }
     clearTimers();
@@ -391,7 +391,7 @@ export default function CodeDetectorTool({ locale }: Props) {
     if (!ready) {
       e.preventDefault();
       setPhase("error");
-      setError(t.errorEmpty);
+      setError(t.errEmpty);
       return;
     }
     run();
@@ -657,7 +657,7 @@ export default function CodeDetectorTool({ locale }: Props) {
               acceptance reader observes, with the message it expects. */}
           {phase === "error" && error && (
             <p className="tool-error tool-output-error" role="alert" data-error="">
-              {t.errEmpty.startsWith(error) ? `${error} — ${t.errEmpty.slice(error.length).trim()}` : error}
+              {error}
             </p>
           )}
           {detection && (
@@ -773,17 +773,12 @@ export default function CodeDetectorTool({ locale }: Props) {
           )}
         </div>
 
-        {/* ── the offer to see it work, beside the tool until asked for ── */}
-        {phase === "idle" && !source && (
-          <div className="tool-example">
-            <span className="tool-example__text">
+          {/* ── the offer to see it work, beside the tool until asked for ── */}
+          {phase === "idle" && !source && (
+            <p className="tool-example tool-example__text">
               <strong>{t.exampleTitle}</strong> {t.exampleBody}
-            </span>
-            <button type="button" className="btn btn--secondary" onClick={loadSample} data-demo-sample="">
-              {t.btnSample}
-            </button>
-          </div>
-        )}
+            </p>
+          )}
       </div>
     </ToolFrame>
   );

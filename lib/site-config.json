@@ -47,8 +47,8 @@
     {
       "path": "/privacy/",
       "contentKey": "privacy",
-      "title": "Privacy — AI Code Detector",
-      "description": "What AI Code Detector collects: nothing when you analyze code. Browser-only analysis means no code upload, and this page lists the few cases where data exists.",
+      "title": "AI Code Detector Privacy — Your Code Never Leaves the Browser",
+      "description": "Does AI Code Detector upload your code? No — checks run in your browser. What data exists and what never leaves your device, listed.",
       "index": true,
       "canonical": "/privacy/",
       "navLabel": "Privacy",
@@ -131,8 +131,8 @@
     {
       "path": "/pricing/",
       "contentKey": "pricing",
-      "title": "Pricing — AI Code Detector",
-      "description": "Plans for AI Code Detector: free browser checks, Pro and Studio subscriptions, one-time Compare Credits. Cancel anytime.",
+      "title": "AI Code Detector Pricing — Plans, Credits & Free Tool",
+      "description": "Compare AI Code Detector plans: free browser checks, Pro and Studio subscriptions, one-time Compare Credits. Cancel anytime.",
       "index": true,
       "canonical": "/pricing/",
       "navLabel": "Pricing",

@@ -974,6 +974,16 @@ img { max-width: 100%; height: auto; }
   flex-wrap: wrap;
 }
 .tool-actions .btn--primary { min-width: 200px; }
+/* Same row, same height: secondary actions match the primary action's height. */
+.tool-actions .btn { min-block-size: 3.5rem; }
+
+/* Phone: a bordered input reads as a field only when its border clears 3:1. */
+@media (max-width: 480px) {
+  .code-surface { border-color: var(--ink-faint); }
+  /* Stack the signal table's cells so no column squeezes a label into two lines. */
+  .data-table tr, .data-table th, .data-table td { display: block; text-align: left; }
+  .data-table td { padding-block: var(--space-2xs); }
+}
 .tool-actions__spacer { flex: 1; }
 
 .tool-file {

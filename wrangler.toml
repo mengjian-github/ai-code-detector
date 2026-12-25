@@ -67,12 +67,12 @@ SHIPSITE_PROJECT_ID = "prj_173978a7-b1f"
 
 [[env.preview.d1_databases]]
 binding = "DB"
+database_id = "e602bce8-6b61-43eb-9ab2-39f2b1fadb87"
 database_name = "code-detector"
-database_id = "b0b3b39f-a414-496b-934b-7cb57333378c"
 migrations_dir = "db/migrations"
 
 [[env.production.d1_databases]]
 binding = "DB"
-database_name = "code-detector"
-database_id = "b0b3b39f-a414-496b-934b-7cb57333378c"
+database_id = "5d6d0495-f805-4cb8-9977-fca82308a9a9"
+database_name = "code-detector-prod"
 migrations_dir = "db/migrations"

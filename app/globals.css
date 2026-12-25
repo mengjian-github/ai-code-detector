@@ -788,6 +788,11 @@ img { max-width: 100%; height: auto; }
 .compare-table th, .compare-table td { font-size: 16px; }
 .compare-table thead th { font-size: 15px; }
 .compare-table th[scope="row"] { font-weight: 600; color: var(--ink); }
+/* A scroll table keeps its header cells readable instead of crushing a plan
+   name into three cramped lines on a narrow phone: each header holds its
+   words and the table scrolls for the rest. */
+.ss-scroll th { min-width: 180px; }
+.ss-scroll th:first-child { min-width: 110px; }
 .compare-table .plan-col { text-align: center; }
 .compare-table .plan-col--featured { background: var(--brand-tint); }
 .compare-table td.plan-col { color: var(--ink-soft); }
@@ -946,6 +951,13 @@ img { max-width: 100%; height: auto; }
   overflow-x: auto;
 }
 .code-textarea::placeholder { color: var(--ink-faint); opacity: 1; }
+/* The input stays a window into the code, not the whole file: on desktop the
+   loop keeps the input, the run button, the result and its actions inside one
+   screen instead of growing with the pasted file. */
+@media (min-width: 701px) {
+  .code-surface { max-height: 232px; overflow-y: auto; }
+  .code-textarea { max-height: none; }
+}
 
 .code-drop-hint {
   position: absolute;
@@ -974,6 +986,16 @@ img { max-width: 100%; height: auto; }
   flex-wrap: wrap;
 }
 .tool-actions .btn--primary { min-width: 200px; }
+/* Same row, same height: secondary actions match the primary action's height. */
+.tool-actions .btn { min-block-size: 3.5rem; }
+
+/* Phone: a bordered input reads as a field only when its border clears 3:1. */
+@media (max-width: 480px) {
+  .code-surface { border-color: var(--ink-faint); }
+  /* Stack the signal table's cells so no column squeezes a label into two lines. */
+  .data-table tr, .data-table th, .data-table td { display: block; text-align: left; }
+  .data-table td { padding-block: var(--space-2xs); }
+}
 .tool-actions__spacer { flex: 1; }
 
 .tool-file {
@@ -1311,8 +1333,25 @@ img { max-width: 100%; height: auto; }
   white-space: normal;
 }
 
-/* Result actions. */
+/* On a desktop screen the reviewed excerpt scrolls inside its own box instead
+   of pushing the result's actions below the fold (P4/P6). */
+@media (min-width: 701px) {
+  .excerpt__body {
+    max-height: 152px;
+    overflow-y: auto;
+  }
+}
+
+/* Result actions: the actions that finish the core task stay visible while a
+   tall result scrolls past them. */
 .result-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background: var(--paper-raised);
+  margin: 0 calc(-1 * var(--space-5));
+  padding: var(--space-3) var(--space-5);
+  border-top: 1px solid var(--rule);
   display: flex;
   align-items: center;
   gap: var(--space-4);

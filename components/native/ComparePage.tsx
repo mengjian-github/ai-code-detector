@@ -44,12 +44,12 @@ export default function ComparePage({ route, content, config }: NativeRouteProps
               <Point key={item.title ?? index} title={item.title}>
                 <p>{renderCopy(item.body ?? "")}</p>
                 {item.code ? (
-                  <pre className="ss-code-block" tabIndex={0}><code>{item.code}</code></pre>
+                  <pre className="ss-code-block"><code>{item.code}</code></pre>
                 ) : null}
                 {item.output ? (
                   <>
                     <p className="ss-samples-output-label">Detector output (verbatim):</p>
-                    <pre className="ss-code-block" tabIndex={0}><code>{item.output}</code></pre>
+                    <pre className="ss-code-block"><code>{item.output}</code></pre>
                   </>
                 ) : null}
               </Point>

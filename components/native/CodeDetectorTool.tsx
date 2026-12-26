@@ -476,7 +476,7 @@ export default function CodeDetectorTool({ locale }: Props) {
         <div className="tool-input-block">
           <div className="tool-field-label">
             <label htmlFor="detector-source">{t.inputLabel}</label>
-            <span className="field-count" aria-live="off">
+            <span className="field-count">
               {t.lineCountLabel(lineCount)} · {t.wordCountLabel(words)}
             </span>
           </div>

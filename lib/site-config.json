@@ -219,7 +219,6 @@
       "description": "An honest, reproducible comparison of AI code detector approaches: browser-only vs upload-based services, with snippets, outputs and no invented scores.",
       "index": true,
       "navLabel": "Comparison",
-      "lastModified": "2026-06-02",
       "canonical": "/best-ai-code-detector/"
     }
   ],

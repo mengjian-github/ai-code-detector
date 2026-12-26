@@ -105,7 +105,7 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
               </Point>
             ))}
           </Grid>
-          <p className="pricing-cta-note">Both samples run on the same detector as the <a href="/" data-prose-link="">free home page tool</a> — paste them there and compare the report line by line. For a wider check across a whole repository, this <a href="/">ai code detector</a> homepage is the place to start.</p>
+          <p className="pricing-cta-note">Both samples run on the same detector as the <a href="/" data-prose-link="">free home page tool</a> — paste them there and compare the report line by line. For a wider check across a whole repository, this <a href="/">ai code detector</a> homepage is the place to start — and the <a href="/best-ai-code-detector/">reproducible comparison page</a> shows the same test set with the live outputs side by side.</p>
         </Section>
       ) : null}
 

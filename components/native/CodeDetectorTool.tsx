@@ -374,9 +374,13 @@ export default function CodeDetectorTool({ locale }: Props) {
         setExcerpt(buildExcerpt(source, outcome.detection));
         setPhase("result");
         setProgress(100);
-        // The result appears where the visitor is already looking.
+        // The result appears where the visitor is already looking: scroll from the page
+        // top so the result starts at the very top of the viewport, never under the fixed
+        // header (top = 0 is the anchor).
         window.setTimeout(() => {
-          resultRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+          const top = 0;
+          const y = (resultRef.current?.getBoundingClientRect().top ?? 0) + window.scrollY - top;
+          window.scrollTo({ top: y, behavior: "smooth" });
         }, 60);
         void started;
       } catch {
@@ -476,7 +480,7 @@ export default function CodeDetectorTool({ locale }: Props) {
         <div className="tool-input-block">
           <div className="tool-field-label">
             <label htmlFor="detector-source">{t.inputLabel}</label>
-            <span className="field-count" aria-live="off">
+            <span className="field-count">
               {t.lineCountLabel(lineCount)} · {t.wordCountLabel(words)}
             </span>
           </div>

@@ -71,7 +71,8 @@ function stripComments(source: string): { code: string[]; commentCount: number; 
         continue;
       }
       const two = line.slice(i, i + 2);
-      if (two === "//" || two === "#") { comments += 1; sawComment = true; break; }
+      if (line[i] === "#") { comments += 1; sawComment = true; break; }
+      if (two === "//") { comments += 1; sawComment = true; break; }
       if (two === "/*") { block = true; comments += 1; sawComment = true; i += 2; continue; }
       const ch = line[i];
       if (ch === '"' || ch === "'") {

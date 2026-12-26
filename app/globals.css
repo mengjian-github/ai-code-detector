@@ -120,6 +120,9 @@ img { max-width: 100%; height: auto; }
   text-decoration: none;
   transition: top 140ms var(--ease);
 }
+/* Keyboard focus (and any focus) is the only way this link appears: a standard
+   skip link sits off the top edge until it is reached. */
+.skip-link:focus,
 .skip-link:focus-visible { top: 16px; color: var(--paper); }
 
 /* ────────────────────────────  header  ──────────────────────────── */

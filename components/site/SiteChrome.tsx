@@ -25,10 +25,23 @@ export function SiteHeader({ config, currentPath, path }: ChromeProps) {
   const activePath = currentPath ?? path ?? pathname ?? "/";
   const brandLogo = config.brandLogo;
   const nav = config.nav ?? [];
+  // The brand link above is the single home entry. Drop any nav item that would
+  // repeat it (same destination) so the desktop row never shows two identical
+  // links; the phone drawer keeps the full nav list unchanged.
+  const seen = new Set<string>();
+  const visibleNav = nav.filter((item) => {
+    const isHome = item.href === "/";
+    if (isHome || seen.has(item.href)) return false;
+    seen.add(item.href);
+    return true;
+  });
   return (
     <header className="ss-header">
       <SiteEvents />
-      <a className="ss-skip" href="#main">Skip to content</a>
+      {/* The one skip link: it appears on keyboard focus and lands on the page's
+          <main id="main"> (every route renders that id). Kept out of the tab order
+          only while hidden. */}
+      <a className="skip-link" href="#main">Skip to content</a>
       <div className="ss-header-row">
         <Link className="ss-brand" href="/" aria-label="AI Code Detector home">
           {brandLogo ? (
@@ -40,7 +53,7 @@ export function SiteHeader({ config, currentPath, path }: ChromeProps) {
           <span className="ss-brand-name">AI Code Detector</span>
         </Link>
         <nav className="ss-header-nav" aria-label="Main">
-          {nav.map((item) => (
+          {visibleNav.map((item) => (
             <Link
               key={item.href}
               href={item.href}

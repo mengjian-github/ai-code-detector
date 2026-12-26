@@ -29,30 +29,42 @@ export function SiteHeader({ config, currentPath, path }: ChromeProps) {
     <header className="ss-header">
       <SiteEvents />
       <a className="ss-skip" href="#main">Skip to content</a>
-      <div className="ss-header-inner">
+      <div className="ss-header-row">
         <Link className="ss-brand" href="/" aria-label="AI Code Detector home">
           {brandLogo ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img className="brand-logo" src={brandLogo} alt="" width={28} height={28} />
+            <span className="ss-brand-mark"><img src={brandLogo} alt="" /></span>
           ) : (
-            <span className="brand-mark" aria-hidden="true">AD</span>
+            <span className="ss-brand-mark" aria-hidden="true">AD</span>
           )}
           <span className="ss-brand-name">AI Code Detector</span>
         </Link>
-        <nav className="ss-nav" aria-label="Main">
+        <nav className="ss-header-nav" aria-label="Main">
           {nav.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className="ss-nav-link"
               aria-current={isActive(item.href, activePath) ? "page" : undefined}
             >
               {item.label}
             </Link>
           ))}
         </nav>
-        <div className="ss-header-end">
-          <Link className="ss-header-cta" href="/#tool">Check your code</Link>
+        <div className="ss-header-actions">
+          <details className="ss-header-menu">
+            <summary aria-label="Menu">Menu</summary>
+            <div className="ss-header-drawer">
+              {nav.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={isActive(item.href, activePath) ? "page" : undefined}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+          </details>
         </div>
       </div>
     </header>
@@ -65,24 +77,22 @@ export function SiteFooter({ config }: ChromeProps) {
   const note = (config as { footerNote?: string }).footerNote;
   return (
     <footer className="ss-footer">
-      <div className="ss-footer-inner">
-        <div className="ss-footer-grid">
+      <div className="ss-container">
+        <div className="ss-footer-columns">
           {groups.map((group) => (
-            <div className="ss-footer-group" key={group.title}>
-              <h2 className="ss-footer-title">{group.title}</h2>
-              <ul className="ss-footer-links">
+            <div key={group.title}>
+              <h2>{group.title}</h2>
+              <ul>
                 {group.links.map((link) => (
                   <li key={link.href}>
-                    <Link href={link.href} className="ss-footer-link">
-                      {link.label}
-                    </Link>
+                    <Link href={link.href}>{link.label}</Link>
                   </li>
                 ))}
               </ul>
             </div>
           ))}
         </div>
-        <p className="ss-footer-note">{note}</p>
+        {note ? <p>{note}</p> : null}
         <p className="ss-footer-small">
           © {new Date().getFullYear()} AI Code Detector. Analysis runs in your browser — nothing is
           uploaded.

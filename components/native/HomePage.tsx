@@ -163,6 +163,7 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
           </div>
           <div className="ss-closing-action">
             <a className="btn btn--primary" href="#detector">Analyze this code</a>
+            <p className="ss-limits-note">Comparing detectors first? Read the <a href="/best-ai-code-detector/">honest, reproducible comparison</a> — the same snippets with the real captured outputs.</p>
           </div>
         </div>
       </section>

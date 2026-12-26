@@ -68,7 +68,7 @@ export function SectionHead({
 }: {
   eyebrow?: string;
   title: string;
-  lead?: string;
+  lead?: ReactNode;
   id?: string;
 }) {
   return (

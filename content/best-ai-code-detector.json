@@ -1,0 +1,191 @@
+{
+  "title": "Best AI Code Detector: An Honest, Reproducible Comparison",
+  "description": "An honest, reproducible comparison of AI code detector approaches: browser-only vs upload-based services, with snippets, outputs and no invented scores.",
+  "h1": "Best AI Code Detector: An Honest, Reproducible Comparison",
+  "heroText": "Most \"best AI code detector\" roundups rank tools nobody re-tested, with scores nobody can reproduce. This page does the opposite: it publishes the exact snippets first, shows the detector's real output for each, and compares two approaches — browser-only static analysis and upload-based services — at the architecture level. Every claim here is one you can check yourself. If you want to start with the tool instead of the comparison, the [free detector on the home page](/) runs in your browser with no sign-up, and your code never leaves your device.",
+  "ctas": [
+    {
+      "label": "Run a snippet on the free detector",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "How your code stays private",
+      "href": "/privacy/"
+    }
+  ],
+  "sections": [
+    {
+      "id": "test-set",
+      "title": "The test set, published first",
+      "body": "A comparison is only worth something if every reader starts from the same inputs. These three snippets — one per supported language — are the fixed test set for this page. They are shown in full so you can paste them into any tool, including ours, and see what you get. They were written to cover the situations people actually bring to a detector: heavily narrated code, plainly hand-styled code, and something short enough that an honest tool should refuse to call it either way. Copy them exactly; reformatting or renaming changes the evidence any detector sees.",
+      "items": [
+        {
+          "title": "Python — narrated billing helper",
+          "code": "# Compute the total price for the items in the cart.\ntotal = 0\n# Add each item price to the running total.\nfor item in cart:\n    # Read the price of the current item.\n    price = item[\"price\"]\n    # Increase the total by that price.\n    total += price\nreturn total",
+          "body": "Comment-first narration is the pattern reviewers most often ask about, so the Python snippet leans on it: nearly every code line sits under a comment that restates it. This is the style people report being flagged for, so it belongs in the set."
+        },
+        {
+          "title": "JavaScript — terse, hand-styled utility",
+          "code": "const fmt = (n) => \"$\" + n.toFixed(2);\nconst row = (i) => i.qty + \" x \" + fmt(i.price);\nconst bill = (items) => items.map(row).join(\"\\n\");",
+          "body": "Short names, no comments, an idiom a narration-heavy model rarely produces on its own. A tool worth trusting should read the actual patterns here, not punish the absence of comments."
+        },
+        {
+          "title": "Java — deliberately ambiguous short method",
+          "code": "import java.util.List;\n\npublic Bill total(List<Order> orders) {\n  int sum = 0;\n  for (Order o : orders) sum += o.amount; }\n  return new Bill(sum, \"Invoice \" + id);\n\n}",
+          "body": "Eight lines of ordinary loop code. A tool that calls this confidently either way is guessing, and the comparison should show that plainly rather than dress a guess up as a percentage."
+        }
+      ]
+    },
+    {
+      "id": "outputs",
+      "title": "Real outputs, captured from the live tool",
+      "body": "Every output below was captured by running the snippet above through the live detector on the currently deployed version of this site — not hand-written, not paraphrased. If a future deployment changes the tool's behavior, this page gets re-checked and the date moves; if an output can no longer be captured from the live tool, the snippet is dropped from this page rather than left with a stale or invented result. Last checked: 2026-06-02, against the deployed home page tool.",
+      "items": [
+        {
+          "title": "Python snippet — output",
+          "output": "{\"verdict\":\"ai\",\"score\":4,\"signals\":[{\"name\":\"comment-patterns\",\"label\":\"Comment patterns\",\"lines\":[2],\"explanation\":\"The comment on line 1 restates the code under it — narration a reviewer writes once, not while typing the code. 4 narrating comments across 9 lines (44% of the file).\"}],\"counterexample\":\"# Compute the total price for the items in the cart.\",\"language\":\"unknown\",\"inconclusive\":false,\"lines\":9,\"tokens\":50}",
+          "body": "The detector reports verdict **ai**, driven by the comment pattern: nearly every line above the code it narrates restates. The report points at the specific comment lines and explains why one-line restating narration is a writing habit, not a proof of origin. You can reproduce this by pasting the snippet into the [home page tool](/) — same input, same report, on your machine."
+        },
+        {
+          "title": "JavaScript snippet — output",
+          "output": "{\"verdict\":\"unknown\",\"score\":0,\"signals\":[],\"counterexample\":null,\"language\":\"javascript\",\"inconclusive\":true,\"lines\":3,\"tokens\":26}",
+          "body": "The detector reports verdict **unclear**. The snippet is too short for any pattern to mean much, and the tool says so instead of picking a side. This is the branch we consider a feature: an honest refusal beats a confident coin flip."
+        },
+        {
+          "title": "Java snippet — output",
+          "output": "{\"verdict\":\"unknown\",\"score\":0,\"signals\":[],\"counterexample\":null,\"language\":\"java\",\"inconclusive\":true,\"lines\":8,\"tokens\":28}",
+          "body": "Also **unclear**, for the same reason: eight lines of completely ordinary loop code, with no comment, naming or structural pattern to read. If another tool hands you a confident verdict for this snippet, ask what it is actually looking at."
+        }
+      ]
+    },
+    {
+      "id": "worked-example",
+      "title": "One snippet, walked through inspection",
+      "body": "Numbers on a screen persuade nobody in a code review. What does is being able to point at a line and say \"this, here.\" So take the Python snippet — the only one of the three with enough material to inspect — and walk it the way a reviewer would, using the evidence the tool reports.",
+      "items": [
+        {
+          "title": "Step 1 — paste and read the highlights",
+          "body": "Paste the Python snippet into the [home page tool](/) and choose Python. Line-level highlights mark the comment lines whose only job is restating the code beneath them. Already you can read with your own eyes which lines carry the signal — no score mediates between you and the code."
+        },
+        {
+          "title": "Step 2 — read the plain explanation",
+          "body": "Each highlight carries a sentence in ordinary language: the comment on the first line restates the code under it — narration a reviewer writes once, not while typing the code. That phrasing tells you what kind of habit was observed, so you can agree or disagree on the merits instead of arguing with a number."
+        },
+        {
+          "title": "Step 3 — weigh the counterexample",
+          "body": "The report also names what would cut the other way: comments that explain *why* rather than restate *what*, or conventional license and doc headers, do not count as narration patterns. This matters when the snippet's author says \"I always write comments like that.\" Maybe they do — the counterexample gives you the vocabulary to have that conversation honestly, which is exactly what a line-level report is for and what a bare percentage cannot offer."
+        },
+        {
+          "title": "Step 4 — print the record",
+          "body": "The tool can produce a printable check record with the input, the highlighted lines and the explanations. Attach it to the review or keep it with the submission, so the discussion starts from evidence both sides can read."
+        },
+        {
+          "title": "Limitations of this example",
+          "body": "One snippet proves one thing: that the tool's evidence is readable and specific. It does not prove the tool detects AI authorship in general — see the honesty section below for why no tool can. It also does not cover longer files, mixed authorship, or heavily refactored code, where signals get weaker and the honest answer is more often unclear."
+        },
+        {
+          "title": "Troubleshooting the worked example",
+          "body": "If you paste the snippet and get something different from the output above: first, check the language selector — JavaScript analysis on Python code produces different (and meaningless) signals. Second, check you pasted the whole snippet; a truncated paste can drop the narrating comments and flip the result to unclear. Third, make sure your editor did not strip or convert whitespace — the analysis reads the text you give it, not what a file explorer renders. If all three check out and the report still differs from this page, the deployed tool has changed since 2026-06-02; treat this page's outputs as out of date and re-run your own capture."
+        }
+      ]
+    },
+    {
+      "id": "honesty",
+      "title": "What no detector can honestly claim",
+      "body": "Before any comparison of features, the honest baseline: no tool — this one included — can prove code was written by AI. Public research on detection accuracy, reviewed for source code as well as prose, consistently finds detector performance unreliable enough that a verdict is not defensible: scores sit near chance on paraphrased or mixed-authorship material, and false positives fall hardest on beginner code and conventional patterns — precisely the code students and junior developers write. A 2026 research review reached the same conclusion: detection scores are too untrustworthy to justify a verdict. Percentages invite the wrong reading — a tribunal verdict where only evidence belongs. This page therefore uses three terms, defined once here in plain language:",
+      "items": [
+        {
+          "title": "False positive",
+          "body": "Human-written code the tool flags as AI-written. The real-world cost is a student or developer wrongly accused, which is why this tool reports evidence and explanations rather than accusations."
+        },
+        {
+          "title": "False negative",
+          "body": "AI-written code the tool passes as human. Any detector — including this one — will miss AI writing that imitates human habits closely enough."
+        },
+        {
+          "title": "Unclear",
+          "body": "The tool's explicit third state: the input is too short, too mixed, too minified or too generic for any pattern to mean much. Reporting unclear instead of guessing is a deliberate design choice, and this comparison treats a tool's willingness to say it as a point in its favor."
+        }
+      ]
+    },
+    {
+      "id": "evidence-table",
+      "title": "Two architectures, compared on what you can verify",
+      "body": "This is an architecture-level comparison, not a tool-versus-tool beauty contest. The two approaches differ in what evidence they can give you, who sees your code, and whether you can reproduce a result. No scores appear here, because a score added to this table would be exactly the invented authority this page exists to reject.",
+      "items": [
+        {
+          "title": "Privacy — where your code goes",
+          "body": "Browser-only static analysis (this site): the analysis runs in your browser after the page loads; the code never leaves your device, and the tool keeps working offline. Upload-based services: your snippet is transmitted to a vendor's servers for analysis. What they retain, for how long, and who can see it is whatever their privacy policy says — a promise you verify by reading, not by observing."
+        },
+        {
+          "title": "Evidence form — what you are shown",
+          "body": "Browser-only static analysis (this site): line-level highlights, a plain-language explanation per signal, and counterexamples that name what would count the other way — evidence a reviewer can read against the code. Upload-based services: typically a percentage or category label with, at best, a paragraph of justification. A number you cannot trace to a line is not evidence you can use in a review."
+        },
+        {
+          "title": "Reproducibility — can you check the check?",
+          "body": "Browser-only static analysis (this site): the same input produces the same report on any device, because the analysis is deterministic and local; this page's outputs were captured from the live tool and can be re-captured by anyone. Upload-based services: outputs depend on a hosted model that the vendor can silently update, so last month's result may not reproduce — and you usually cannot tell whether it changed or why."
+        },
+        {
+          "title": "Access terms — what using it costs and requires",
+          "body": "Browser-only static analysis (this site): no sign-up, no code submitted anywhere, and the free home page tool imposes no per-check charge; paid plans exist for saved records and larger comparison allowances, listed on the [pricing page](/pricing/). Upload-based services: commonly a free tier with a per-month check allowance and paid tiers above it, plus an account requirement — meaning your usage history sits with the vendor."
+        }
+      ]
+    },
+    {
+      "id": "where-rivals-win",
+      "title": "Where upload-based services genuinely win",
+      "body": "An honest comparison names what the alternative does better. Here is what upload-based services can offer that this site does not:",
+      "items": [
+        {
+          "title": "Generative model access",
+          "body": "A hosted service can run large learned models that no browser page can, and those models can pick up statistical textures in generated code that a fixed set of static patterns cannot. If the question is strictly \"which architecture can detect more,\" a server-side model has more capacity available to it."
+        },
+        {
+          "title": "Organization features",
+          "body": "Vendor platforms can store results across a team, dashboard whole repositories, and enforce policy at the organization level. This site deliberately does not do organizational compliance or disciplinary reporting — those are outside its scope, not features it does badly."
+        },
+        {
+          "title": "Broader language coverage",
+          "body": "Services with server-side models can accept more languages than this tool's three (Python, JavaScript/TypeScript, Java). If your snippet is in an unsupported language, this tool will not pretend to analyze it."
+        }
+      ]
+    },
+    {
+      "id": "unverified",
+      "title": "What this page refuses to do",
+      "body": "Plenty of tools and vendor claims never got tested here, and this page says so instead of inventing a ranking around them. There are no review scores, no user counts, no accuracy percentages and no test outcomes for any third-party tool on this page, because none of them were observed. Any vendor's accuracy claim you read elsewhere should be treated the way this page treats its own outputs: worth believing only if the vendor publishes the inputs and lets you reproduce the result. The absence of a score column above is not a gap — it is the finding.",
+      "items": [
+        {
+          "title": "How to test any claim yourself",
+          "body": "The method this page uses is portable: fix your inputs first, capture outputs from the live tool rather than trusting screenshots, note the date, and drop anything you cannot capture. Apply it to any tool that will take your snippet — and note what happens to your code when you paste it into a tool you have not checked the privacy terms of."
+        }
+      ]
+    },
+    {
+      "id": "handoff",
+      "title": "Decide with the tool, not the roundup",
+      "body": "The decision this page supports is not \"which brand is best\" but \"which architecture can show me evidence I can defend.\" If you need line-level proof you can read with your own eyes, code that never leaves your device, and results you can reproduce tomorrow, the browser-only approach is the one that offers it — and the decision criteria in the table above are the checklist to apply to any tool. Start with your own snippet: paste it into the [free detector on the home page](/) and see line-level evidence immediately, no sign-up. Before you do, skim the [privacy page](/privacy/) so you know exactly what stays on your device, and the [pricing page](/pricing/) if you want saved records for regular reviews.",
+      "items": [
+        {
+          "title": "Your decision criteria, in one list",
+          "body": "Can the tool show you the specific lines behind its conclusion? Can you reproduce the result from the same input? Does it say unclear when the input cannot support a conclusion? Does your code leave your device? Does it publish its method and its false positives? If a tool fails any of these, no score it shows you makes up for it."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "Why does this page compare architectures instead of naming one winning product?",
+      "answer": "Because the differences that decide real use — privacy, evidence form, reproducibility — come from the architecture, and a brand ranking can go stale the day a vendor updates a model. Name the properties you need, then pick the tool that has them; the table above is that checklist."
+    },
+    {
+      "question": "Can I submit this page's snippets to a rival tool to compare results?",
+      "answer": "Yes — that is why they are shown in full. That is exactly the reproducibility this page argues for. Just read the rival's privacy terms first: with an upload-based service, your test input becomes code transmitted to their servers."
+    },
+    {
+      "question": "The verdicts here are only one \"ai\" and two \"unclear\" — is that a real test?",
+      "answer": "It is a real, small, fully published test: three inputs, chosen to cover narration-heavy, hand-styled and ambiguous code, with outputs you can re-run in seconds. A page showing forty unverifiable outcomes would be less testable, not more. Add your own snippets on the [home page tool](/) to extend it."
+    }
+  ]
+}

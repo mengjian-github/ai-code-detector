@@ -3,6 +3,7 @@ import PrivacyPage from "./PrivacyPage";
 import TermsPage from "./TermsPage";
 import ContactPage from "./ContactPage";
 import PricingPage from "./PricingPage";
+import ComparePage from "./ComparePage";
 import CookiesPage from "./CookiesPage";
 import RefundPage from "./RefundPage";
 import type { ComponentType } from "react";
@@ -27,6 +28,7 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/contact/": ContactPage,
   "/terms/": TermsPage,
   "/pricing/": PricingPage,
+  "/best-ai-code-detector/": ComparePage,
   "/cookies/": CookiesPage,
   "/refund/": RefundPage,
 };

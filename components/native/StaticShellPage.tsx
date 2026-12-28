@@ -36,8 +36,8 @@ export default function StaticShellPage({ route, content, config }: NativeRouteP
         </div>
       </section>
       {sections.map((section, index) => (
-        <Section key={section.id ?? index} labelledBy={`sec-${index}`}>
-          <SectionHead eyebrow={String(index + 1).padStart(2, "0")} title={section.title ?? ""} id={`sec-${index}`} />
+        <Section key={section.id ?? index} id={section.id} labelledBy={section.id ?? `sec-${index}`}>
+          <SectionHead eyebrow={String(index + 1).padStart(2, "0")} title={section.title ?? ""} id={section.id ?? `sec-${index}`} />
           {section.body ? <p className="ss-lead">{inline(section.body, config.routes)}</p> : null}
           {section.items?.length ? (
             <ol className="ss-points">

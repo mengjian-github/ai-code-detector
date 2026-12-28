@@ -1,6 +1,7 @@
 "use client";
 
 import type { NativeRouteProps } from "./registry";
+import { PageShell } from "./PageShell";
 import CodeDetectorTool from "./CodeDetectorTool";
 import { MediaFigure } from "./page-parts";
 
@@ -9,7 +10,10 @@ import { MediaFigure } from "./page-parts";
  * explanations the frozen copy approved, in the order the copy lists them.
  */
 export default function HomePage({ route, content, config }: NativeRouteProps) {
+  const howItWorks = content.sections.find((section) => section.id === "how-it-works");
+  const lastCheckedAt = howItWorks?.table?.lastCheckedAt ?? null;
   return (
+    <PageShell config={config} currentPath={route.path}>
     <>
       <section className="ss-band" id="tool-band" aria-label="Code pattern detector">
         <div className="ss-container ss-hero-tool">
@@ -22,13 +26,18 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
         </div>
       </section>
 
-      <section className="ss-section ss-lines">
+      <section className="ss-section ss-lines" id="how-it-works">
         <div className="ss-container">
           <div className="ss-head">
             <h2>How it works</h2>
             <p className="ss-lead">
               Paste or drop source, press Analyze, and read the verdict painted on your own lines.
             </p>
+            {lastCheckedAt ? (
+              <p className="ss-small ss-last-updated">
+                <time dateTime={lastCheckedAt}>Last checked {lastCheckedAt}</time>
+              </p>
+            ) : null}
           </div>
           <div className="ss-flow">
             <MediaFigure
@@ -39,9 +48,9 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
               className="media-figure"
             />
             {content.sections
-              .filter((section) => !["how-to-detect", "tool", "start", "how-it-works", "compare"].includes(section.id ?? ""))
+              .filter((section) => !["how-to-detect", "tool", "start", "how-it-works"].includes(section.id ?? ""))
               .map((section) => (
-              <div key={section.id} className="ss-flow">
+              <div key={section.id} id={section.id ?? undefined} className="ss-flow">
                 {section.id === "limits" ? (
                   <details className="ss-faq-item">
                     <summary>{section.title}</summary>
@@ -155,7 +164,7 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
         </div>
       </section>
 
-      <section className="ss-section ss-lines ss-band">
+      <section className="ss-section ss-lines ss-band" id="start">
         <div className="ss-container">
           <div className="ss-head">
             <h2>Try it now</h2>
@@ -168,6 +177,7 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
         </div>
       </section>
     </>
+    </PageShell>
   );
 }
 

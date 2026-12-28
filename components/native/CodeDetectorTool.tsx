@@ -754,7 +754,7 @@ export default function CodeDetectorTool({ locale, presetLanguage = "auto" }: Pr
               <p className="faq__a">{t.resultNote}</p>
 
               <div className="result-actions">
-                <button type="button" className="btn btn--primary" onClick={downloadReport} data-demo-result="">
+                <button type="button" className="btn btn--primary" onClick={downloadReport} data-demo-result="" data-tool-download="txt">
                   {t.btnDownload}
                 </button>
                 <button type="button" className="btn btn--secondary" onClick={copyReport}>

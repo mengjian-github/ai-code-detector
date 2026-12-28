@@ -79,12 +79,12 @@ export default function ContactPage({ route, content, config }: NativeRouteProps
         </div>
       </div>
 
-      <Section labelledBy="contact-write">
+      <Section labelledBy="write">
         <div className="ss-grid ss-grid--2">
           <div className="ss-point">
             <span className="ss-point__index">01</span>
             <div className="ss-point__body">
-              <h2 id="contact-write">{write?.title ?? "What to write about"}</h2>
+              <h2 id="write">{write?.title ?? "What to write about"}</h2>
               <p>{renderCopy(write?.body ?? "")}</p>
               <ul className="ss-list">
                 {listItems(write).map((item) => (
@@ -99,7 +99,7 @@ export default function ContactPage({ route, content, config }: NativeRouteProps
           <div className="ss-point">
             <span className="ss-point__index">02</span>
             <div className="ss-point__body">
-              <h2 id="contact-include">{include?.title ?? "What to include so a reply is possible"}</h2>
+              <h2 id="include">{include?.title ?? "What to include so a reply is possible"}</h2>
               <p>{include?.body}</p>
             </div>
           </div>
@@ -162,7 +162,7 @@ export default function ContactPage({ route, content, config }: NativeRouteProps
           <div className="ss-point">
             <span className="ss-point__index">03</span>
             <div className="ss-point__body">
-              <h2 id="contact-not-help">{notHelp?.title ?? "What this site cannot help with"}</h2>
+              <h2 id="not-help">{notHelp?.title ?? "What this site cannot help with"}</h2>
               <p>{renderCopy(notHelp?.body ?? "")}</p>
             </div>
           </div>

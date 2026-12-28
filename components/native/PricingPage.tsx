@@ -4,8 +4,16 @@ import { Section, SectionHead, Grid, Point, MediaFigure } from "./page-parts";
 import { resolveHref } from "@/lib/content";
 import type { PageSection } from "@/lib/content";
 
-/** Pricing: the plan cards, the comparison table and the billing FAQ.
- * Free-first launch: no buy button — each plan shows "Coming soon". */
+/** Plan card title → the pricing contract's tier id (also the checkout plan id). */
+const PLAN_TIERS: Record<string, { id: string; cta: string }> = {
+  "Pro": { id: "pro", cta: "Get Pro" },
+  "Pro yearly": { id: "pro-annual", cta: "Get Pro yearly" },
+  "Studio": { id: "studio", cta: "Get Studio" },
+  "Studio yearly": { id: "studio-annual", cta: "Get Studio yearly" },
+  "500 Compare Credits": { id: "compare-pack", cta: "Buy 500 Compare Credits" },
+};
+
+/** Pricing: the plan cards, the comparison table and the billing FAQ. */
 export default function PricingPage({ route, content, config }: NativeRouteProps) {
   const currentPath = route.path;
   const sections: PageSection[] = content.sections ?? [];
@@ -26,12 +34,25 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
         <Section labelledBy="plans-title">
           <SectionHead title={plans.title} lead={plans.body} id="plans-title" />
           <Grid columns={3}>
-            {(plans.items ?? []).map((item) => (
-              <Point key={item.title} title={item.title}>
-                <p>{renderCopy(item.body)}</p>
-                <p className="ss-plan-soon">Coming soon — this site launches free first. Nothing to buy today.</p>
-              </Point>
-            ))}
+            {(plans.items ?? []).map((item) => {
+              const tier = PLAN_TIERS[item.title];
+              return (
+                <Point key={item.title} title={item.title}>
+                  <p>{renderCopy(item.body)}</p>
+                  {tier ? (
+                    <p className="ss-plan-action">
+                      <a
+                        href={`/api/pay/checkout?plan=${encodeURIComponent(tier.id)}`}
+                        data-shipsite-checkout=""
+                        data-product={tier.id}
+                      >
+                        {tier.cta}
+                      </a>
+                    </p>
+                  ) : null}
+                </Point>
+              );
+            })}
           </Grid>
         </Section>
       ) : null}

@@ -42,7 +42,11 @@ function sessionCookie(id, maxAgeSeconds) {
 // The plans the checkout can sell (pricing contract). The webhook matches the
 // local order against this catalog before it grants anything.
 const PLAN_CATALOG = {
-  pro_monthly: { tier: "pro", period: "monthly", amount_usd: 5 },
+  pro: { tier: "pro", period: "monthly", amount_usd: 5, mode: "subscription", intro_usd: 3, promo_env: "PROMO_PRO_INTRO" },
+  "pro-annual": { tier: "pro", period: "yearly", amount_usd: 50, mode: "subscription" },
+  studio: { tier: "studio", period: "monthly", amount_usd: 12, mode: "subscription", intro_usd: 8, promo_env: "PROMO_STUDIO_INTRO" },
+  "studio-annual": { tier: "studio", period: "yearly", amount_usd: 120, mode: "subscription" },
+  "compare-pack": { tier: "compare", period: "one_time", amount_usd: 9, mode: "payment" },
 };
 
 /* ── Shared, verified fulfillment ──────────────────────────────────────────────
@@ -72,7 +76,8 @@ export async function fulfillStripeCheckout(event, env) {
   // The same site, plan, tier, amount and currency as the saved checkout.
   if ((env.SHIPSITE_PROJECT_ID || "") && String(meta.shipsite_project_id || "") !== String(env.SHIPSITE_PROJECT_ID)) return true;
   if (String(meta.plan || order.plan) !== order.plan) return true;
-  if (Math.round(Number(obj.amount_total ?? -1)) !== Math.round(order.amount_usd * 100)) return true;
+  const allowed = [order.amount_usd, catalog.amount_usd, catalog.intro_usd].filter((v) => typeof v === "number");
+  if (!allowed.includes(Math.round(Number(obj.amount_total ?? -1)) / 100)) return true;
   if (String(obj.currency || "").toLowerCase() !== String(order.currency).toLowerCase()) return true;
   // Idempotent: only the callback that moves the row out of pending grants.
   const paid = await env.DB.prepare(
@@ -169,10 +174,14 @@ async function savedChecks(request, env) {
 async function payCheckout(request, env, url) {
   if (!hasStripe(env)) return json({ error: "stripe_not_connected" }, 503);
   if (!env.DB) return json({ error: "db_unbound" }, 503);
-  const plan = url.searchParams.get("plan") || "pro_monthly";
+  const plan = url.searchParams.get("plan") || "pro";
   const catalog = PLAN_CATALOG[plan];
+  if (!catalog) return json({ error: "unknown_plan" }, 400);
   const priceId = env[`PRICE_${plan.replace(/-/g, "_").toUpperCase()}`];
-  if (!catalog || !priceId) return json({ error: "stripe_not_connected" }, 503);
+  if (!priceId) return json({ error: "stripe_not_connected" }, 503);
+  const promoId = (catalog.promo_env && env[catalog.promo_env]) || "";
+  const discounted = Boolean(promoId && catalog.intro_usd);
+  const expectUsd = discounted ? catalog.intro_usd : catalog.amount_usd;
   const key = env.SHIPSITE_ENVIRONMENT === "production" ? env.PAYMENT_SECRET_KEY : env.PAYMENT_TEST_SECRET_KEY || env.PAYMENT_SECRET_KEY;
   const origin = url.origin;
   // Persist the opaque order before the redirect, bound to the buyer's session
@@ -189,9 +198,9 @@ async function payCheckout(request, env, url) {
   const reference = `ord_${crypto.randomUUID().replace(/-/g, "")}`;
   await env.DB.prepare(
     "INSERT INTO orders (id, session_id, plan, period, amount_usd, currency, status, provider, provider_order_id, created_at) VALUES (?, ?, ?, ?, ?, ?, 'pending', 'stripe', '', ?)",
-  ).bind(reference, sessionId, plan, catalog.period, catalog.amount_usd, "usd", new Date().toISOString()).run();
+  ).bind(reference, sessionId, plan, catalog.period, expectUsd, "usd", new Date().toISOString()).run();
   const form = new URLSearchParams({
-    mode: "subscription",
+    mode: catalog.mode || "subscription",
     "line_items[0][price]": priceId,
     "line_items[0][quantity]": "1",
     success_url: `${origin}/api/pay/return?plan=${encodeURIComponent(plan)}`,
@@ -202,6 +211,7 @@ async function payCheckout(request, env, url) {
     "metadata[reference]": reference,
     "metadata[period]": catalog.period,
   });
+  if (discounted) form.set("discounts[0][promotion_code]", promoId);
   const res = await fetch("https://api.stripe.com/v1/checkout/sessions", {
     method: "POST",
     headers: { authorization: `Bearer ${key}`, "content-type": "application/x-www-form-urlencoded" },
@@ -274,6 +284,23 @@ export async function handleApi(request, env, ctx) {
     const session = await readSession(request, env);
     if (session && env.DB) await env.DB.prepare("DELETE FROM sessions WHERE id = ?").bind(session.id).run();
     return new Response(null, { status: 204, headers: { "set-cookie": `${SESSION_COOKIE}=; Path=/; Max-Age=0` } });
+  }
+  if (path === "/api/pay/status" && method === "GET") {
+    const live = (env.SHIPSITE_ENVIRONMENT || "production") === "production";
+    const key = live ? env.PAYMENT_SECRET_KEY : env.PAYMENT_TEST_SECRET_KEY;
+    return json({
+      ready: Boolean(key) && Boolean(env.DB),
+      keysBound: Boolean(key),
+      mode: !key ? "setup" : /^(sk|rk)_live_/.test(key) ? "live" : "test",
+      project: env.SHIPSITE_PROJECT_ID || "",
+      products: {
+        pro: env.PRICE_PRO || "",
+        "pro-annual": env.PRICE_PRO_ANNUAL || "",
+        studio: env.PRICE_STUDIO || "",
+        "studio-annual": env.PRICE_STUDIO_ANNUAL || "",
+        "compare-pack": env.PRICE_COMPARE_PACK || "",
+      },
+    });
   }
   if (path === "/api/pay/checkout" && method === "GET") {
     return payCheckout(request, env, url);

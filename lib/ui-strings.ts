@@ -84,6 +84,8 @@ const EN: UiStrings = {
   signalNamingDetail: "Identifiers that spell out their own task, and bodies that end far from where a reader would close them.",
   excerptHead: "Evidence on your lines",
   resultNote: "A verdict is a reading of patterns, not proof of who wrote the code. Use it as one signal.",
+  feedbackInvite: "Did this result help you judge the file? Tell us what you were checking —",
+  feedbackInviteLink: "send feedback",
 
   copyHeadline: "AI Code Detector — analysis report",
   copyNote: "A verdict is a reading of patterns, not proof of who wrote the code.",
@@ -182,6 +184,8 @@ const ZH: UiStrings = {
   signalNone: "无标记 —— 这段代码没有出现工具查找的模式。",
   excerptHead: "你的行上的证据",
   resultNote: "结论是对模式的读取，不是谁写了这段代码的证明。把它当作一个信号。",
+  feedbackInvite: "这个结果帮你判断了吗？告诉我们你在检查什么——",
+  feedbackInviteLink: "发送反馈",
 
   copyLines: "行数",
   copyWords: "词数",

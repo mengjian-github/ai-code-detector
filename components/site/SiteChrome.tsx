@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { SiteConfig } from "../../lib/site-config";
 import { SiteEvents } from "../SiteEvents";
+import { AccountArea } from "../AccountArea";
 
 type ChromeProps = {
   config: SiteConfig;
@@ -64,9 +65,11 @@ export function SiteHeader({ config, currentPath, path }: ChromeProps) {
           ))}
         </nav>
         <div className="ss-header-actions">
+          <AccountArea />
           <details className="ss-header-menu">
             <summary aria-label="Menu">Menu</summary>
             <div className="ss-header-drawer">
+              <AccountArea layout="list" />
               {nav.map((item) => (
                 <Link
                   key={item.href}

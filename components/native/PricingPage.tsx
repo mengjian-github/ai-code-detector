@@ -4,8 +4,18 @@ import { Section, SectionHead, Grid, Point, MediaFigure } from "./page-parts";
 import { resolveHref } from "@/lib/content";
 import type { PageSection } from "@/lib/content";
 
+/** Each plan card's title maps to the tier id its checkout link charges. */
+const TIER_BY_TITLE: Record<string, string> = {
+  "Pro": "pro",
+  "Pro yearly": "pro-annual",
+  "Studio": "studio",
+  "Studio yearly": "studio-annual",
+  "500 Compare Credits": "compare-pack",
+};
+
 /** Pricing: the plan cards, the comparison table and the billing FAQ.
- * Free-first launch: no buy button — each plan shows "Coming soon". */
+ * Each paid plan card carries its own checkout link
+ * (<a data-shipsite-checkout data-product="<tier id>">); the free plan has none. */
 export default function PricingPage({ route, content, config }: NativeRouteProps) {
   const currentPath = route.path;
   const sections: PageSection[] = content.sections ?? [];
@@ -26,12 +36,15 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
         <Section labelledBy="plans-title">
           <SectionHead title={plans.title} lead={plans.body} id="plans-title" />
           <Grid columns={3}>
-            {(plans.items ?? []).map((item) => (
+            {(plans.items ?? []).map((item) => {
+              const tier = TIER_BY_TITLE[item.title];
+              return (
               <Point key={item.title} title={item.title}>
                 <p>{renderCopy(item.body)}</p>
-                <p className="ss-plan-soon">Coming soon — this site launches free first. Nothing to buy today.</p>
+                <p><a className="ss-plan-buy" href={`/api/pay/checkout?plan=${encodeURIComponent(tier)}`} data-shipsite-checkout data-product={tier}>Buy {item.title}</a></p>
               </Point>
-            ))}
+              );
+            })}
           </Grid>
         </Section>
       ) : null}

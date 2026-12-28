@@ -42,7 +42,11 @@ function sessionCookie(id, maxAgeSeconds) {
 // The plans the checkout can sell (pricing contract). The webhook matches the
 // local order against this catalog before it grants anything.
 const PLAN_CATALOG = {
-  pro_monthly: { tier: "pro", period: "monthly", amount_usd: 5 },
+  "pro": { tier: "pro", period: "monthly", amount_usd: 5, first_amount_usd: 3, mode: "subscription" },
+  "pro-annual": { tier: "pro", period: "yearly", amount_usd: 50, mode: "subscription" },
+  "studio": { tier: "studio", period: "monthly", amount_usd: 12, first_amount_usd: 8, mode: "subscription" },
+  "studio-annual": { tier: "studio", period: "yearly", amount_usd: 120, mode: "subscription" },
+  "compare-pack": { tier: "compare-pack", period: "one-time", amount_usd: 9, mode: "payment" },
 };
 
 /* ── Shared, verified fulfillment ──────────────────────────────────────────────
@@ -166,13 +170,25 @@ async function savedChecks(request, env) {
   return json({ saved: true, id }, 201);
 }
 
-async function payCheckout(request, env, url) {
+export async function payCheckout(request, env, url) {
   if (!hasStripe(env)) return json({ error: "stripe_not_connected" }, 503);
   if (!env.DB) return json({ error: "db_unbound" }, 503);
-  const plan = url.searchParams.get("plan") || "pro_monthly";
-  const catalog = PLAN_CATALOG[plan];
+  const plan = url.searchParams.get("plan") || "pro";
+  let catalog = PLAN_CATALOG[plan];
+  if (!catalog) return json({ error: "unknown_plan" }, 400);
+  if (url.searchParams.get("interval") === "year" && catalog.period === "monthly") {
+    plan += "-annual";
+    catalog = PLAN_CATALOG[plan];
+    if (!catalog) return json({ error: "unknown_plan" }, 400);
+  }
   const priceId = env[`PRICE_${plan.replace(/-/g, "_").toUpperCase()}`];
-  if (!catalog || !priceId) return json({ error: "stripe_not_connected" }, 503);
+  if (!priceId) return json({ error: "stripe_not_connected" }, 503);
+  // The intro offer charges its first-period price; the order row stores that
+  // exact first charge so fulfillment verifies against what was paid.
+  const chargeAmount = catalog.first_amount_usd ?? catalog.amount_usd;
+  const promoId = catalog.first_amount_usd
+    ? env[`PROMO_${plan.replace(/-/g, "_").toUpperCase()}`]
+    : undefined;
   const key = env.SHIPSITE_ENVIRONMENT === "production" ? env.PAYMENT_SECRET_KEY : env.PAYMENT_TEST_SECRET_KEY || env.PAYMENT_SECRET_KEY;
   const origin = url.origin;
   // Persist the opaque order before the redirect, bound to the buyer's session
@@ -189,9 +205,9 @@ async function payCheckout(request, env, url) {
   const reference = `ord_${crypto.randomUUID().replace(/-/g, "")}`;
   await env.DB.prepare(
     "INSERT INTO orders (id, session_id, plan, period, amount_usd, currency, status, provider, provider_order_id, created_at) VALUES (?, ?, ?, ?, ?, ?, 'pending', 'stripe', '', ?)",
-  ).bind(reference, sessionId, plan, catalog.period, catalog.amount_usd, "usd", new Date().toISOString()).run();
+  ).bind(reference, sessionId, plan, catalog.period, chargeAmount, "usd", new Date().toISOString()).run();
   const form = new URLSearchParams({
-    mode: "subscription",
+    mode: catalog.mode,
     "line_items[0][price]": priceId,
     "line_items[0][quantity]": "1",
     success_url: `${origin}/api/pay/return?plan=${encodeURIComponent(plan)}`,
@@ -202,6 +218,10 @@ async function payCheckout(request, env, url) {
     "metadata[reference]": reference,
     "metadata[period]": catalog.period,
   });
+  // Intro offer: a first-time-only promotion code priced at the plan's
+  // first-period price, applied at checkout (the platform's own mechanism).
+  if (promoId) form.set("discounts[0][promotion_code]", promoId);
+  if (catalog.first_amount_usd) form.set("metadata[amount_regular_usd]", String(catalog.amount_usd));
   const res = await fetch("https://api.stripe.com/v1/checkout/sessions", {
     method: "POST",
     headers: { authorization: `Bearer ${key}`, "content-type": "application/x-www-form-urlencoded" },
@@ -274,6 +294,23 @@ export async function handleApi(request, env, ctx) {
     const session = await readSession(request, env);
     if (session && env.DB) await env.DB.prepare("DELETE FROM sessions WHERE id = ?").bind(session.id).run();
     return new Response(null, { status: 204, headers: { "set-cookie": `${SESSION_COOKIE}=; Path=/; Max-Age=0` } });
+  }
+  if (path === "/api/pay/status" && method === "GET") {
+    const key = env.SHIPSITE_ENVIRONMENT === "production"
+      ? env.PAYMENT_SECRET_KEY
+      : env.PAYMENT_TEST_SECRET_KEY || env.PAYMENT_SECRET_KEY;
+    const mode = key ? (/^sk_live_|^rk_live_/.test(key) ? "live" : "test") : "setup";
+    const products = Object.entries(PLAN_CATALOG).map(([id, c]) => ({
+      id, ...c,
+      price_bound: Boolean(env[`PRICE_${id.replace(/-/g, "_").toUpperCase()}`]),
+    }));
+    return json({
+      ready: Boolean(key && env.DB),
+      keysBound: Boolean(key),
+      mode,
+      project: env.SHIPSITE_PROJECT_ID || "",
+      products,
+    });
   }
   if (path === "/api/pay/checkout" && method === "GET") {
     return payCheckout(request, env, url);

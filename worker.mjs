@@ -210,23 +210,14 @@ async function retainedStyle(request, response, env, ctx) {
   return response;
 }
 
-import { handleApi } from "./backend/api.mjs";
+import { handleApi, fulfillStripeCheckout } from "./backend/api.mjs";
 import { handleAuth } from "./backend/auth.mjs";
 
 export default {
   async fetch(request, env, ctx) {
     const shipsiteAuthResponse = await handleShipsiteAuth(request, env, { projectId: "prj_173978a7-b1f" });
     if (shipsiteAuthResponse) return shipsiteAuthResponse;
-    const shipsiteRelayResponse = await handleShipsiteRelay(request, env, { projectId: "prj_173978a7-b1f", fulfill: async (event, e) => {
-      if (!e.DB) return false;
-      if (event && event.type === "checkout.session.completed") {
-        const obj = event.data?.object || {};
-        const meta = obj.metadata || {};
-        const orderId = "ord_" + String(event.id || "").slice(0, 40);
-        await e.DB.prepare("INSERT OR IGNORE INTO orders (id, session_id, plan, period, amount_usd, currency, status, provider, provider_order_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(orderId, String(meta.session_id || "guest"), String(meta.plan || ""), String(meta.period || ""), Number(obj.amount_total ?? 0) / 100, String(obj.currency || "usd"), "paid", "stripe", String(event.id || ""), new Date().toISOString()).run();
-      }
-      return true;
-    } });
+    const shipsiteRelayResponse = await handleShipsiteRelay(request, env, { projectId: "prj_173978a7-b1f", fulfill: fulfillStripeCheckout });
     if (shipsiteRelayResponse) return shipsiteRelayResponse;
 
     const auth = await handleAuth(request, env, ctx);

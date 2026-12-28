@@ -762,6 +762,11 @@ export default function CodeDetectorTool({ locale }: Props) {
                   {copied ? t.copied : ""}
                 </span>
               </div>
+
+              <p className="faq__a result-feedback" data-feedback-invite="">
+                {t.feedbackInvite}{" "}
+                <a href="/contact/">{t.feedbackInviteLink}</a>
+              </p>
             </>
           )}
         </div>

@@ -39,6 +39,52 @@ function sessionCookie(id, maxAgeSeconds) {
   return attrs;
 }
 
+// The plans the checkout can sell (pricing contract). The webhook matches the
+// local order against this catalog before it grants anything.
+const PLAN_CATALOG = {
+  pro_monthly: { tier: "pro", period: "monthly", amount_usd: 5 },
+};
+
+/* ── Shared, verified fulfillment ──────────────────────────────────────────────
+ * One grant path for both the direct /api/pay/webhook handler and the platform
+ * relay. It grants only when every check holds: the event type, a real paid
+ * status (no_payment_required is never cash), a local pending order persisted
+ * before checkout by payCheckout, the same project, plan, amount and currency,
+ * and an idempotent transition from pending to paid keyed on the order row.
+ * Any mismatch, unknown order or duplicate callback grants nothing and the
+ * event is still acknowledged.
+ */
+export async function fulfillStripeCheckout(event, env) {
+  if (!env.DB) return false;
+  if (!event || !["checkout.session.completed", "checkout.session.async_payment_succeeded"].includes(event.type)) return false;
+  const obj = event.data?.object || {};
+  const meta = obj.metadata || {};
+  if (obj.payment_status !== "paid") return true; // unpaid / no_payment_required: acknowledge, grant nothing
+  const reference = String(meta.reference || obj.client_reference_id || "");
+  if (!reference) return true;
+  const order = await env.DB.prepare(
+    "SELECT id, session_id, plan, amount_usd, currency, status FROM orders WHERE id = ?",
+  ).bind(reference).first();
+  // Unknown reference or an order not awaiting payment: no verified local order.
+  if (!order || order.status !== "pending") return true;
+  const catalog = PLAN_CATALOG[order.plan];
+  if (!catalog) return true;
+  // The same site, plan, tier, amount and currency as the saved checkout.
+  if ((env.SHIPSITE_PROJECT_ID || "") && String(meta.shipsite_project_id || "") !== String(env.SHIPSITE_PROJECT_ID)) return true;
+  if (String(meta.plan || order.plan) !== order.plan) return true;
+  if (Math.round(Number(obj.amount_total ?? -1)) !== Math.round(order.amount_usd * 100)) return true;
+  if (String(obj.currency || "").toLowerCase() !== String(order.currency).toLowerCase()) return true;
+  // Idempotent: only the callback that moves the row out of pending grants.
+  const paid = await env.DB.prepare(
+    "UPDATE orders SET status = 'paid', provider_order_id = ? WHERE id = ? AND status = 'pending'",
+  ).bind(String(event.id || ""), order.id).run();
+  if (!paid?.meta?.changes) return true; // duplicate / concurrent callback
+  await env.DB.prepare(
+    "INSERT INTO plans (session_id, tier, status, updated_at) VALUES (?, ?, 'active', ?) ON CONFLICT(session_id) DO UPDATE SET tier = excluded.tier, status = 'active', updated_at = excluded.updated_at",
+  ).bind(order.session_id, catalog.tier, new Date().toISOString()).run();
+  return true;
+}
+
 // --- Stripe webhook signature verification (v1 scheme) -----------------------
 async function verifyStripeSignature(payload, header, secret) {
   if (!header || !secret) return false;
@@ -122,19 +168,39 @@ async function savedChecks(request, env) {
 
 async function payCheckout(request, env, url) {
   if (!hasStripe(env)) return json({ error: "stripe_not_connected" }, 503);
+  if (!env.DB) return json({ error: "db_unbound" }, 503);
   const plan = url.searchParams.get("plan") || "pro_monthly";
+  const catalog = PLAN_CATALOG[plan];
   const priceId = env[`PRICE_${plan.replace(/-/g, "_").toUpperCase()}`];
-  if (!priceId) return json({ error: "stripe_not_connected" }, 503);
+  if (!catalog || !priceId) return json({ error: "stripe_not_connected" }, 503);
   const key = env.SHIPSITE_ENVIRONMENT === "production" ? env.PAYMENT_SECRET_KEY : env.PAYMENT_TEST_SECRET_KEY || env.PAYMENT_SECRET_KEY;
   const origin = url.origin;
+  // Persist the opaque order before the redirect, bound to the buyer's session
+  // cookie (a signed-in sid or the guest sid), the project, the tier, the
+  // period, the approved amount and the currency. The webhook matches this
+  // exact row before it grants anything.
+  const cookieSid = (request.headers.get("cookie") || "").match(/(?:^|;\s*)sid=([^;]+)/);
+  let sessionId = cookieSid ? decodeURIComponent(cookieSid[1]) : "";
+  let generatedSid = false;
+  if (!/^[A-Za-z0-9_-]{8,64}$/.test(sessionId)) {
+    sessionId = `g_${crypto.randomUUID().replace(/-/g, "")}`;
+    generatedSid = true;
+  }
+  const reference = `ord_${crypto.randomUUID().replace(/-/g, "")}`;
+  await env.DB.prepare(
+    "INSERT INTO orders (id, session_id, plan, period, amount_usd, currency, status, provider, provider_order_id, created_at) VALUES (?, ?, ?, ?, ?, ?, 'pending', 'stripe', '', ?)",
+  ).bind(reference, sessionId, plan, catalog.period, catalog.amount_usd, "usd", new Date().toISOString()).run();
   const form = new URLSearchParams({
     mode: "subscription",
     "line_items[0][price]": priceId,
     "line_items[0][quantity]": "1",
     success_url: `${origin}/api/pay/return?plan=${encodeURIComponent(plan)}`,
     cancel_url: `${origin}/pricing/?checkout=cancelled`,
+    "client_reference_id": reference,
     "metadata[shipsite_project_id]": env.SHIPSITE_PROJECT_ID || "",
     "metadata[plan]": plan,
+    "metadata[reference]": reference,
+    "metadata[period]": catalog.period,
   });
   const res = await fetch("https://api.stripe.com/v1/checkout/sessions", {
     method: "POST",
@@ -143,7 +209,10 @@ async function payCheckout(request, env, url) {
   });
   const data = await res.json();
   if (!res.ok || !data.url) return json({ error: "stripe_not_connected" }, 503);
-  return redirect(data.url, 303);
+  // Carry the guest session to the return so the order stays bound to the buyer.
+  const headers = { location: data.url };
+  if (generatedSid) headers["set-cookie"] = sessionCookie(sessionId, 30 * 24 * 3600);
+  return new Response(null, { status: 303, headers });
 }
 
 export async function handleApi(request, env, ctx) {
@@ -230,24 +299,8 @@ export async function handleApi(request, env, ctx) {
     if (!ok) return json({ error: "invalid_signature" }, 400);
     try {
       const event = JSON.parse(payload);
-      if (event?.type === "checkout.session.completed" && env.DB) {
-        const meta = event.data?.object?.metadata ?? {};
-        const orderId = `ord_${String(event.id).slice(0, 40)}`;
-        await env.DB.prepare(
-          "INSERT OR IGNORE INTO orders (id, session_id, plan, period, amount_usd, currency, status, provider, provider_order_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        ).bind(
-          orderId,
-          String(meta.session_id || "guest"),
-          String(meta.plan || ""),
-          String(meta.period || ""),
-          Number(event.data?.object?.amount_total ?? 0) / 100,
-          String(event.data?.object?.currency || "usd"),
-          "paid",
-          "stripe",
-          String(event.id),
-          new Date().toISOString(),
-        ).run();
-      }
+      // Acknowledge unrelated notifications without side effects.
+      await fulfillStripeCheckout(event, env);
     } catch {
       return json({ error: "invalid_signature" }, 400);
     }

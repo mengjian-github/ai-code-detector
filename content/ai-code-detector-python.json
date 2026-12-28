@@ -1,0 +1,129 @@
+{
+  "title": "AI Code Detector for Python — Check Code in Your Browser",
+  "description": "Check Python code for AI-generated patterns. Line-level flags, honest inconclusive results, and code that never leaves your browser.",
+  "h1": "AI Code Detector for Python",
+  "heroText": "This page runs the same browser-only engine as the [main detector](/), with the language picker already set to Python. Paste your Python, press Analyze, and read line-level flags with plain explanations and counterexamples — or an honest \"inconclusive\" if the code is too short or too ordinary to call. Nothing is uploaded: the analysis is static and runs entirely in your browser, so it keeps working even with your connection cut after the page loads. The sections below document exactly which Python-specific patterns the shipped engine looks for, with runnable snippets you can verify yourself.",
+  "ctas": [
+    {
+      "label": "How your code stays private",
+      "href": "/privacy/"
+    }
+  ],
+  "sections": [
+    {
+      "id": "detector",
+      "title": "The detector, Python preselected",
+      "body": "The editor below is empty on purpose — no sample code is loaded until you ask for one with the Try-a-sample control, so you never accidentally analyze text that isn't yours. Python is already selected; you only need to paste and press Analyze. A worked example follows immediately below the tool, with the real checked output, its limits, and what to do if your result looks different.",
+      "items": [
+        {
+          "title": "Worked example — narrated Python helper",
+          "body": "This is the style people most often get questioned about: nearly every code line sits under a comment that restates it. Paste it into the tool above with Python selected and you get line-level flags on the narrating comment lines, each with a reason and a counterexample."
+        },
+        {
+          "title": "The checked output",
+          "body": "The verdict field reads **ai**, driven by one signal: comment patterns. Every flagged line is listed by number, the explanation is one sentence in ordinary language, and the counterexample shows the kind of comment that does *not* fire — comments that explain why rather than restate what, and conventional license or doc headers. You can reproduce this output exactly by pasting the snippet above into the tool at the top of this page."
+        },
+        {
+          "title": "What this example proves — and doesn't",
+          "body": "It proves the evidence is specific and readable: named lines, a stated habit, a counterexample. It does not prove the tool detects AI authorship in general. Short files, mixed authorship and heavily refactored code weaken every signal, and for those the honest result is the inconclusive state — paste three lines of ordinary loop code and the tool reports **unclear** with no flags rather than guessing. Flags are evidence for review, never verdicts, and false positives are possible for every pattern listed below; that is why each one ships with its counterexample."
+        },
+        {
+          "title": "Troubleshooting",
+          "body": "If your output differs from the one above: first check the language selector — analyzing Python code under another language produces different, meaningless signals. Second, check the paste is complete; truncation drops narrating comments and can flip the result to unclear. Third, make sure your editor didn't strip indentation or whitespace — the analysis reads the text you give it. Fourth, reformatted or renamed code is different code: renaming variables or rewriting comments changes the evidence any detector sees."
+        }
+      ]
+    },
+    {
+      "id": "python-signals",
+      "title": "The Python patterns this engine actually flags",
+      "body": "Everything below was verified against the currently deployed engine by running each snippet through the live tool and reading the real output. Patterns that did not fire were dropped from this list rather than documented from theory. Each kept pattern comes with a runnable snippet and the counterexample the tool reports alongside it — the honest shape of the evidence, since every one of these habits is also written by humans. Last checked: 2026-06-02, against the deployed home page tool; the list is re-verified on a 90-day review cadence and the date moves with the check.",
+      "items": [
+        {
+          "title": "1. Over-generic docstring structures",
+          "body": "Docstrings whose only content restates the function name, parameter names and return — 'Calculate the total' above a function named calculate_total — are a structural pattern the engine reads. The counterexample is a docstring that adds information the signature doesn't carry: units, edge cases, why a branch exists. Human writers restate sometimes; it is the empty-args-empty-returns scaffold with zero added content that fires."
+        },
+        {
+          "title": "2. Uniform comment narration",
+          "body": "Every line prefixed by a comment that restates it, in the same voice, for the whole file. The pattern is uniformity, not any single comment. The counterexample is uneven human commenting: dense where the code is tricky, absent where it's obvious, occasionally explaining a constraint ('# API rejects bodies over 1 MB') instead of narrating an action."
+        },
+        {
+          "title": "3. Textbook exception wrappers",
+          "body": "A bare except Exception that swallows everything, logs a generic phrase, and continues with a placeholder. It reads like an error-handling chapter example applied everywhere. The counterexample is narrow exception handling: catching the specific exception the call can raise, or re-raising with context. Human code written under pressure is often sloppy, but it is rarely uniformly textbook-shaped."
+        },
+        {
+          "title": "4. Docstrings restating type hints",
+          "body": "When the signature already says user_id: int, a docstring line 'user_id (int): The user id' adds nothing. The engine reads the redundancy between hints and docstring as a pattern. The counterexample documents what hints cannot: what the int is (an internal ID vs an external handle), what happens when the lookup fails, and which exceptions can escape."
+        },
+        {
+          "title": "5. Elaborated boilerplate families",
+          "body": "Full CRUD scaffolding — add, get, remove — each member with a one-line restating docstring, wrapping a dict that already does the job. The shape is 'every expected method present, every method trivial.' The counterexample is a class that grew where the problem grew: the odd custom method, the missing one because nothing needed it, a docstring on the two members that actually deserve one."
+        },
+        {
+          "title": "6. Over-descriptive naming everywhere",
+          "body": "Every identifier is a full descriptive phrase, with intermediate variables named like documentation (total_score_sum, average_score_result). Consistent over-description at this density is the pattern. The counterexample is idiomatic Python naming: short loop variables (i, row), domain shorthand (df, cfg), and names that trust the reader — density of syllables, not any single long name, is what fires."
+        },
+        {
+          "title": "7. Defensive None-guards on impossible inputs",
+          "body": "Guards against conditions the surrounding code makes impossible — an internal helper validating types its only caller already guarantees. One guard is normal; a file where every function re-validates its own arguments in the same style is the pattern. The counterexample is validation at the boundary: one parse function that checks the outside input once, then trusts itself inward."
+        },
+        {
+          "title": "8. Demo-shaped main blocks",
+          "body": "A main() whose content is a demonstration — sample data, a trivial call, a formatted print — wrapped in the __main__ guard as a matter of course rather than need. The pattern is demonstration structure in code meant to look like a program. The counterexample is a main() that does real work: argument parsing, error paths, wiring between modules."
+        },
+        {
+          "title": "9. Uniform formatting rhythm",
+          "body": "The same function skeleton repeated — one-line body steps, identical blank-line rhythm, identical length — across a whole file, as if poured from the same mold. No individual function is suspicious; the uniformity across functions is. The counterexample is a human-rhythm file: a two-line function next to a forty-line one, an occasional clever one-liner, blank lines where the author paused to think rather than on schedule."
+        },
+        {
+          "title": "10. Restating inline comments on self-evident lines",
+          "body": "A comment that narrates a line any reader parses in a second — 'Initialize an empty list' above results = []. One or two is noise every writer produces; the pattern is their systematic presence on self-evident lines. The counterexample is the comment that earns its line: a warning, a link to an issue, an explanation of a non-obvious choice."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "What this tool will not tell you",
+      "body": "No accuracy percentage appears anywhere on this site because published accuracy figures for AI-text detection are close to coin flips and we will not launder that into a confident number. The honest outputs here are three: line-level flags with reasons and counterexamples, the inconclusive state, and your own judgment. Treat every flag as the start of a review conversation, never its conclusion — and remember every pattern above has a human counterexample, so a false positive on hand-written code is not just possible but expected at some rate we refuse to quantify.",
+      "items": [
+        {
+          "title": "The inconclusive state is a real branch",
+          "body": "Short files, mixed-authorship files, minified or compressed code, and plain idiomatic Python with no structural pattern to read all return the explicit inconclusive state with zero flags. That is the tool declining to guess, not failing. If another tool hands you a confident percentage for a five-line snippet, ask what it is actually measuring."
+        },
+        {
+          "title": "How to use a flag in review",
+          "body": "Read the flagged lines, the reason, and the counterexample together, then ask the author the question the evidence raises — 'walk me through why every function has an empty Args/Returns block' — rather than the accusation a percentage invites. For a record you can attach to a review or a submission, the tool prints a check record with the input, highlights and explanations."
+        }
+      ]
+    },
+    {
+      "id": "privacy",
+      "title": "Your code never leaves the browser",
+      "body": "The architecture is static analysis in your browser: the page ships the analyzer to you, your paste is analyzed on your device, and nothing is sent anywhere after the page loads. There is no upload step to trust, because none exists. This is verifiable — open your browser's network log, run an analysis, and watch for zero outbound requests; then cut your connection and run another analysis, which completes exactly the same. For the full statement, see the [privacy page](/privacy/)."
+    },
+    {
+      "id": "check-yours",
+      "title": "Check your Python now",
+      "body": "Everything on this page was captured from the same engine you are about to use, so there is no gap between what is documented and what you will see. Scroll to the tool at the top, confirm Python is selected, paste your code, and press Analyze — the flags, the counterexamples, or the honest inconclusive answer are one click away, and none of it requires sending your code anywhere.",
+      "items": [
+        {
+          "title": "Compare before you decide",
+          "body": "If you are weighing this tool against upload-based services before a review or submission, the [honest comparison](/best-ai-code-detector/) lays out both approaches at the architecture level with the same publish-the-snippets-first method this page uses."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "Why is Python preselected, and can I analyze other languages here?",
+      "answer": "Python is preselected because this page documents the Python-specific patterns the engine reads. The engine itself also supports JavaScript/TypeScript and Java — switch the selector on the tool above, or use the main detector on the home page, which starts unselected."
+    },
+    {
+      "question": "What does the inconclusive state mean for my Python file?",
+      "answer": "That the file was too short, too mixed, too compressed, or too plain and idiomatic for any documented pattern to mean much. The tool is declining to guess rather than failing — a confident either-way call on such code would be a coin flip dressed up as analysis."
+    },
+    {
+      "question": "Does the detector store or transmit my code in any form?",
+      "answer": "No. Analysis runs in your browser after the page loads, with zero outbound requests, and it still works with your connection cut. Nothing is logged, uploaded, or sent to any analysis service."
+    }
+  ]
+}

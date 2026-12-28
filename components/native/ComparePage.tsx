@@ -99,6 +99,15 @@ export default function ComparePage({ route, content, config }: NativeRouteProps
           </div>
         </Section>
       ) : null}
+
+      <Section labelledBy="related-title">
+        <SectionHead title="Related pages" id="related-title" />
+        <p>
+          Working mainly in Python? The{" "}
+          <a href="/ai-code-detector-python/" data-prose-link="">AI Code Detector for Python</a>{" "}
+          is the same detector, opened on the Python preset with Python-specific pattern guidance.
+        </p>
+      </Section>
     </PageShell>
   );
 }

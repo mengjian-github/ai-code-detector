@@ -220,6 +220,17 @@
       "index": true,
       "navLabel": "Comparison",
       "canonical": "/best-ai-code-detector/"
+    },
+    {
+      "path": "/ai-code-detector-python/",
+      "contentKey": "ai-code-detector-python",
+      "role": "tool_adjacent",
+      "title": "AI Code Detector for Python — Check Code in Your Browser",
+      "description": "Check Python code for AI-generated patterns. Line-level flags, honest inconclusive results, and code that never leaves your browser.",
+      "index": true,
+      "navLabel": "Python detector",
+      "lastModified": "2026-12-28",
+      "canonical": "/ai-code-detector-python/"
     }
   ],
   "nav": [
@@ -230,6 +241,10 @@
     {
       "label": "Comparison",
       "href": "/best-ai-code-detector/"
+    },
+    {
+      "label": "Python detector",
+      "href": "/ai-code-detector-python/"
     },
     {
       "label": "Pricing",
@@ -1417,9 +1432,18 @@
     {
       "title": "Product",
       "links": [
-        { "label": "AI Code Detector", "href": "/" },
-          { "label": "Comparison", "href": "/best-ai-code-detector/" },
-          { "label": "Pricing", "href": "/pricing/" }
+        {
+          "label": "AI Code Detector",
+          "href": "/"
+        },
+        {
+          "label": "Comparison",
+          "href": "/best-ai-code-detector/"
+        },
+        {
+          "label": "Pricing",
+          "href": "/pricing/"
+        }
       ]
     },
     {

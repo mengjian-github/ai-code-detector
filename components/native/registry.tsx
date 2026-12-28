@@ -6,6 +6,7 @@ import PricingPage from "./PricingPage";
 import ComparePage from "./ComparePage";
 import CookiesPage from "./CookiesPage";
 import RefundPage from "./RefundPage";
+import PythonDetectorPage from "./PythonDetectorPage";
 import type { ComponentType } from "react";
 import type { Route, SiteConfig } from "../../lib/site-config";
 import type { PageContent } from "../../lib/content";
@@ -29,6 +30,7 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/terms/": TermsPage,
   "/pricing/": PricingPage,
   "/best-ai-code-detector/": ComparePage,
+  "/ai-code-detector-python/": PythonDetectorPage,
   "/cookies/": CookiesPage,
   "/refund/": RefundPage,
 };

@@ -210,9 +210,11 @@ function buildExcerpt(source: string, detection: Detection): ExcerptLine[] {
 interface Props {
   /** The site's language code; uiStringsFor picks the dictionary from it. */
   locale: string;
+  /** The language the tool starts with ("auto" everywhere except the Python page). */
+  presetLanguage?: LangChoice;
 }
 
-export default function CodeDetectorTool({ locale }: Props) {
+export default function CodeDetectorTool({ locale, presetLanguage = "auto" }: Props) {
   const t = useMemo(() => uiStringsFor(locale) as ToolStrings, [locale]);
 
   const stageStrings = useMemo(
@@ -227,7 +229,7 @@ export default function CodeDetectorTool({ locale }: Props) {
 
   const [source, setSource] = useState("");
   const [fileName, setFileName] = useState<string | null>(null);
-  const [lang, setLang] = useState<LangChoice>("auto");
+  const [lang, setLang] = useState<LangChoice>(presetLanguage);
   const [level, setLevel] = useState<Level>("standard");
   const [phase, setPhase] = useState<Phase>("idle");
   const [stageLabel, setStageLabel] = useState<string | null>(null);

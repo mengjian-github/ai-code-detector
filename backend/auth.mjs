@@ -25,8 +25,13 @@ export async function handleAuth(request, env, ctx) {
     const redirectUri = `${url.origin}/api/auth/google/callback`;
     const state = crypto.randomUUID();
     const nonce = crypto.randomUUID();
-    // One host-only, one-shot cookie carries both values this site issued.
-    const cookie = setStateCookie(env, `${state}.${nonce}`);
+    // Where to send the visitor after sign-in: only same-site paths ("/…",
+    // never "//…" which a browser reads as another origin). Default "/".
+    const returnToRaw = url.searchParams.get("returnTo") || "";
+    const returnTo = returnToRaw.startsWith("/") && !returnToRaw.startsWith("//") ? returnToRaw : "/";
+    // One host-only, one-shot cookie carries both values this site issued,
+    // plus the encoded post-sign-in destination.
+    const cookie = setStateCookie(env, `${state}.${nonce}.${encodeURIComponent(returnTo)}`);
     const authUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");
     authUrl.searchParams.set("response_type", "code");
     authUrl.searchParams.set("client_id", env.GOOGLE_CLIENT_ID);
@@ -45,9 +50,18 @@ export async function handleAuth(request, env, ctx) {
     const code = url.searchParams.get("code");
     const state = url.searchParams.get("state");
     const cookiePair = getCookie(request.headers.get("Cookie"), "state") || "";
-    const [cookieState, cookieNonce] = cookiePair.split(".");
+    // The cookie is "<state>.<nonce>.<encoded returnTo>"; the destination is
+    // optional for cookies issued before the returnTo round-trip existed.
+    const cookieParts = cookiePair.split(".");
+    const [cookieState, cookieNonce] = cookieParts;
+    const cookieReturnTo = (() => {
+      try {
+        const value = decodeURIComponent(cookieParts.slice(2).join(".") || "");
+        return value.startsWith("/") && !value.startsWith("//") ? value : "/";
+      } catch { return "/"; }
+    })();
     if (!code || !state || !cookieState || !cookieNonce || state !== cookieState) {
-      return redirect("/?sign_in=invalid_state");
+      return redirect(withParam(cookieReturnTo, "sign_in", "invalid_state"));
     }
     const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
       method: "POST",
@@ -61,20 +75,20 @@ export async function handleAuth(request, env, ctx) {
       }),
     });
     const token = await tokenRes.json();
-    if (!token.access_token) return redirect("/?sign_in=google_auth_failed");
+    if (!token.access_token) return redirect(withParam(cookieReturnTo, "sign_in", "google_auth_failed"));
     // The id_token must echo the nonce this site sent with the authorization request.
     const claims = token.id_token ? readJwtClaims(token.id_token) : null;
     if (!claims || claims.nonce !== cookieNonce) {
-      return redirect("/?sign_in=invalid_state");
+      return redirect(withParam(cookieReturnTo, "sign_in", "invalid_state"));
     }
     const profileRes = await fetch("https://openidconnect.googleapis.com/v1/userinfo", {
       headers: { authorization: `Bearer ${token.access_token}` },
     });
     const profile = await profileRes.json();
-    if (!profile.sub) return redirect("/?sign_in=google_auth_failed");
+    if (!profile.sub) return redirect(withParam(cookieReturnTo, "sign_in", "google_auth_failed"));
     const session = await createSession(env.DB, profile.sub, profile.email || "");
     // Clear the one-shot state cookie so it cannot be replayed.
-    const response = redirect("/");
+    const response = redirect(cookieReturnTo);
     response.headers.append("Set-Cookie", createSessionCookie(session.id, url));
     response.headers.append("Set-Cookie", clearStateCookie());
     return response;
@@ -101,6 +115,10 @@ export async function handleAuth(request, env, ctx) {
 
 function hasGoogle(env) {
   return Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
+}
+
+function withParam(path, key, value) {
+  return path + (path.includes("?") ? "&" : "?") + key + "=" + encodeURIComponent(value);
 }
 
 function getCookie(header, name) {

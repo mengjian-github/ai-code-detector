@@ -300,14 +300,18 @@ export async function handleApi(request, env, ctx) {
       }
       return json({ error: "google_auth_not_configured" }, 409);
     }
+    const returnToRaw = url.searchParams.get("returnTo") || "";
+    const returnTo = returnToRaw.startsWith("/") && !returnToRaw.startsWith("//") ? returnToRaw : "/";
     const redirectUri = `${url.origin}/api/auth/google/callback`;
     return redirect(
-      `https://accounts.google.com/o/oauth2/v2/auth?response_type=code&client_id=${encodeURIComponent(env.GOOGLE_CLIENT_ID)}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=${encodeURIComponent("openid email profile")}`,
+      `https://accounts.google.com/o/oauth2/v2/auth?response_type=code&client_id=${encodeURIComponent(env.GOOGLE_CLIENT_ID)}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=${encodeURIComponent("openid email profile")}&state=${encodeURIComponent(returnTo)}`,
     );
   }
   if (path === "/api/auth/google/callback" && method === "GET") {
+    const stateRaw = url.searchParams.get("state") || "";
+    const returnTo = stateRaw.startsWith("/") && !stateRaw.startsWith("//") ? stateRaw : "/";
     const code = url.searchParams.get("code");
-    if (!hasGoogle(env) || !code || !env.DB) return redirect("/");
+    if (!hasGoogle(env) || !code || !env.DB) return redirect(returnTo);
     const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
       method: "POST",
       headers: { "content-type": "application/x-www-form-urlencoded" },
@@ -320,7 +324,7 @@ export async function handleApi(request, env, ctx) {
       }).toString(),
     });
     const token = await tokenRes.json();
-    if (!token.access_token) return redirect("/?sign_in=google_auth_failed");
+    if (!token.access_token) return redirect(returnTo + (returnTo.includes("?") ? "&" : "?") + "sign_in=google_auth_failed");
     const infoRes = await fetch("https://openidconnect.googleapis.com/v1/userinfo", {
       headers: { authorization: `Bearer ${token.access_token}` },
     });
@@ -331,7 +335,7 @@ export async function handleApi(request, env, ctx) {
       .bind(sid, String(info.sub || ""), String(info.email || ""), expires).run();
     return new Response(null, {
       status: 302,
-      headers: { location: "/", "set-cookie": sessionCookie(sid, 30 * 24 * 3600) },
+      headers: { location: returnTo, "set-cookie": sessionCookie(sid, 30 * 24 * 3600) },
     });
   }
   if (path === "/api/auth/me" && method === "GET") {
@@ -358,11 +362,59 @@ export async function handleApi(request, env, ctx) {
     return payCheckout(request, env, url);
   }
   if (path === "/api/pay/portal" && method === "GET") {
-    if (!hasStripe(env) || !env.DB) {
-      if (isBrowserNavigation(request)) return redirect("/pricing/?manage=unavailable");
+    // A browser opening the link never sees a raw JSON error: it is redirected
+    // to sign-in or back to pricing; the page's own fetch calls keep JSON.
+    const browserNav = isBrowserNavigation(request)
+      || (request.headers.get("x-requested-with") !== "fetch" && !(request.headers.get("accept") || "").includes("application/json"));
+    let session = null;
+    if (env.DB) {
+      try {
+        session = await readSession(request, env);
+      } catch {
+        session = null; // a DB hiccup never becomes a 500/503
+      }
+    }
+    if (!session) {
+      if (browserNav) return redirect("/api/auth/google/start?returnTo=" + encodeURIComponent("/api/pay/portal"));
+      return json({ error: "unauthenticated" }, 401);
+    }
+    if (!hasStripe(env)) {
+      if (browserNav) return redirect("/pricing/?manage=unavailable");
       return json({ error: "stripe_not_connected" }, 503);
     }
-    return json({ error: "stripe_not_connected" }, 503);
+    try {
+      const key = env.SHIPSITE_ENVIRONMENT === "production" ? env.PAYMENT_SECRET_KEY : env.PAYMENT_TEST_SECRET_KEY || env.PAYMENT_SECRET_KEY;
+      let customerId = "";
+      const rows = await env.DB.prepare(
+        "SELECT provider_order_id FROM orders WHERE session_id = ? AND status = 'paid' ORDER BY created_at DESC LIMIT 5",
+      ).bind(session.id).all();
+      const checkoutIds = (rows?.results || []).map((r) => String(r.provider_order_id || "")).filter((id) => id.startsWith("cs_"));
+      for (const csId of checkoutIds) {
+        const res = await fetch(`https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(csId)}`, {
+          headers: { authorization: `Bearer ${key}` },
+        });
+        if (res.ok) {
+          const cs = await res.json();
+          if (typeof cs.customer === "string" && cs.customer.startsWith("cus_")) { customerId = cs.customer; break; }
+        }
+      }
+      if (customerId) {
+        const form = new URLSearchParams({ customer: customerId, return_url: `${url.origin}/pricing/` });
+        const portalRes = await fetch("https://api.stripe.com/v1/billing_portal/sessions", {
+          method: "POST",
+          headers: { authorization: `Bearer ${key}`, "content-type": "application/x-www-form-urlencoded" },
+          body: form.toString(),
+        });
+        if (portalRes.ok) {
+          const portal = await portalRes.json();
+          if (portal.url) return redirect(portal.url);
+        }
+      }
+    } catch {
+      // fall through to the safe answers below
+    }
+    if (browserNav) return redirect("/pricing/?manage=unavailable");
+    return json({ error: "portal_unavailable" }, 404);
   }
   if (path === "/api/pay/return" && method === "GET") {
     // Stripe appends the session id to the success URL. Retrieve that exact

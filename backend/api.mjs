@@ -13,6 +13,14 @@ function redirect(location, status = 302) {
   return new Response(null, { status, headers: { location } });
 }
 
+// A visitor who opens a link by clicking (address bar, an anchor) gets a page
+// or a redirect, never a raw JSON error; the page's own fetch calls keep JSON.
+function isBrowserNavigation(request) {
+  const accept = request.headers.get("accept") || "";
+  const mode = (request.headers.get("sec-fetch-mode") || "").toLowerCase();
+  return accept.includes("text/html") || mode === "navigate";
+}
+
 const SESSION_COOKIE = "sid";
 
 function hasGoogle(env) {
@@ -43,6 +51,7 @@ function sessionCookie(id, maxAgeSeconds) {
 // local order against this catalog before it grants anything.
 const PLAN_CATALOG = {
   pro_monthly: { tier: "pro", period: "monthly", amount_usd: 5 },
+  studio_monthly: { tier: "studio", period: "monthly", amount_usd: 12 },
 };
 
 /* ── Shared, verified fulfillment ──────────────────────────────────────────────
@@ -167,12 +176,17 @@ async function savedChecks(request, env) {
 }
 
 async function payCheckout(request, env, url) {
-  if (!hasStripe(env)) return json({ error: "stripe_not_connected" }, 503);
-  if (!env.DB) return json({ error: "db_unbound" }, 503);
+  if (!hasStripe(env) || !env.DB) {
+    if (isBrowserNavigation(request)) return redirect("/pricing/?checkout=unavailable");
+    return json({ error: hasStripe(env) ? "db_unbound" : "stripe_not_connected" }, 503);
+  }
   const plan = url.searchParams.get("plan") || "pro_monthly";
   const catalog = PLAN_CATALOG[plan];
   const priceId = env[`PRICE_${plan.replace(/-/g, "_").toUpperCase()}`];
-  if (!catalog || !priceId) return json({ error: "stripe_not_connected" }, 503);
+  if (!catalog || !priceId) {
+    if (isBrowserNavigation(request)) return redirect("/pricing/?checkout=unavailable");
+    return json({ error: "stripe_not_connected" }, 503);
+  }
   const key = env.SHIPSITE_ENVIRONMENT === "production" ? env.PAYMENT_SECRET_KEY : env.PAYMENT_TEST_SECRET_KEY || env.PAYMENT_SECRET_KEY;
   const origin = url.origin;
   // Persist the opaque order before the redirect, bound to the buyer's session
@@ -208,7 +222,10 @@ async function payCheckout(request, env, url) {
     body: form.toString(),
   });
   const data = await res.json();
-  if (!res.ok || !data.url) return json({ error: "stripe_not_connected" }, 503);
+  if (!res.ok || !data.url) {
+    if (isBrowserNavigation(request)) return redirect("/pricing/?checkout=unavailable");
+    return json({ error: "stripe_not_connected" }, 503);
+  }
   // Carry the guest session to the return so the order stays bound to the buyer.
   const headers = { location: data.url };
   if (generatedSid) headers["set-cookie"] = sessionCookie(sessionId, 30 * 24 * 3600);
@@ -279,7 +296,10 @@ export async function handleApi(request, env, ctx) {
     return payCheckout(request, env, url);
   }
   if (path === "/api/pay/portal" && method === "GET") {
-    if (!hasStripe(env)) return json({ error: "stripe_not_connected" }, 503);
+    if (!hasStripe(env) || !env.DB) {
+      if (isBrowserNavigation(request)) return redirect("/pricing/?manage=unavailable");
+      return json({ error: "stripe_not_connected" }, 503);
+    }
     return json({ error: "stripe_not_connected" }, 503);
   }
   if (path === "/api/pay/return" && method === "GET") {

@@ -1,5 +1,5 @@
 import type { NativeRouteProps } from "./registry";
-import { PlanCta, BillingPortal } from "./PlanCheckout";
+import { PlanCta } from "./PlanCheckout";
 import { PageShell } from "./PageShell";
 import { Section, SectionHead, Grid, Point, MediaFigure } from "./page-parts";
 import { resolveHref } from "@/lib/content";
@@ -45,7 +45,6 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
               );
             })}
           </Grid>
-          <BillingPortal />
         </Section>
       ) : null}
 

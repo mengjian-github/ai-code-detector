@@ -25,27 +25,26 @@ export const TIERS: Record<"pro" | "studio", Tier> = {
   pro: {
     id: "pro",
     name: "Pro",
-    month: 19,
-    year: 190,
+    month: 5,
+    year: 50,
     once: false,
-    freeLine: "6 files a month, 2000 lines each",
-    paidLine: "100 files a month, 5000 lines each, private notes, Compare Credits",
+    freeLine: "The free tool's checks, no account",
+    paidLine: "50 side-by-side comparisons a month, 30 saved records, $3 first month for new customers",
   },
   studio: {
     id: "studio",
     name: "Studio",
-    month: 49,
-    year: 490,
+    month: 12,
+    year: 120,
     once: false,
-    freeLine: "6 files a month, 2000 lines each",
-    paidLine: "Unlimited files, 10000 lines each, 5 Compare Credits monthly",
+    freeLine: "The free tool's checks, no account",
+    paidLine: "500 side-by-side comparisons a month, 365 saved records, 5 Compare Credits monthly",
   },
 };
 
-/** Compare Credits: one-time packs, not a subscription — bought once, credited to the account. */
+/** Compare Credits: one pack, bought once, credited to the account — never expires. */
 export const CREDIT_PACKS = {
-  five: { id: "credits-5", name: "5 Compare Credits", price: 10 },
-  fifty: { id: "credits-50", name: "50 Compare Credits", price: 60 },
+  fiveHundred: { id: "compare-pack", name: "500 Compare Credits", price: 9 },
 } as const;
 
 /** The pricing contract's entry offer: Pro first month $9, then $19/month (first-time buyers only). */
@@ -57,19 +56,19 @@ export type EntryOffer = {
   /** The terms line under the button. */
   terms: string;
   href: string;
-  /** $9 / mo for a first month, then $19/month; cancel anytime. */
+  /** $3 / mo for a first month, then $5/month; cancel anytime. */
   headline: string;
   comparison: string;
 };
 
 export const ENTRY_OFFER: EntryOffer = {
-  id: "pro-intro-9",
+  id: "pro-intro-3",
   tierId: "pro",
-  button: "Start Pro for $9",
-  terms: "$9 for your first month, then $19/month. Cancel anytime.",
+  button: "Get Pro — $3 first month, then $5/month",
+  terms: "$3 for your first month (new customers), then $5/month. Cancel anytime.",
   href: "/api/pay/checkout?plan=pro",
-  headline: "$9",
-  comparison: "Pro $19/mo · save $38/yr on annual",
+  headline: "$3",
+  comparison: "Pro $5/mo · $50/yr on annual",
 };
 
 /** The cheapest paid way into the contract's products (the paywall's entry offer). */
@@ -79,7 +78,8 @@ export function entryOffer(): EntryOffer {
 
 /** The checkout link for one tier in one period (the site's own Worker, /api/pay/checkout). */
 export function checkoutHref(tierId: string, period: PlanPeriod = "month"): string {
-  return period === "year" ? `/api/pay/checkout?plan=${tierId}&interval=year` : `/api/pay/checkout?plan=${tierId}`;
+  const plan = period === "year" ? `${tierId}-annual` : tierId;
+  return `/api/pay/checkout?plan=${plan}`;
 }
 
 /** One paid control's marks: checkout target, product, the selling funnel's CTA, moment and offer. */

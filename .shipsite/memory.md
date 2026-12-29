@@ -18,7 +18,7 @@ _(none yet)_
 - 2026-12-21 · Maker chose build: The version compiles and deploys: `next build` (including tsc type-check and RSC graph) passes with zero TypeScript errors and zero "export doesn't exist" error — why: The build check failed at the code layer, not the plan or design layer: all 13+ blocking lines are TypeScript/RSC compile errors inside four components (CodeDetectorTool, PricingPage, HomePage, StaticShellPage) — properties read off types t (from run_a4de3919-691)
 
 ## Open issues
-_(none yet)_
+- 2026-12-29 · QA keeps finding: site-outcome:checkout-manage-missing: the site sells a subscription and its pricing page offers no way to manage or cancel it, on the page or in its menus (a control marked data-shipsite-billing-portal  — why: it blocked 2 QA rounds; fix its cause, and check an earlier fix did not bring it back [seen 2×] (from run_c49ac01a-9b4-infra-qa)
 
 ## Lessons
 - 2026-12-26 · 免费首发规则禁止任何登录/购买入口 — why: 2026-12-26 页头 AccountArea/Sign in 修复连续多轮触发 free_first_entry_points 失败（run_0674e86e、run_4331b1f1、run_38bf702f、run_5d2873df）。 (from dijiang:turn_17b5e4a022514efd98c7)

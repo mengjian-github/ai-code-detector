@@ -786,6 +786,7 @@ img { max-width: 100%; height: auto; }
   max-inline-size: var(--ss-measure);
 }
 .ss-lead { max-inline-size: var(--ss-measure); }
+.ss-lines .ss-flow > p, .ss-lines .ss-flow > h3, .ss-checklist li { max-inline-size: var(--ss-lead); }
 
 /* The layout kit's primary/secondary buttons follow the same three roles:
    one brand fill, one outline, one quiet — same radius, same family. */

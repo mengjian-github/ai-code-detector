@@ -23,7 +23,7 @@
     {
       "id": "accounts-payments",
       "title": "Accounts and payments",
-      "body": "The core tool is free and needs no account. Optional paid plans add comparisons and saved records; their prices and limits are on the [pricing page](/pricing/), and payments are processed by Stripe. Cancelling and refunds are described on the [refund policy page](/refund/)."
+      "body": "The core tool is free and needs no account. Optional paid plans add comparisons and saved records; their prices and limits are on the [pricing page](/pricing/), and payments are processed by Stripe. To cancel or manage a subscription, use \"Manage subscription\" in your account menu or \"Manage or cancel your subscription\" on the [pricing page](/pricing/) — both open the billing portal, and refund details are on the [refund policy page](/refund/)."
     },
     {
       "id": "no-affiliation",

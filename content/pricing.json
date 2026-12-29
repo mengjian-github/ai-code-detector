@@ -146,7 +146,7 @@
   "faq": [
     {
       "question": "Can I cancel my subscription?",
-      "answer": "Yes, anytime, from your account. Paid features stay available to the end of the period you have paid for. Each refund request is reviewed individually against the [refund policy](/refund/) and the [terms of service](/terms/)."
+      "answer": "Yes, anytime, from the manage link on this page or your account menu — both open your billing portal. Paid features stay available to the end of the period you have paid for. Each refund request is reviewed individually against the [refund policy](/refund/) and the [terms of service](/terms/)."
     },
     {
       "question": "What happens after the discounted first month?",
@@ -158,11 +158,11 @@
     },
     {
       "question": "Do I need an account to use the free tool?",
-      "answer": "No. The free [home page tool](/) runs in your browser with no sign-up, and everything stays on your device. Paid plans are coming soon and will need an account to keep saved records."
+      "answer": "No. The free [home page tool](/) runs in your browser with no sign-up, and everything stays on your device. Paid plans need an account, which keeps your plan, allowances and saved records."
     },
     {
       "question": "How do I manage or cancel my subscription?",
-      "answer": "There is nothing to manage or cancel yet: paid plans are coming soon and this site launches free first. When billing opens, you will manage or cancel from your account menu — cancelling will stop the next renewal and keep your plan until the period you already paid for ends."
+      "answer": "From the manage link on this page or your account menu — both open your billing portal, where you can update the payment method or cancel. Cancelling stops the next renewal and keeps your plan until the period you already paid for ends."
     },
     {
       "question": "How do I ask about a billing question?",

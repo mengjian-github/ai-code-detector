@@ -80,6 +80,21 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
                   <>
                     <h3>{section.title}</h3>
                     {section.body ? <p>{renderCopy(section.body)}</p> : null}
+                    {section.id === "compare" ? (
+                      <div className="ss-scroll">
+                        <table className="data-table">
+                          <caption className="ss-small">Example of the matched-line report format: one row per shared line, numbered in both snippets</caption>
+                          <thead>
+                            <tr><th scope="col">Snippet A line</th><th scope="col">Snippet B line</th><th scope="col">Shared code</th></tr>
+                          </thead>
+                          <tbody>
+                            <tr><th scope="row">3</th><td>3</td><td>the same import block, copied over</td></tr>
+                            <tr><th scope="row">7</th><td>7</td><td>the same guard clause at the top of the function</td></tr>
+                            <tr><th scope="row">12</th><td>14</td><td>the same sort call, shifted down after an inserted block</td></tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    ) : null}
                     {section.items?.map((item, i) => (
                       <p key={i}><strong>{item.title}</strong>{item.body ? ` — ${item.body}` : ""}</p>
                     ))}

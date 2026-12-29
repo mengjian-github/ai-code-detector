@@ -114,7 +114,7 @@
     },
     {
       "question": "Is my code uploaded anywhere?",
-      "answer": "No. The analysis runs entirely in your browser on your device — no code upload, nothing is sent anywhere, and the test works even with your connection disabled. Close the tab and nothing remains."
+      "answer": "No. The section above, \"Your code never leaves your device\", explains how the test works and shows you how to prove it by running the test with your connection disabled. One more detail worth knowing: nothing about your session is remembered either — no cookies, no browser storage, no result history — so closing the tab erases the test completely."
     },
     {
       "question": "How should I read a line-level flag?",

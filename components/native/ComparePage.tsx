@@ -9,8 +9,7 @@ export default function ComparePage({ route, content, config }: NativeRouteProps
   const currentPath = route.path;
   const sections: PageSection[] = content.sections ?? [];
 
-  const columnsFor = (section: PageSection) =>
-    (section.items?.length ?? 0) >= 3 ? 3 : 2;
+  const columnsFor = (_section: PageSection): 2 => 2;
 
   return (
     <PageShell config={config} currentPath={currentPath}>
@@ -34,11 +33,23 @@ export default function ComparePage({ route, content, config }: NativeRouteProps
 
       {sections.map((section) => (
         <Section labelledBy={`${section.id}-title`} key={section.id}>
-          <SectionHead
-            title={section.title}
-            lead={renderCopy(section.body ?? "")}
-            id={`${section.id}-title`}
-          />
+          {/* A body split on blank lines reads as short paragraphs (blanks keep
+              the copy verbatim; every fact stays). */}
+          {(() => {
+            const paras = String(section.body ?? "").split("\n\n");
+            return (
+              <>
+                <SectionHead
+                  title={section.title}
+                  lead={renderCopy(paras[0] ?? "")}
+                  id={`${section.id}-title`}
+                />
+                {paras.slice(1).map((para, i) => (
+                  <p className="ss-lead" key={i}>{renderCopy(para)}</p>
+                ))}
+              </>
+            );
+          })()}
           <Grid columns={columnsFor(section)}>
             {(section.items ?? []).map((item, index) => (
               <Point key={item.title ?? index} title={item.title}>

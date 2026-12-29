@@ -93,7 +93,7 @@
     {
       "id": "honesty",
       "title": "What no detector can honestly claim",
-      "body": "Before any comparison of features, the honest baseline: no tool — this one included — can prove code was written by AI. Public research on detection accuracy, reviewed for source code as well as prose, consistently finds detector performance unreliable enough that a verdict is not defensible: scores sit near chance on paraphrased or mixed-authorship material, and false positives fall hardest on beginner code and conventional patterns — precisely the code students and junior developers write. A 2026 research review reached the same conclusion: detection scores are too untrustworthy to justify a verdict. Percentages invite the wrong reading — a tribunal verdict where only evidence belongs. This page therefore uses three terms, defined once here in plain language:",
+      "body": "Before any comparison of features, the honest baseline: no tool — this one included — can prove code was written by AI. Public research on detection accuracy, reviewed for source code as well as prose, consistently finds detector performance unreliable enough that a verdict is not defensible: scores sit near chance on paraphrased or mixed-authorship material, and false positives fall hardest on beginner code and conventional patterns — precisely the code students and junior developers write.\n\nA 2026 research review reached the same conclusion: detection scores are too untrustworthy to justify a verdict. Percentages invite the wrong reading — a tribunal verdict where only evidence belongs.\n\nThis page therefore uses three terms, defined once here in plain language:",
       "items": [
         {
           "title": "False positive",

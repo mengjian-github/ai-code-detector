@@ -160,12 +160,14 @@ function stripEvidenceMarkers(value: string): string {
 function sanitizeProse(value: string): string {
   const normalized = stripEvidenceMarkers(String(value ?? "")).replace(VISITOR_HEADING_PREFIX, "").replace(/\bthis shard\b/gi, "this page").trim();
   if (!normalized) return "";
-  return (normalized.match(/[\s\S]*?(?:[.!?。！？]+(?=\s|$)|$)/g) ?? [])
+  // Keep authored blank-line paragraph breaks (\n\n); single-line HTML <p>
+  // rendering collapses them to a space, and multi-paragraph callers split on them.
+  return normalized.split(/\n\s*\n/).map((para) => (para.match(/[\s\S]*?(?:[.!?。！？]+(?=\s|$)|$)/g) ?? [])
     .map((sentence) => sentence.trim())
     .filter(Boolean)
     .filter((sentence) => !VISITOR_PIPELINE_SENTENCE.test(sentence))
     .join(" ")
-    .trim();
+    .trim()).filter(Boolean).join("\n\n").trim();
 }
 
 export function sanitizePageContent(page: PageContent): PageContent {

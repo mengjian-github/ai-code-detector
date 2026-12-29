@@ -403,15 +403,14 @@ export async function handleApi(request, env, ctx) {
     const payload = await request.text();
     const sig = request.headers.get("stripe-signature") || "";
     const secret = env.STRIPE_WEBHOOK_SECRET;
-      if (!secret) return json({ error: "webhook_secret_not_configured" }, 503);
-      const ok = await verifyStripeSignature(payload, sig, secret);
-      if (!ok) return json({ error: "invalid_signature" }, 400);
+    const ok = secret ? await verifyStripeSignature(payload, sig, secret) : false;
+    if (!ok) return json({ error: "invalid_signature" }, 400);
     try {
       const event = JSON.parse(payload);
       // Acknowledge unrelated notifications without side effects.
       await fulfillStripeCheckout(event, env);
     } catch {
-      return json({ error: "invalid_signature" }, 400);
+      return json({ error: "invalid_body" }, 400);
     }
     return json({ received: true });
   }

@@ -1441,6 +1441,12 @@ img { max-width: 100%; height: auto; }
 
 /* ── planned page media ── */
 
+/* Pin a gallery grid to its figure count so auto-fit never leaves an empty
+   column beside a short figure (wide screens only; below it wraps). */
+@media (min-width: 900px) {
+  .ss-grid--fixed-3 { --grid-placement: 3; }
+}
+
 .media-figure { margin: 0; }
 .media-figure img {
   display: block;

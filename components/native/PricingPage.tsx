@@ -71,7 +71,9 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
           lead="The people the free tool is built for, checking work before it goes out."
           id="audience-gallery-title"
         />
-        <Grid columns={3}>
+        {/* Pin the three tracks to the three figures: auto-fit once left an
+            empty column beside a short figure (column-void finding). */}
+        <Grid columns={3} className="ss-grid--fixed-3">
           <MediaFigure
             src="/images/pricing/student-before-submit.jpg"
             alt="A student working at a laptop"

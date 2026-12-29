@@ -1,11 +1,12 @@
 import type { NativeRouteProps } from "./registry";
 import { PageShell } from "./PageShell";
 import { Section, SectionHead, Grid, Point, MediaFigure } from "./page-parts";
+import PricingPlans from "./PricingPlans";
 import { resolveHref } from "@/lib/content";
 import type { PageSection } from "@/lib/content";
 
 /** Pricing: the plan cards, the comparison table and the billing FAQ.
- * Free-first launch: no buy button — each plan shows "Coming soon". */
+ * Every paid plan carries its own checkout link; the free tool needs no sign-up. */
 export default function PricingPage({ route, content, config }: NativeRouteProps) {
   const currentPath = route.path;
   const sections: PageSection[] = content.sections ?? [];
@@ -25,14 +26,7 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
       {plans ? (
         <Section labelledBy="plans-title">
           <SectionHead title={plans.title} lead={plans.body} id="plans-title" />
-          <Grid columns={3}>
-            {(plans.items ?? []).map((item) => (
-              <Point key={item.title} title={item.title}>
-                <p>{renderCopy(item.body)}</p>
-                <p className="ss-plan-soon">Coming soon — this site launches free first. Nothing to buy today.</p>
-              </Point>
-            ))}
-          </Grid>
+          <PricingPlans items={plans.items ?? []} />
         </Section>
       ) : null}
 

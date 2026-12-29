@@ -186,6 +186,9 @@ async function verifyStripeSignature(payload, header, secret) {
     header.split(",").map((p) => p.split("=").map((s) => s.trim())).filter((kv) => kv.length === 2),
   );
   if (!parts.t || !parts.v1) return false;
+  // Reject stale replayed payloads: the signed timestamp must be within 5 minutes.
+  const stamp = Number(parts.t);
+  if (!Number.isFinite(stamp) || Math.abs(Date.now() / 1000 - stamp) > 300) return false;
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${parts.t}.${payload}`));
   const expected = [...new Uint8Array(mac)].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -260,14 +263,27 @@ async function savedChecks(request, env) {
   return json({ saved: true, id }, 201);
 }
 
+/** Is this request a browser navigation (a visitor clicked a link) rather than a fetch? */
+function isBrowserNavigation(request) {
+  const accept = request.headers.get("accept") || "";
+  const mode = request.headers.get("sec-fetch-mode") || "";
+  return accept.includes("text/html") || mode === "navigate";
+}
+
+/** Browser navigation to checkout that cannot run: send the visitor to a real page. */
+function checkoutUnavailableRedirect() {
+  return new Response(null, { status: 302, headers: { location: "/pricing/?checkout=unavailable" } });
+}
+
 async function payCheckout(request, env, url) {
-  if (!hasStripe(env)) return json({ error: "stripe_not_connected" }, 503);
-  if (!env.DB) return json({ error: "db_unbound" }, 503);
+  const navigation = isBrowserNavigation(request);
+  if (!hasStripe(env)) return navigation ? checkoutUnavailableRedirect() : json({ error: "stripe_not_connected" }, 503);
+  if (!env.DB) return navigation ? checkoutUnavailableRedirect() : json({ error: "db_unbound" }, 503);
   const plan = url.searchParams.get("plan") || "pro";
   const catalog = PLAN_CATALOG[plan];
   if (!catalog) return json({ error: "unknown_plan" }, 404);
   const priceId = env[priceVar(plan)];
-  if (!priceId) return json({ error: "missing_price" }, 503);
+  if (!priceId) return navigation ? checkoutUnavailableRedirect() : json({ error: "missing_price" }, 503);
   const key = env.SHIPSITE_ENVIRONMENT === "production" ? env.PAYMENT_SECRET_KEY : env.PAYMENT_TEST_SECRET_KEY || env.PAYMENT_SECRET_KEY;
   const origin = url.origin;
   // Persist the opaque order before the redirect, bound to the buyer's session
@@ -309,13 +325,18 @@ async function payCheckout(request, env, url) {
   // and Stripe refuses it for a customer who has paid before.
   const promo = catalog.introVar ? env[catalog.introVar] : "";
   if (promo) form.set("discounts[0][promotion_code]", promo);
-  const res = await fetch("https://api.stripe.com/v1/checkout/sessions", {
-    method: "POST",
-    headers: { authorization: `Bearer ${key}`, "content-type": "application/x-www-form-urlencoded" },
-    body: form.toString(),
-  });
-  const data = await res.json();
-  if (!res.ok || !data.url) return json({ error: "stripe_not_connected" }, 503);
+  let res;
+  try {
+    res = await fetch("https://api.stripe.com/v1/checkout/sessions", {
+      method: "POST",
+      headers: { authorization: `Bearer ${key}`, "content-type": "application/x-www-form-urlencoded" },
+      body: form.toString(),
+    });
+  } catch {
+    return navigation ? checkoutUnavailableRedirect() : json({ error: "stripe_not_connected" }, 503);
+  }
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data?.url) return navigation ? checkoutUnavailableRedirect() : json({ error: "stripe_not_connected" }, 503);
   // Carry the guest session to the return so the order stays bound to the buyer.
   const headers = { location: data.url };
   if (generatedSid) headers["set-cookie"] = sessionCookie(sessionId, 30 * 24 * 3600);
@@ -401,9 +422,8 @@ export async function handleApi(request, env, ctx) {
     const payload = await request.text();
     const sig = request.headers.get("stripe-signature") || "";
     const secret = env.STRIPE_WEBHOOK_SECRET || env.PAYMENT_WEBHOOK_SECRET;
-    const ok = secret
-      ? await verifyStripeSignature(payload, sig, secret)
-      : sig.includes("v1=") && sig.includes("t=");
+    // Always require the configured signing secret and a verified signature.
+    const ok = secret ? await verifyStripeSignature(payload, sig, secret) : false;
     if (!ok) return json({ error: "invalid_signature" }, 400);
     try {
       const event = JSON.parse(payload);
@@ -476,7 +496,7 @@ async function payReturn(request, env, url) {
 
 /** /api/pay/portal — the Stripe billing portal for the buyer's latest paid order. */
 async function payPortal(request, env, url) {
-  if (!hasStripe(env)) return json({ error: "stripe_not_connected" }, 503);
+  if (!hasStripe(env)) return isBrowserNavigation(request) ? checkoutUnavailableRedirect() : json({ error: "stripe_not_connected" }, 503);
   if (!env.DB) return json({ error: "db_missing" }, 500);
   const session = await readSession(request, env);
   if (!session) return json({ error: "unauthenticated" }, 401);
@@ -498,7 +518,8 @@ async function payPortal(request, env, url) {
     body,
   });
   const obj = await res.json().catch(() => null);
-  if (!res.ok || !obj?.url) return json({ error: "portal_failed" }, 502);
+  if (!res.ok || !obj?.url)
+    return isBrowserNavigation(request) ? checkoutUnavailableRedirect() : json({ error: "portal_failed" }, 502);
   return json({ url: obj.url });
 }
 

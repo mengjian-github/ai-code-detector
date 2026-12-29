@@ -397,13 +397,12 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="manifest" href="/site.webmanifest" />
         <meta name="theme-color" content={v?.colors?.background ?? "#0f141a"} />
-        {fontLinks.length ? <link rel="preconnect" href="https://fonts.googleapis.com" /> : null}
-        {fontLinks.length ? <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" /> : null}
-        {/* W6-2: preload the font stylesheets so discovery does not wait for
-            HTML parse order — the single cheapest FOUT/CLS cut available
-            without self-hosting. display=swap already rides in each URL. */}
-        {fontLinks.map((href) => <link key={`preload-${href}`} rel="preload" as="style" href={href} />)}
-        {fontLinks.map((href) => <link key={href} rel="stylesheet" href={href} />)}
+        {/* Fonts are self-hosted (public/fonts): no render-blocking
+            third-party stylesheet, and the two 400-weight files the first
+            screen paints with are preloaded. */}
+        <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href="/fonts/RedHatText-400.woff2" />
+        <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href="/fonts/RedHatDisplay-400.woff2" />
+        <link rel="stylesheet" href="/fonts/fonts.css" />
         <meta property="og:site_name" content={config.brandName} />
         <meta property="og:title" content={pageTitle} />
         <meta property="og:description" content={pageDescription} />

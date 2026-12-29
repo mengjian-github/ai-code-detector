@@ -1670,6 +1670,18 @@ img { max-width: 100%; height: auto; }
   .section-head h2 { font-size: 23px; }
 }
 
+/* ── checkout-unavailable notice on /pricing/ ── */
+
+.ss-checkout-notice {
+  margin-bottom: var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper-raised);
+}
+.ss-checkout-notice p { margin: 0 0 var(--space-2); max-width: 70ch; }
+.ss-checkout-notice p:last-child { margin-bottom: 0; }
+
 /* ── print ── */
 
 @media print {

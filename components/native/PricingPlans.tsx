@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Point } from "./page-parts";
 import type { PageSection } from "@/lib/content";
 
@@ -39,6 +39,13 @@ const PERIOD_BY_PLAN: Record<string, "monthly" | "yearly" | "both"> = {
 
 export default function PricingPlans({ items }: { items: NonNullable<PageSection["items"]> }) {
   const [period, setPeriod] = useState<"monthly" | "yearly">("monthly");
+  const [checkoutUnavailable, setCheckoutUnavailable] = useState(false);
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("checkout") === "unavailable") {
+      setCheckoutUnavailable(true);
+    }
+  }, []);
 
   const cards = items
     .map((item) => ({ item, plan: PLAN_BY_TITLE[item.title] ?? "" }))
@@ -66,6 +73,18 @@ export default function PricingPlans({ items }: { items: NonNullable<PageSection
           Yearly
         </button>
       </div>
+      {checkoutUnavailable ? (
+        <div className="ss-checkout-notice" role="status">
+          <p>
+            <strong>Online checkout is temporarily unavailable.</strong>{" "}
+            Payment setup is on its way — no charge was made, and nothing was reserved. You can
+            still use the free detector, and the plans here stay as listed.
+          </p>
+          <p>
+            Try the <a href="/">free AI code detector tool</a> while you wait.
+          </p>
+        </div>
+      ) : null}
       <div className="ss-grid ss-grid-3" data-billing-period={period}>
         {cards.map(({ item, plan }) => {
           const show = PERIOD_BY_PLAN[plan] === "both" || PERIOD_BY_PLAN[plan] === period;

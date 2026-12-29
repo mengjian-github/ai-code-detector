@@ -161,6 +161,10 @@
       "answer": "No. The free [home page tool](/) runs in your browser with no sign-up, and everything stays on your device. Paid plans are coming soon and will need an account to keep saved records."
     },
     {
+      "question": "How do I manage or cancel my subscription?",
+      "answer": "Use the \"Manage subscription / cancel\" link under the plans on this pricing page, or the same link in your account menu when you are signed in. It opens the billing portal, where you can update your payment method or cancel — cancelling stops the next renewal and keeps your plan until the period you already paid for ends."
+    },
+    {
       "question": "How do I ask about a billing question?",
       "answer": "Send a message through the [contact page](/contact/) with the email address used for the payment and the date of the charge, and describe what looks wrong. We review each request against the [refund policy](/refund/) and the [terms](/terms/)."
     }

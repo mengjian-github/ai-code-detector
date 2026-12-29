@@ -808,6 +808,7 @@ img { max-width: 100%; height: auto; }
   margin: 0 auto var(--space-6);
 }
 .pricing-cta-note a { color: var(--brand-deep); font-weight: 600; }
+.pricing-billing-note { margin-top: var(--space-5); margin-bottom: 0; }
 
 .ss-code-block {
   background: var(--paper-raised, #f6f6f3);

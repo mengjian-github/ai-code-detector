@@ -44,6 +44,14 @@ NEXT_PUBLIC_SITE_URL = "https://prj-173978a7-b1f-ai-code-detecto.shipsite-previe
 SHIPSITE_ENVIRONMENT = "preview"
 
 SHIPSITE_PROJECT_ID = "prj_173978a7-b1f"
+# Test-mode (sandbox) price ids — the preview charges with these.
+PRICE_PRO = "price_1UrakfGILeKe9UoaC0KcgBig"
+PRICE_PRO_ANNUAL = "price_1UrakhGILeKe9Uoanz4o9C4R"
+PRICE_STUDIO = "price_1UrakiGILeKe9UoaDGr32A5J"
+PRICE_STUDIO_ANNUAL = "price_1UrakkGILeKe9Uoa6OVL2Xj0"
+PRICE_COMPARE_PACK = "price_1UrakkGILeKe9Uoae0yiwzGT"
+INTRO_PROMO_PRO = "FIRST-PRO-1739"
+INTRO_PROMO_STUDIO = "FIRST-STUDIO-1739"
 [env.production]
 name = "aicode-detector-com"
 workers_dev = true
@@ -61,9 +69,17 @@ enabled = true
 binding = "CF_VERSION_METADATA"
 
 [env.production.vars]
-NEXT_PUBLIC_SITE_URL = "https://prj-173978a7-b1f-ai-code-detecto.shipsite-preview.dev"
+NEXT_PUBLIC_SITE_URL = "https://aicode-detector.com"
 SHIPSITE_ENVIRONMENT = "production"
 SHIPSITE_PROJECT_ID = "prj_173978a7-b1f"
+# Live price ids — production always charges with these.
+PRICE_PRO = "price_1UrajhGILeKe9UoahtWY5XEi"
+PRICE_PRO_ANNUAL = "price_1UrakZGILeKe9Uoao9Qi3Fr3"
+PRICE_STUDIO = "price_1UrakaGILeKe9Uoa6DPtMUkz"
+PRICE_STUDIO_ANNUAL = "price_1UrakcGILeKe9UoaYNSwS3zn"
+PRICE_COMPARE_PACK = "price_1UrakdGILeKe9UoajiXswpzj"
+INTRO_PROMO_PRO = "FIRST-PRO-1739"
+INTRO_PROMO_STUDIO = "FIRST-STUDIO-1739"
 
 [[env.preview.d1_databases]]
 binding = "DB"

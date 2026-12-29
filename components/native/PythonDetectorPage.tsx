@@ -76,6 +76,14 @@ export default function PythonDetectorPage({ route, content, config }: NativeRou
           </div>
         </Section>
       ) : null}
+      <Section labelledBy="related-title">
+        <SectionHead title="Related pages" id="related-title" />
+        <p>
+          Not everything you check is Python. The{" "}
+          <a href="/ai-code-tester/" data-prose-link="">AI Code Tester</a>{" "}
+          is the same detector with the language left on auto, for JavaScript, Java and mixed snippets.
+        </p>
+      </Section>
     </PageShell>
   );
 }

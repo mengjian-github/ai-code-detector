@@ -105,7 +105,10 @@ export default function ComparePage({ route, content, config }: NativeRouteProps
         <p>
           Working mainly in Python? The{" "}
           <a href="/ai-code-detector-python/" data-prose-link="">AI Code Detector for Python</a>{" "}
-          is the same detector, opened on the Python preset with Python-specific pattern guidance.
+          is the same detector, opened on the Python preset with Python-specific pattern guidance. Just
+          wondering whether a snippet was AI-written? The{" "}
+          <a href="/ai-code-tester/" data-prose-link="">AI Code Tester</a>{" "}
+          is the plain entry to the same detector, with the language preset left on auto.
         </p>
       </Section>
     </PageShell>

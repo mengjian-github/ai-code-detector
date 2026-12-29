@@ -1,0 +1,124 @@
+{
+  "title": "AI Code Tester: Test Whether Your Code Was Written by AI",
+  "description": "Run a free AI code test in your browser. Paste code and see line-level evidence of AI-written patterns — no upload, no sign-up, honest inconclusive results.",
+  "h1": "AI Code Tester: Test Whether Your Code Was Written by AI",
+  "heroText": "You have a piece of code that might get questioned — a homework submission, a section of a pull request, something you inherited — and you want a read on it before anyone else asks. This page is that test. Paste your code below, choose Python, JavaScript/TypeScript, or Java, and press **Analyze**. The test runs entirely in your browser: no upload, no sign-up, no limit on how many times you run it. What you get back is not a score — it is line-level evidence of the patterns AI-written code tends to repeat, with an honest \"inconclusive\" when there is not enough to say anything at all.",
+  "ctas": [
+    {
+      "label": "How your code stays private",
+      "href": "/privacy/"
+    }
+  ],
+  "sections": [
+    {
+      "id": "tool",
+      "title": "Run the test",
+      "body": "This is the site's working detector, preset here for a straight AI-code test. Paste your code into the editor, pick the language, and press Analyze. Everything happens on your device — you can load this page, disconnect from the network, and the test will still work, because nothing is ever sent anywhere. Below the editor you will find a worked example already filled in, so you can press Analyze first and see what a real report looks like before testing your own code. The same engine powers the [full detector on the home page](/); this page simply hands it to you set up for the one question this page is about.",
+      "items": [
+        {
+          "title": "Worked example — a narrated Python helper",
+          "body": "This snippet is editable — change it, re-run it, break it on purpose. It is the kind of code that gets people questioned: nearly every line sits under a comment that restates it, which is the habit reviewers most often read as machine narration."
+        },
+        {
+          "title": "What the example's output looks like",
+          "body": "Press Analyze with the example in place and the report highlights the narrating comment lines, explains each in plain language, and names the counterexamples — comments that explain *why* rather than restate *what*, or conventional license and doc headers, do not count. Read it the way a reviewer would: every flag carries the line number, a reason, and what would cut the other way. Nothing is summarized into a percentage, because a percentage hides exactly the lines you need to discuss. Verify it yourself: the same snippet run through the [detector on the home page](/) produces the same report, on your machine."
+        },
+        {
+          "title": "When the test says inconclusive",
+          "body": "Now delete the comments from the example and shorten it to two or three lines, then press Analyze again. You will get an inconclusive state instead of a verdict. That is the honest branch, not a failure: short, mixed-authorship, minified, or boilerplate code simply does not contain enough pattern material for any reading to mean much. A tool that hands you a confident verdict on three lines is guessing; this one tells you it cannot tell, and you can take that answer at face value."
+        },
+        {
+          "title": "Deciding what to do with the report",
+          "body": "Use these criteria rather than a gut reaction. If the report flags repeated narration on lines you wrote by hand, read each flag against the counterexample and decide whether the habit is really yours — then adjust the code or be ready to explain it. If the flags point at sections you know you copied from documentation or generated with an assistant, you now know which lines will draw attention, and you can rewrite them before submission. If the result is inconclusive on code you care about, lengthen the sample: paste the whole function or module rather than a fragment, and run it again. If the report stays inconclusive on genuinely short code, accept that answer — pushing a tool for a verdict it refuses to give is how false accusations start."
+        },
+        {
+          "title": "Limitations",
+          "body": "The test reads static patterns only. It never executes, compiles, or evaluates your code, and it does not detect AI authorship in general — it surfaces patterns that AI-written code *tends* to repeat, which human writers also produce. A flag is evidence to read, not a verdict about who wrote the file, and no flag, here or anywhere, should be treated as proof for a disciplinary or hiring decision."
+        },
+        {
+          "title": "Troubleshooting",
+          "body": "If a result looks wrong: check the language selector first, because analyzing Python as JavaScript produces meaningless signals. Second, make sure the whole snippet made it into the editor — a truncated paste can drop the pattern-bearing lines and flip a report to inconclusive. Third, paste plain text; code pasted as rich text from some editors can carry formatting the analysis does not expect. Fourth, if you see nothing at all after Analyze, re-select the language and press it again — the tool re-reads the editor exactly as it stands, and clearing it wipes the input by design."
+        }
+      ]
+    },
+    {
+      "id": "what-it-measures",
+      "title": "What the test actually measures",
+      "body": "The test is static analysis that runs on your device, in your browser. It reads the text you paste and looks for habits that AI-generated code tends to repeat: the same structural shapes used over and over, naming that follows generic model conventions, and comments that narrate the code line by line instead of explaining it. These three families of pattern are what the analysis reads, and everything it reports points back to the specific lines where a pattern appears. It does not run your code, fingerprint it against a database, or query any model — the entire reading happens on the text in the editor, on your machine.",
+      "items": [
+        {
+          "title": "Why line-level evidence instead of a score",
+          "body": "A single number flattens every observation the tool makes into one figure you cannot interrogate, and it invites exactly the wrong conversation — arguing about the number instead of reading the code. Line-level evidence keeps the discussion where it belongs: on a specific line, with a stated reason and a counterexample you can weigh. If you disagree with a flag, you can say precisely why, and you can verify each one against the counterexample the report itself supplies. Evidence also travels: you can print a check record and bring it to a review, whereas a percentage gives the other side nothing to inspect."
+        },
+        {
+          "title": "What a flag is, and is not",
+          "body": "A flag means: this line shows a pattern that AI-written code tends to repeat, and here is where the same pattern is normal human style. That is all it means. It is not a claim that a machine wrote the line, and it is not a probability. Human writers produce every pattern the tool reads — narrating comments especially are common in teaching code, onboarding docs, and code written for a reader who is learning. Read each flag, weigh it against the counterexample, and treat the whole report as material for a conversation, not a ruling."
+        }
+      ]
+    },
+    {
+      "id": "privacy",
+      "title": "Your code never leaves your device",
+      "body": "No code upload, nothing is sent anywhere, and the analysis runs entirely in your browser. There is no account to create, no server-side processing step, and nothing stored after you close the tab. You can prove this to yourself: load this page, open your browser's network tools, disconnect from the internet, and run the test — it works identically offline, because the reading is local computation on your machine and nothing more. This is the same privacy promise the rest of the site makes, stated here once because it matters before you paste anything.",
+      "items": [
+        {
+          "title": "What this means in practice",
+          "body": "Paste proprietary code, coursework before submission, or a colleague's unfinished work — none of it travels. That is why this page exists as a self-check: the situations where you want a read on code are exactly the situations where you would not hand that code to a third-party service. The [privacy page](/privacy/) explains the architecture if you want the detail behind the promise."
+        }
+      ]
+    },
+    {
+      "id": "reading-results",
+      "title": "How to read the results",
+      "body": "A finished report has two shapes. The first is evidence: highlighted lines, each with the line number, a reason written in ordinary language, and the counterexample naming where the same pattern is normal human style. The second is the inconclusive state, which appears when the input cannot support any reading. Both shapes are honest answers; neither is a score.",
+      "items": [
+        {
+          "title": "Reading a flag, step by step",
+          "body": "Take one flag at a time. First, go to the cited line and read it in context — a narrating comment above an obvious loop means something different above a subtle business rule. Second, read the reason and ask whether it describes what you actually did on that line. Third, read the counterexample and ask whether your line matches the counterexample more than the pattern. If after all three steps the flag still rings true, you have learned something actionable about how that section reads to a skeptical reviewer; if not, you have grounds to dismiss it, and you can say so specifically."
+        },
+        {
+          "title": "False positives, plainly",
+          "body": "Every detection method has false positives, and this one is no exception. Tightly narrated tutorial code, style-guide-mandated comment density, and generated doc headers can all draw flags from perfectly human work. That is why a flag is framed as evidence to read, never a verdict about authorship — and why the report shows you the counterexample rather than hiding it. If a flag seems wrong, it probably deserves a second look, not a penalty."
+        },
+        {
+          "title": "Reading the inconclusive state",
+          "body": "Short code lacks the repetition patterns make sense of. Mixed code — half hand-written, half pasted — dilutes any signal below the level where a reading means anything. Minified code has had exactly the whitespace and naming structure the analysis reads compressed away, and boilerplate is pattern-shaped by definition but tells you nothing about who wrote it. In all four cases the tool reports inconclusive instead of guessing. Read that as the tool declining to guess on thin material — which is the answer you want from anything you plan to act on."
+        }
+      ]
+    },
+    {
+      "id": "when-to-test",
+      "title": "When to run this test",
+      "body": "The moment that brings people here is usually one of three. Before submitting — coursework, a pull request, a contract deliverable — to see which sections would draw a skeptical reviewer's eye while you still have time to rewrite or annotate them. After a question has been raised, to bring specific lines and counterexamples to the discussion instead of defending a file in the abstract. And when taking over code you did not write, to understand which passages read as narrated or templated before you build on them. In every case the point is the same: see the evidence first, on your own device, before anyone else forms an opinion from a number.",
+      "items": [
+        {
+          "title": "If your code is Python",
+          "body": "The analysis reads Python through the same line-level method described above, and the site maintains a page dedicated to the Python case — its patterns, its common flags, and a Python-preset version of the tool — at [the Python detector page](/ai-code-detector-python/). Start there if everything you are checking is Python and you want examples in that language."
+        },
+        {
+          "title": "If you want to compare tools first",
+          "body": "Some readers want to see how browser-only analysis differs from the upload-based services before choosing. The honest, reproducible comparison lives at [the detector comparison page](/best-ai-code-detector/), with the same published snippets and real outputs this site runs on, and no invented scores."
+        }
+      ]
+    },
+    {
+      "id": "run-yours",
+      "title": "Test your own code now",
+      "body": "Scroll back to the editor at the top of this page, clear the worked example, paste your own code, choose its language, and press **Analyze**. Run it as many times as you like — there is no limit, no queue, and no record kept. Start with the passage you are least sure about, read each flag against its counterexample, and take the inconclusive state at face value when it appears. That is the whole test: paste, analyze, read the evidence — all of it on your machine."
+    }
+  ],
+  "faq": [
+    {
+      "question": "What does an AI code test actually measure?",
+      "answer": "It measures patterns that AI-written code tends to repeat — repeated structural shapes, generic naming conventions, and line-by-line narrating comments — using static analysis on the text you paste. It does not measure authorship, probability, or any percentage; it reports line-level evidence you read and weigh yourself."
+    },
+    {
+      "question": "Is my code uploaded anywhere?",
+      "answer": "No. The analysis runs entirely in your browser on your device — no code upload, nothing is sent anywhere, and the test works even with your connection disabled. Close the tab and nothing remains."
+    },
+    {
+      "question": "How should I read a line-level flag?",
+      "answer": "Each flag cites a line number, gives a reason in plain language, and names a counterexample showing where the same pattern is normal human style. Go to the line, check the reason against what you wrote, and weigh the counterexample. A flag is evidence to read, not a verdict about authorship — false positives are expected, and an inconclusive result means the honest answer is that the input cannot support a reading."
+    }
+  ]
+}

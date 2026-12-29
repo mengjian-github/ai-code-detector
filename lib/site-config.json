@@ -231,6 +231,17 @@
       "navLabel": "Python detector",
       "lastModified": "2026-12-28",
       "canonical": "/ai-code-detector-python/"
+    },
+    {
+      "path": "/ai-code-tester/",
+      "contentKey": "ai-code-tester",
+      "role": "tool_variant",
+      "title": "AI Code Tester: Test Whether Your Code Was Written by AI",
+      "description": "Run a free AI code test in your browser. Paste code and see line-level evidence of AI-written patterns — no upload, no sign-up, honest inconclusive results.",
+      "index": true,
+      "navLabel": "AI Code Tester",
+      "lastModified": "2026-12-29",
+      "canonical": "/ai-code-tester/"
     }
   ],
   "nav": [
@@ -245,6 +256,10 @@
     {
       "label": "Python detector",
       "href": "/ai-code-detector-python/"
+    },
+    {
+      "label": "AI Code Tester",
+      "href": "/ai-code-tester/"
     },
     {
       "label": "Pricing",

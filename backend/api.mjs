@@ -286,8 +286,23 @@ export async function handleApi(request, env, ctx) {
     return redirect("/pricing/?checkout=return");
   }
   if (path === "/api/pay/plan" && method === "GET") {
-    if (!hasStripe(env)) return json({ error: "stripe_not_connected" }, 503);
-    return json({ tier: "free", comparisons: "monthly" });
+    // A cookie-free visitor gets only the free plan and the public limits.
+    // A buyer's tier is resolved only after their session cookie verifies.
+    const session = env.DB ? await readSession(request, env) : null;
+    if (!session) {
+      return json({
+        tier: "free",
+        plan: "free",
+        comparisons: "monthly",
+        public: true,
+        limits: { files_per_month: 6, lines_per_file: 2000, saved_records: 0 },
+      });
+    }
+    const grant = await env.DB.prepare(
+      "SELECT tier FROM plans WHERE session_id = ? AND status = 'active' LIMIT 1",
+    ).bind(session.id).first();
+    const tier = grant?.tier || "free";
+    return json({ tier, plan: tier, comparisons: "monthly" });
   }
   if (path === "/api/pay/webhook" && method === "POST") {
     const payload = await request.text();

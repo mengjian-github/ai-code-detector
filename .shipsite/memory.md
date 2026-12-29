@@ -8,6 +8,7 @@ One line per entry: `- date · what — why: reason (from where)`.
 An owner decision that relays your words reads `- date · intent — owner's words: "…" — examples, not rules: … — why: …`: your words kept verbatim, the intent in one sentence, and what you named only as an example.
 
 ## Owner decisions
+- 2026-12-29 · 单项检测没有独立评分：结果只保留判定、总分、样例和下载，去掉悬空的评分后缀。 — owner's words: "首页与两处工具内页保留原判定、总分、样例和下载，单项没有独立评分，仅去掉悬空的评分后缀。" — why: 单项评分后缀无依据，悬空会误导访客。 (from owner)
 - 2026-12-25 · Mount the Google sign-in bridge and Stripe relay into the existing worker.mjs without creating pages or changing pricing. — owner's words: "Mount the platform unified Google sign-in bridge and verified Stripe relay modules in worker.mjs on the current code (exact provided files), sharing the site fulfillment logic; never create pages or change pricing" — why: The operator wants the modules integrated into the current code's fulfillment logic, not new pages or pricing edits. (from owner)
 
 ## Never do

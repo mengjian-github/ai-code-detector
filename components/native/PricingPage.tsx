@@ -1,4 +1,5 @@
 import type { NativeRouteProps } from "./registry";
+import { PlanCta, BillingPortal } from "./PlanCheckout";
 import { PageShell } from "./PageShell";
 import { Section, SectionHead, Grid, Point, MediaFigure } from "./page-parts";
 import { resolveHref } from "@/lib/content";
@@ -26,14 +27,25 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
         <Section labelledBy="plans-title">
           <SectionHead title={plans.title} lead={plans.body} id="plans-title" />
           <Grid columns={3}>
-            {(plans.items ?? []).map((item) => (
+            {(plans.items ?? []).map((item) => {
+              const tierId = item.title === "Pro" ? "pro" : item.title === "Studio" ? "studio" : null;
+              return (
               <Point key={item.title} title={item.title}>
                 <p>{renderCopy(item.body)}</p>
-                <p className="ss-plan-soon">Coming soon — this site launches free first. Nothing to buy today.</p>
+                {tierId ? (
+                  <PlanCta tierId={tierId} planName={item.title} />
+                ) : (
+                  <p className="ss-plan-soon">
+                    {item.title === "Pro yearly" || item.title === "Studio yearly"
+                      ? "Yearly billing opens with payments — this site launches free first; the free detector stays free."
+                      : "Credits go on sale with payments — this site launches free first; the free detector stays free."}
+                  </p>
+                )}
               </Point>
-            ))}
+              );
+            })}
           </Grid>
-
+          <BillingPortal />
         </Section>
       ) : null}
 

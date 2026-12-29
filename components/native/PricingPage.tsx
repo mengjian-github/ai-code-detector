@@ -33,11 +33,7 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
               </Point>
             ))}
           </Grid>
-          <p className="pricing-cta-note pricing-billing-note">
-            Already subscribed?{" "}
-            <a href="/api/pay/portal" data-shipsite-billing-portal="true">Manage subscription / cancel</a>
-            {" "}— it opens the billing portal, where you can update your payment method or cancel.
-          </p>
+
         </Section>
       ) : null}
 

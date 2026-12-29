@@ -1024,6 +1024,9 @@ img { max-width: 100%; height: auto; }
 
 .tool-file {
   display: inline-flex;
+  max-width: 100%;
+  min-width: 0;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   font-size: 15px;
@@ -1033,10 +1036,8 @@ img { max-width: 100%; height: auto; }
   font-family: var(--font-code);
   font-size: 13px;
   color: var(--ink);
-  max-width: 26ch;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  max-width: min(26ch, 100%);
+  overflow-wrap: anywhere;
 }
 .tool-file input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .tool-file__label {
@@ -1091,7 +1092,7 @@ img { max-width: 100%; height: auto; }
   gap: var(--space-4);
   padding: var(--space-3) 4px 4px;
 }
-.more-options__body .form-field { min-width: 220px; flex: 1; }
+.more-options__body .form-field { min-width: min(220px, 100%); flex: 1; }
 .more-options__body select,
 .more-options__body input[type="number"] {
   font-family: var(--font-text);
@@ -1186,7 +1187,11 @@ img { max-width: 100%; height: auto; }
   text-transform: uppercase;
   border-radius: var(--radius-pill);
   padding: 5px 14px;
-  white-space: nowrap;
+  max-inline-size: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  text-align: center;
 }
 .verdict__badge[data-verdict="ai"] { background: var(--ai-fill); color: var(--ai-ink); }
 .verdict__badge[data-verdict="human"] { background: var(--human-fill); color: var(--human-ink); }
@@ -1196,9 +1201,10 @@ img { max-width: 100%; height: auto; }
   font-family: var(--font-display);
   font-size: 30px;
   font-weight: 700;
-  line-height: 1.15;
-  flex: 1;
-  min-width: 260px;
+  line-height: 1.35;
+  flex: 1 1 260px;
+  min-width: min(260px, 100%);
+  overflow-wrap: anywhere;
 }
 
 .score-row {
@@ -1269,11 +1275,6 @@ img { max-width: 100%; height: auto; }
   margin-bottom: 4px;
 }
 .signal-list__name { font-size: 15px; font-weight: 700; color: var(--ink); }
-.signal-list__weight {
-  font-family: var(--font-code);
-  font-size: 13px;
-  color: var(--ink-faint);
-}
 .signal-list__detail { font-size: 15px; color: var(--ink-soft); line-height: 1.5; }
 .signal-list__lines {
   font-family: var(--font-code);
@@ -1308,10 +1309,8 @@ img { max-width: 100%; height: auto; }
 .excerpt__file {
   font-family: var(--font-code);
   color: var(--ink-faint);
-  max-width: 30ch;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  max-width: min(30ch, 100%);
+  overflow-wrap: anywhere;
 }
 .excerpt__body {
   font-family: var(--font-code);
@@ -1381,7 +1380,27 @@ img { max-width: 100%; height: auto; }
   gap: var(--space-4);
   flex-wrap: wrap;
 }
-.result-actions .btn--primary { min-width: 190px; }
+.result-actions .btn--primary { min-width: min(190px, 100%); }
+
+/* An editor embedded in a reading section already has a gutter. */
+.ss-container > .ss-container:has(> .tool-frame--detector) { inline-size: 100%; }
+@container ss-tool (max-width: 25rem) {
+  .tool-actions > .ss-action { grid-column: 1 / -1; inline-size: 100%; }
+  .tool-actions .ss-primary { min-block-size: var(--ss-control); block-size: auto; }
+  .tool-file, .tool-file__label, .tool-actions > button, .tool-actions .ss-primary, .result-actions > button {
+    inline-size: 100%;
+    justify-content: center;
+  }
+  .tool-file__name, .excerpt__file { max-inline-size: 100%; }
+  .verdict { gap: var(--space-3); }
+  .result-actions {
+    position: static;
+    margin-inline: 0;
+    padding-inline: 0;
+    gap: var(--space-3);
+  }
+  .copy-status:empty { display: none; }
+}
 
 .copy-status { font-size: 15px; color: var(--ink-soft); }
 .copy-status[data-state="copied"] { color: var(--human-ink); font-weight: 600; }
@@ -1430,8 +1449,9 @@ img { max-width: 100%; height: auto; }
   .tool-frame { padding: var(--space-4); }
   .tool-actions .btn--primary { width: 100%; min-width: 0; }
   .tool-actions__spacer { display: none; }
-  .verdict__headline { font-size: 24px; min-width: 0; }
+  .verdict__headline { font-size: 24px; }
   .score-row__figure { font-size: 42px; }
+  .code-surface { max-height: clamp(180px, 36svh, 300px); overflow-y: auto; }
   .code-textarea { min-height: 180px; font-size: 13px; }
   .code-gutter { font-size: 12px; }
   .excerpt__line { grid-template-columns: 42px minmax(0, 1fr); }
@@ -1474,6 +1494,28 @@ img { max-width: 100%; height: auto; }
 
 /* Reading measure: the hero lead keeps 45–90 characters a line on wide screens. */
 .ss-hero-lead { max-inline-size: min(var(--ss-lead), 100%); }
+
+#tool-band .ss-hero-head { padding-block: var(--space-5) var(--space-4); }
+#tool-band .ss-hero-lead { margin: var(--space-5) auto var(--space-7); }
+@media (max-width: 480px) {
+  #tool-band .ss-hero-head { padding-block: var(--space-4) var(--space-3); }
+  #tool-band .ss-hero-lead { margin-block: var(--space-4) var(--space-6); }
+}
+@container ss-tool (min-width: 15rem) and (max-width: 25rem) {
+  .tool-actions:not(:has(.tool-file__name)) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tool-actions:not(:has(.tool-file__name)) :is(.tool-file__label, .btn--secondary) {
+    padding-inline: var(--space-2);
+  }
+}
+
+/* Align the brand and menu with the same edges as the tool. */
+.ss-header > .ss-header-row {
+  inline-size: min(var(--ss-feature), 100% - 2 * var(--ss-gutter));
+  margin-inline: auto;
+}
 
 /* Band containers share the sections' content edge: the same room the
    non-band sections give their containers, so hero bands never start

@@ -158,10 +158,6 @@ function signalDetail(s: Signal, t: ToolStrings): string {
   return s.explanation || t.signalNamingDetail;
 }
 
-function signalWeight(_s: Signal, t: ToolStrings): string {
-  return t.ofTen;
-}
-
 function linesLabel(lines: readonly number[], t: ToolStrings): string {
   if (lines.length === 0) return "";
   const parts = lines.map((n) => t.lineN(n));
@@ -422,7 +418,7 @@ export default function CodeDetectorTool({ locale, presetLanguage = "auto" }: Pr
     lines.push("");
     lines.push(t.copySignals);
     for (const s of detection.signals) {
-      lines.push(`- ${signalTitle(s, t)} (${signalWeight(s, t)}) ${signalDetail(s, t)} ${linesLabel(s.lines, t)}`);
+      lines.push(`- ${signalTitle(s, t)} ${signalDetail(s, t)} ${linesLabel(s.lines, t)}`);
     }
     if (detection.signals.length === 0) {
       lines.push(`- ${t.signalNone}`);
@@ -709,7 +705,6 @@ export default function CodeDetectorTool({ locale, presetLanguage = "auto" }: Pr
                       <li key={`${s.name}-${i}`}>
                         <div className="signal-list__head">
                           <span className="signal-list__name">{signalTitle(s, t)}</span>
-                          <span className="signal-list__weight">{signalWeight(s, t)}</span>
                           {s.lines.length > 0 && <span className="signal-list__lines">{linesLabel(s.lines, t)}</span>}
                         </div>
                         <p className="signal-list__detail">{signalDetail(s, t)}</p>

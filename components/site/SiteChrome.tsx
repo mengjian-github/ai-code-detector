@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { SiteConfig } from "../../lib/site-config";
 import { SiteEvents } from "../SiteEvents";
+import { ShipsiteHeaderMenu } from "../ShipsiteHeaderMenu";
 
 type ChromeProps = {
   config: SiteConfig;
@@ -64,7 +65,7 @@ export function SiteHeader({ config, currentPath, path }: ChromeProps) {
           ))}
         </nav>
         <div className="ss-header-actions">
-          <details className="ss-header-menu">
+          <ShipsiteHeaderMenu className="ss-header-menu">
             <summary aria-label="Menu">Menu</summary>
             <div className="ss-header-drawer">
               {nav.map((item) => (
@@ -77,7 +78,7 @@ export function SiteHeader({ config, currentPath, path }: ChromeProps) {
                 </Link>
               ))}
             </div>
-          </details>
+          </ShipsiteHeaderMenu>
         </div>
       </div>
     </header>

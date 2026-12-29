@@ -55,7 +55,7 @@
         {
           "title": "Java snippet — output",
           "output": "{\"verdict\":\"unknown\",\"score\":0,\"signals\":[],\"counterexample\":null,\"language\":\"java\",\"inconclusive\":true,\"lines\":8,\"tokens\":28}",
-          "body": "Also **unclear**, for the same reason: eight lines of completely ordinary loop code, with no comment, naming or structural pattern to read. If another tool hands you a confident verdict for this snippet, ask what it is actually looking at."
+          "body": "Notice what does **not** move the verdict: size. This snippet has eight lines and 28 tokens against the JavaScript one's three lines and 26 tokens, and both score 0 — the engine reads writing patterns, not file length, so a longer snippet is not evidence of a human."
         }
       ]
     },

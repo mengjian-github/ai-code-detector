@@ -25,7 +25,7 @@ export default function StaticShellPage({ route, content, config }: NativeRouteP
   const faq = (content as { faq?: { question: string; answer: string }[] }).faq ?? [];
   return (
     <PageShell config={config} currentPath={route.path}>
-      <section className="ss-band" aria-label={content.h1}>
+      <section className="ss-band ss-lines" aria-label={content.h1}>
         <div className="ss-container">
           <p className="ss-eyebrow">{config.brandName}</p>
           <h1 className="ss-h1">{content.h1}</h1>

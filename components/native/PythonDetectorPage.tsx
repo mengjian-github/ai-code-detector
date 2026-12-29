@@ -10,11 +10,17 @@ type Sec = { id?: string; title?: string; body?: string; items?: Item[] };
 
 function inline(body: string, routes: NativeRouteProps["config"]["routes"]): ReactNode {
   // The frozen copy uses markdown links [label](/path/), **bold** and *italic*.
-  const parts = body.split(/(\[[^\]]+\]\([^)]+\)|\*\*[^*]+\*\*|\*[^*]+\*)/g);
+  const parts = body.split(/(\[[^\]]+\]\([^)]+\)|__[^_]+__|\*\*[^*]+\*\*|\*[^*]+\*)/g);
   return parts.map((part, i) => {
     const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
     if (link) {
       return <a key={i} href={resolveHref(link[2], routes)}>{link[1]}</a>;
+    }
+    const dunderBold = part.match(/^__([^_]+)__$/);
+    if (dunderBold) {
+      // A markdown-emphasis-looking span around a code identifier (__main__):
+      // render it as bold markup, not as raw markdown text.
+      return <strong key={i}>{part}</strong>;
     }
     const bold = part.match(/^\*\*([^*]+)\*\*$/);
     if (bold) {
@@ -34,7 +40,7 @@ export default function PythonDetectorPage({ route, content, config }: NativeRou
   const faq = (content as { faq?: { question: string; answer: string }[] }).faq ?? [];
   return (
     <PageShell config={config} currentPath={route.path}>
-      <section className="ss-band" aria-label={content.h1}>
+      <section className="ss-band ss-lines" aria-label={content.h1}>
         <div className="ss-container">
           <p className="ss-eyebrow">{config.brandName}</p>
           <h1 className="ss-h1">{content.h1}</h1>
@@ -47,8 +53,8 @@ export default function PythonDetectorPage({ route, content, config }: NativeRou
         </div>
       </Section>
       {sections.map((section, index) => (
-        <Section key={section.id ?? index} labelledBy={`sec-${index}`}>
-          <SectionHead eyebrow={String(index + 1).padStart(2, "0")} title={section.title ?? ""} id={`sec-${index}`} />
+        <Section key={section.id ?? index} id={section.id} labelledBy={section.id ?? `sec-${index}`}>
+          <SectionHead eyebrow={String(index + 1).padStart(2, "0")} title={section.title ?? ""} id={section.id ?? `sec-${index}`} />
           {section.body ? <p className="ss-lead">{inline(section.body, config.routes)}</p> : null}
           {section.items?.length ? (
             <ol className="ss-points">

@@ -6,7 +6,14 @@ import { resolveHref } from "@/lib/content";
 import type { PageSection } from "@/lib/content";
 
 /** Pricing: the plan cards, the comparison table and the billing FAQ.
- * Free-first launch: no buy button — each plan shows "Coming soon". */
+ * Payments are live: every tier for sale carries its checkout link. */
+const PLAN_TIER_IDS: Record<string, string> = {
+  "Pro": "pro",
+  "Pro yearly": "pro-annual",
+  "Studio": "studio",
+  "Studio yearly": "studio-annual",
+  "500 Compare Credits": "compare-pack",
+};
 export default function PricingPage({ route, content, config }: NativeRouteProps) {
   const currentPath = route.path;
   const sections: PageSection[] = content.sections ?? [];
@@ -30,19 +37,11 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
               characters a line in a 352px card (the narrow-measure finding). */}
           <Grid columns={2}>
             {(plans.items ?? []).map((item) => {
-              const tierId = item.title === "Pro" ? "pro" : item.title === "Studio" ? "studio" : null;
+              const tierId = PLAN_TIER_IDS[item.title] ?? null;
               return (
               <Point key={item.title} title={item.title}>
                 <p>{renderCopy(item.body)}</p>
-                {tierId ? (
-                  <PlanCta tierId={tierId} planName={item.title} />
-                ) : (
-                  <p className="ss-plan-soon">
-                    {item.title === "Pro yearly" || item.title === "Studio yearly"
-                      ? "Yearly billing opens with payments — this site launches free first; the free detector stays free."
-                      : "Credits go on sale with payments — this site launches free first; the free detector stays free."}
-                  </p>
-                )}
+                {tierId ? <PlanCta tierId={tierId} /> : null}
               </Point>
               );
             })}

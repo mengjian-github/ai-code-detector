@@ -39,11 +39,11 @@
     {
       "id": "plans",
       "title": "Plans",
-      "body": "One plan per line below; the table under [What separates the plans](#comparison) carries the numbers that differ between them. Payment plans open soon — the free tool keeps working with no sign-up.",
+      "body": "One plan per line below; the table under [What separates the plans](#comparison) carries the numbers that differ between them. The free tool keeps working with no sign-up.",
       "items": [
         {
           "title": "Pro",
-          "body": "$3 for your first month (new customers), then $5/month (regular price). For one reviewer: everything the free tool checks, plus a monthly comparison allowance and a saved history. Renews at the regular $5/month unless you cancel before the renewal date. Cancel anytime — paid features stay available to the end of the period you have paid for. Coming soon — nothing to buy today."
+          "body": "$3 for your first month (new customers), then $5/month (regular price). For one reviewer: everything the free tool checks, plus a monthly comparison allowance and a saved history. Renews at the regular $5/month unless you cancel before the renewal date. Cancel anytime — paid features stay available to the end of the period you have paid for."
         },
         {
           "title": "Pro yearly",
@@ -51,7 +51,7 @@
         },
         {
           "title": "Studio",
-          "body": "$8 for your first month (new customers), then $12/month (regular price). For classes and teams that compare many snippets a month. Renews at the regular $12/month unless you cancel before the renewal date. Cancel anytime — paid features stay available to the end of the period you have paid for. Coming soon — nothing to buy today."
+          "body": "$8 for your first month (new customers), then $12/month (regular price). For classes and teams that compare many snippets a month. Renews at the regular $12/month unless you cancel before the renewal date. Cancel anytime — paid features stay available to the end of the period you have paid for."
         },
         {
           "title": "Studio yearly",

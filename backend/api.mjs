@@ -47,26 +47,49 @@ function sessionCookie(id, maxAgeSeconds) {
   return attrs;
 }
 
-// The plans the checkout can sell (pricing contract). The webhook matches the
-// local order against this catalog before it grants anything.
+// The plans the checkout can sell, keyed by tier id as the pricing page's
+// checkout links use it (content/pricing.json; the page's prices win).
+// intro.couponVar names a promotion-code var (first-time-customer only,
+// first period only); the order is recorded at the amount the buyer is charged.
 const PLAN_CATALOG = {
-  pro_monthly: { tier: "pro", period: "monthly", amount_usd: 5 },
-  studio_monthly: { tier: "studio", period: "monthly", amount_usd: 12 },
+  "pro": { tier: "pro", period: "monthly", amount_usd: 5, mode: "subscription", intro: { amount_usd: 3, couponVar: "PAYMENT_COUPON_PRO" } },
+  "pro-annual": { tier: "pro", period: "yearly", amount_usd: 50, mode: "subscription" },
+  "studio": { tier: "studio", period: "monthly", amount_usd: 12, mode: "subscription", intro: { amount_usd: 8, couponVar: "PAYMENT_COUPON_STUDIO" } },
+  "studio-annual": { tier: "studio", period: "yearly", amount_usd: 120, mode: "subscription" },
+  "compare-pack": { tier: "compare-pack", period: "once", amount_usd: 9, mode: "payment" },
 };
 
 /* ── Shared, verified fulfillment ──────────────────────────────────────────────
- * One grant path for both the direct /api/pay/webhook handler and the platform
- * relay. It grants only when every check holds: the event type, a real paid
- * status (no_payment_required is never cash), a local pending order persisted
- * before checkout by payCheckout, the same project, plan, amount and currency,
- * and an idempotent transition from pending to paid keyed on the order row.
- * Any mismatch, unknown order or duplicate callback grants nothing and the
- * event is still acknowledged.
+ * One grant path for the direct /api/pay/webhook handler, the platform relay
+ * and the /api/pay/return retrieval. It grants only when every check holds: a
+ * real paid status (no_payment_required is never cash), a local pending order
+ * persisted before checkout by payCheckout, the same project, plan, amount and
+ * currency, and an idempotent transition from pending to paid keyed on the
+ * order row. Any mismatch, unknown order or duplicate callback grants nothing.
  */
 export async function fulfillStripeCheckout(event, env) {
   if (!env.DB) return false;
-  if (!event || !["checkout.session.completed", "checkout.session.async_payment_succeeded"].includes(event.type)) return false;
-  const obj = event.data?.object || {};
+  if (!event || typeof event !== "object") return true;
+  if (!["checkout.session.completed", "checkout.session.async_payment_succeeded"].includes(event.type)) return true;
+  return grantPaidSession(event.data?.object || {}, env, String(event.id || ""));
+}
+
+// Retrieves the exact original checkout server-side with the site's own key
+// and grants it when it matches the saved order (the return path, which does
+// not rely on a webhook).
+async function retrieveAndGrant(sessionId, env) {
+  const key = env.SHIPSITE_ENVIRONMENT === "production" ? env.PAYMENT_SECRET_KEY : env.PAYMENT_TEST_SECRET_KEY || env.PAYMENT_SECRET_KEY;
+  const res = await fetch(`https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(sessionId)}`, {
+    headers: { authorization: `Bearer ${key}` },
+  });
+  if (!res.ok) return null;
+  const session = await res.json();
+  if (String(session.client_reference_id || session.metadata?.reference || "") === "" ) return null;
+  return session;
+}
+
+async function grantPaidSession(obj, env, eventIdStr) {
+  if (!env.DB) return false;
   const meta = obj.metadata || {};
   if (obj.payment_status !== "paid") return true; // unpaid / no_payment_required: acknowledge, grant nothing
   const reference = String(meta.reference || obj.client_reference_id || "");
@@ -80,13 +103,17 @@ export async function fulfillStripeCheckout(event, env) {
   if (!catalog) return true;
   // The same site, plan, tier, amount and currency as the saved checkout.
   if ((env.SHIPSITE_PROJECT_ID || "") && String(meta.shipsite_project_id || "") !== String(env.SHIPSITE_PROJECT_ID)) return true;
-  if (String(meta.plan || order.plan) !== order.plan) return true;
+  if (String(meta.plan || meta.shipsite_tier_id || order.plan) !== order.plan) return true;
+  if (typeof obj.livemode === "boolean" && obj.livemode !== (env.SHIPSITE_ENVIRONMENT === "production")) return true;
+  const expectedPrice = env[`PRICE_${String(order.plan).replace(/-/g, "_").toUpperCase()}`];
+  if (meta.price_id && expectedPrice && String(meta.price_id) !== String(expectedPrice)) return true;
+  if (!order.session_id) return true;
   if (Math.round(Number(obj.amount_total ?? -1)) !== Math.round(order.amount_usd * 100)) return true;
   if (String(obj.currency || "").toLowerCase() !== String(order.currency).toLowerCase()) return true;
   // Idempotent: only the callback that moves the row out of pending grants.
   const paid = await env.DB.prepare(
     "UPDATE orders SET status = 'paid', provider_order_id = ? WHERE id = ? AND status = 'pending'",
-  ).bind(String(event.id || ""), order.id).run();
+  ).bind(String(obj.id || eventIdStr), order.id).run();
   if (!paid?.meta?.changes) return true; // duplicate / concurrent callback
   await env.DB.prepare(
     "INSERT INTO plans (session_id, tier, status, updated_at) VALUES (?, ?, 'active', ?) ON CONFLICT(session_id) DO UPDATE SET tier = excluded.tier, status = 'active', updated_at = excluded.updated_at",
@@ -180,13 +207,21 @@ async function payCheckout(request, env, url) {
     if (isBrowserNavigation(request)) return redirect("/pricing/?checkout=unavailable");
     return json({ error: hasStripe(env) ? "db_unbound" : "stripe_not_connected" }, 503);
   }
-  const plan = url.searchParams.get("plan") || "pro_monthly";
+  const plan = url.searchParams.get("plan") || "";
   const catalog = PLAN_CATALOG[plan];
-  const priceId = env[`PRICE_${plan.replace(/-/g, "_").toUpperCase()}`];
-  if (!catalog || !priceId) {
+  const priceId = catalog ? env[`PRICE_${plan.replace(/-/g, "_").toUpperCase()}`] : null;
+  if (!catalog) {
     if (isBrowserNavigation(request)) return redirect("/pricing/?checkout=unavailable");
-    return json({ error: "stripe_not_connected" }, 503);
+    return json({ error: "unknown_plan" }, 400);
   }
+  if (!priceId) {
+    if (isBrowserNavigation(request)) return redirect("/pricing/?checkout=unavailable");
+    return json({ error: "price_not_configured" }, 503);
+  }
+  // The intro offer is the page's first-period price: charge that amount and
+  // record the order at it, so fulfillment matches what the buyer was charged.
+  const coupon = catalog.intro ? env[catalog.intro.couponVar] : null;
+  const amountUsd = coupon ? catalog.intro.amount_usd : catalog.amount_usd;
   const key = env.SHIPSITE_ENVIRONMENT === "production" ? env.PAYMENT_SECRET_KEY : env.PAYMENT_TEST_SECRET_KEY || env.PAYMENT_SECRET_KEY;
   const origin = url.origin;
   // Persist the opaque order before the redirect, bound to the buyer's session
@@ -203,9 +238,9 @@ async function payCheckout(request, env, url) {
   const reference = `ord_${crypto.randomUUID().replace(/-/g, "")}`;
   await env.DB.prepare(
     "INSERT INTO orders (id, session_id, plan, period, amount_usd, currency, status, provider, provider_order_id, created_at) VALUES (?, ?, ?, ?, ?, ?, 'pending', 'stripe', '', ?)",
-  ).bind(reference, sessionId, plan, catalog.period, catalog.amount_usd, "usd", new Date().toISOString()).run();
+  ).bind(reference, sessionId, plan, catalog.period, amountUsd, "usd", new Date().toISOString()).run();
   const form = new URLSearchParams({
-    mode: "subscription",
+    mode: catalog.mode,
     "line_items[0][price]": priceId,
     "line_items[0][quantity]": "1",
     success_url: `${origin}/api/pay/return?plan=${encodeURIComponent(plan)}`,
@@ -215,7 +250,24 @@ async function payCheckout(request, env, url) {
     "metadata[plan]": plan,
     "metadata[reference]": reference,
     "metadata[period]": catalog.period,
+    "metadata[amount_usd]": String(amountUsd),
+    "metadata[order_id]": reference,
+    "metadata[shipsite_tier_id]": plan,
+    "metadata[price_id]": priceId,
   });
+  const childMeta = catalog.mode === "subscription" ? "subscription_data[metadata]" : "payment_intent_data[metadata]";
+  for (const [k, v] of [
+    ["shipsite_project_id", env.SHIPSITE_PROJECT_ID || ""],
+    ["shipsite_tier_id", plan],
+    ["plan", plan],
+    ["reference", reference],
+    ["order_id", reference],
+    ["price_id", priceId],
+  ]) form.set(`${childMeta}[${k}]`, v);
+  // Keep the session id on the success URL so /api/pay/return can retrieve
+  // and verify the exact original checkout server-side.
+  form.set("success_url", `${origin}/api/pay/return?plan=${encodeURIComponent(plan)}&session_id={CHECKOUT_SESSION_ID}`);
+  if (coupon) form.set("discounts[0][promotion_code]", coupon);
   const res = await fetch("https://api.stripe.com/v1/checkout/sessions", {
     method: "POST",
     headers: { authorization: `Bearer ${key}`, "content-type": "application/x-www-form-urlencoded" },
@@ -292,6 +344,16 @@ export async function handleApi(request, env, ctx) {
     if (session && env.DB) await env.DB.prepare("DELETE FROM sessions WHERE id = ?").bind(session.id).run();
     return new Response(null, { status: 204, headers: { "set-cookie": `${SESSION_COOKIE}=; Path=/; Max-Age=0` } });
   }
+  if (path === "/api/pay/status" && method === "GET") {
+    // What the checkout can charge with right now (owner-accounts.md).
+    const key = env.SHIPSITE_ENVIRONMENT === "production" ? env.PAYMENT_SECRET_KEY : env.PAYMENT_TEST_SECRET_KEY || env.PAYMENT_SECRET_KEY;
+    return json({
+      keysBound: Boolean(key),
+      mode: /^sk_live_|^rk_live_/.test(String(key || "")) ? "live" : "test",
+      project: env.SHIPSITE_PROJECT_ID || "",
+      products: Object.keys(PLAN_CATALOG).filter((id) => env[`PRICE_${id.replace(/-/g, "_").toUpperCase()}`]),
+    });
+  }
   if (path === "/api/pay/checkout" && method === "GET") {
     return payCheckout(request, env, url);
   }
@@ -303,6 +365,19 @@ export async function handleApi(request, env, ctx) {
     return json({ error: "stripe_not_connected" }, 503);
   }
   if (path === "/api/pay/return" && method === "GET") {
+    // Stripe appends the session id to the success URL. Retrieve that exact
+    // original checkout server-side with the site's own key and grant it with
+    // the same atomic, idempotent path the signed webhook uses, so fulfillment
+    // never relies on a webhook arriving (a guest on the preview included).
+    const sessionId = url.searchParams.get("session_id") || "";
+    if (sessionId && /^cs_(test|live)_/.test(sessionId) && hasStripe(env) && env.DB) {
+      try {
+        const session = await retrieveAndGrant(sessionId, env);
+        if (session) await grantPaidSession(session, env, `return:${sessionId}`);
+      } catch {
+        // fall through to the plain return redirect
+      }
+    }
     return redirect("/pricing/?checkout=return");
   }
   if (path === "/api/pay/plan" && method === "GET") {
@@ -327,11 +402,10 @@ export async function handleApi(request, env, ctx) {
   if (path === "/api/pay/webhook" && method === "POST") {
     const payload = await request.text();
     const sig = request.headers.get("stripe-signature") || "";
-    const secret = env.STRIPE_WEBHOOK_SECRET || env.PAYMENT_WEBHOOK_SECRET;
-    const ok = secret
-      ? await verifyStripeSignature(payload, sig, secret)
-      : sig.includes("v1=") && sig.includes("t=");
-    if (!ok) return json({ error: "invalid_signature" }, 400);
+    const secret = env.STRIPE_WEBHOOK_SECRET;
+      if (!secret) return json({ error: "webhook_secret_not_configured" }, 503);
+      const ok = await verifyStripeSignature(payload, sig, secret);
+      if (!ok) return json({ error: "invalid_signature" }, 400);
     try {
       const event = JSON.parse(payload);
       // Acknowledge unrelated notifications without side effects.

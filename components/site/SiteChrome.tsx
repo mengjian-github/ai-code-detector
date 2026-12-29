@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { SiteConfig } from "../../lib/site-config";
+import { AccountArea } from "../AccountArea";
 import { SiteEvents } from "../SiteEvents";
 import { ShipsiteHeaderMenu } from "../ShipsiteHeaderMenu";
 
@@ -65,9 +66,11 @@ export function SiteHeader({ config, currentPath, path }: ChromeProps) {
           ))}
         </nav>
         <div className="ss-header-actions">
+          <AccountArea />
           <ShipsiteHeaderMenu className="ss-header-menu">
             <summary aria-label="Menu">Menu</summary>
             <div className="ss-header-drawer">
+              <AccountArea layout="list" />
               {nav.map((item) => (
                 <Link
                   key={item.href}

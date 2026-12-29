@@ -13,6 +13,18 @@ function redirect(location, status = 302) {
   return new Response(null, { status, headers: { location } });
 }
 
+/** A click on a checkout link is browser navigation; the page's own fetch calls are not. */
+function isBrowserNav(request) {
+  const mode = request.headers.get("sec-fetch-mode");
+  if (mode) return mode === "navigate";
+  return (request.headers.get("accept") || "").includes("text/html");
+}
+
+/** Payments not ready: a visitor who clicked a plan's link lands on a page of the site in plain words. */
+function checkoutUnavailable(plan) {
+  return redirect(`/pricing/?checkout=unavailable&plan=${encodeURIComponent(plan)}`, 302);
+}
+
 const SESSION_COOKIE = "sid";
 
 function hasGoogle(env) {
@@ -261,13 +273,14 @@ async function savedChecks(request, env) {
 }
 
 async function payCheckout(request, env, url) {
-  if (!hasStripe(env)) return json({ error: "stripe_not_connected" }, 503);
-  if (!env.DB) return json({ error: "db_unbound" }, 503);
   const plan = url.searchParams.get("plan") || "pro";
+  const nav = isBrowserNav(request);
+  if (!hasStripe(env)) return nav ? checkoutUnavailable(plan) : json({ error: "stripe_not_connected" }, 503);
+  if (!env.DB) return nav ? checkoutUnavailable(plan) : json({ error: "db_unbound" }, 503);
   const catalog = PLAN_CATALOG[plan];
   if (!catalog) return json({ error: "unknown_plan" }, 404);
   const priceId = env[priceVar(plan)];
-  if (!priceId) return json({ error: "missing_price" }, 503);
+  if (!priceId) return nav ? checkoutUnavailable(plan) : json({ error: "missing_price" }, 503);
   const key = env.SHIPSITE_ENVIRONMENT === "production" ? env.PAYMENT_SECRET_KEY : env.PAYMENT_TEST_SECRET_KEY || env.PAYMENT_SECRET_KEY;
   const origin = url.origin;
   // Persist the opaque order before the redirect, bound to the buyer's session
@@ -315,7 +328,7 @@ async function payCheckout(request, env, url) {
     body: form.toString(),
   });
   const data = await res.json();
-  if (!res.ok || !data.url) return json({ error: "stripe_not_connected" }, 503);
+  if (!res.ok || !data.url) return nav ? checkoutUnavailable(plan) : json({ error: "stripe_not_connected" }, 503);
   // Carry the guest session to the return so the order stays bound to the buyer.
   const headers = { location: data.url };
   if (generatedSid) headers["set-cookie"] = sessionCookie(sessionId, 30 * 24 * 3600);
@@ -401,9 +414,8 @@ export async function handleApi(request, env, ctx) {
     const payload = await request.text();
     const sig = request.headers.get("stripe-signature") || "";
     const secret = env.STRIPE_WEBHOOK_SECRET || env.PAYMENT_WEBHOOK_SECRET;
-    const ok = secret
-      ? await verifyStripeSignature(payload, sig, secret)
-      : sig.includes("v1=") && sig.includes("t=");
+    // No signing secret configured: nothing is verified, nothing is granted.
+    const ok = secret ? await verifyStripeSignature(payload, sig, secret) : false;
     if (!ok) return json({ error: "invalid_signature" }, 400);
     try {
       const event = JSON.parse(payload);

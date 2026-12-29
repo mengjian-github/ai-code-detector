@@ -2,6 +2,7 @@ import type { NativeRouteProps } from "./registry";
 import { PageShell } from "./PageShell";
 import { Section, SectionHead, Grid, Point, MediaFigure } from "./page-parts";
 import PricingPlans from "./PricingPlans";
+import PricingCheckoutNotice from "./PricingCheckoutNotice";
 import { resolveHref } from "@/lib/content";
 import type { PageSection } from "@/lib/content";
 
@@ -26,6 +27,7 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
       {plans ? (
         <Section labelledBy="plans-title">
           <SectionHead title={plans.title} lead={plans.body} id="plans-title" />
+          <PricingCheckoutNotice />
           <PricingPlans items={plans.items ?? []} />
         </Section>
       ) : null}

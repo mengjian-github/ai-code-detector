@@ -212,6 +212,24 @@
   :where(main > .prose-hero, main > .page-head, main > .ss-container > .ss-page-head) > :where(h1:first-child + :is(.prose-lede, .ss-lede, .page-lede)) {
     margin-block-start: var(--space-s); max-inline-size: 68ch; line-height: 1.55; text-wrap: pretty;
   }
+  /* The document band and the first column of a contact page don't have
+     a header. Keep the fallback below authored type and out of tools. */
+  :where(main > :is(section, div):first-child > div:first-child > h1:first-child:has(
+    + p:is(.doc-lede, [class$="-doc-lede"]),
+    + p + section > h2:first-child
+  ):not(:is(.ss-hero, .ss-tool, [data-tool-output], [data-result], [data-operation], [data-capability]) *)) {
+    font-size: var(--step-4); font-weight: 700; line-height: 1.13;
+    margin-block-end: var(--space-s); text-wrap: balance; overflow-wrap: anywhere;
+  }
+  :where(main > :is(.contact-grid, [class$="-contact-grid"]):first-child:has(
+    > div:first-child > h1:first-child + p
+  ):not(:is(.ss-hero, .ss-tool, [data-tool-output], [data-result], [data-operation], [data-capability]) *)) {
+    padding-block-start: var(--space-l);
+  }
+  :where(main > section > :is(.prose-col, [class$="-prose-col"]) > section >
+    h2:first-child:not(:is(.ss-hero, .ss-tool, [data-tool-output], [data-result], [data-operation], [data-capability]) *)) {
+    font-size: var(--step-2); font-weight: 700; line-height: 1.25; margin-block-end: var(--space-xs);
+  }
   /* A full-width article leaves its heading outside the section grid.
      A page already in a container has the opposite problem, two gutters. */
   :where(main > article.ss-article:has(> .ss-section.ss-lines) > h1:first-child) {
@@ -377,6 +395,14 @@
   .ss-tool-body { display: grid; gap: var(--ss-group); grid-template-columns: minmax(0, 1fr); }
   .ss-tool-body:has(> .ss-tool-part:first-child > .ss-drop) { grid-template-rows: 1fr; }
   .ss-tool-body[data-split] > .ss-tool-part:last-child:empty { display: none; }
+  /* A bare result anchor stays available to screen readers but needs no
+     track or gutter until populated, even if a site sets its own grid gap. */
+  .ss-tool-body[data-split]:has(> .ss-tool-part:last-child > :where(
+    div:is(#results, [id$="-results"]):only-child:empty:not([class], [style], [role], [tabindex], [contenteditable])
+  )) {
+    & > .ss-tool-part:first-child { grid-column: 1 / -1; }
+    & > .ss-tool-part:last-child { position: absolute; }
+  }
   /* Keep mounted status regions accessible. When there is nothing visible
      in the second row it must not add a second gutter below the input. */
   .ss-tool-body[data-split]:has(> .ss-tool-part:last-child > *):not(:has(
@@ -880,6 +906,12 @@ header:where(.ss-header) a:where(:not(.ss-primary, .ss-secondary, .ss-header-dro
 /* Older unlayered nav rules can expose the full row alongside the same links
    in the phone drawer. Scope this to the kit's matching pair. */
 @container ss-nav (width < 60rem) {
+  /* A site can set flex: none on its brand outside the cascade layers.
+     Let the name wrap before it pushes the account or menu off the row. */
+  [data-chrome="site"] > .ss-header-row:has(> .ss-header-actions > [data-shipsite-account]) > .ss-brand:has(> .ss-brand-name) {
+    flex-shrink: 1;
+    min-inline-size: 0;
+  }
   [data-chrome="site"] > .ss-header-row > .ss-header-nav:has(+ .ss-header-actions > .ss-header-menu:not([hidden])) {
     display: none;
   }

@@ -769,6 +769,43 @@ img { max-width: 100%; height: auto; }
 }
 .btn--quiet:hover { color: var(--brand-deep); }
 
+/* A two-column grid with an odd number of items: the last one spans the full
+   row instead of leaving a void column beside it. */
+.ss-grid--2 > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+/* Two-column grids (.ss-grid--2) pin --grid-placement to 2 on wide screens:
+   auto-fit used to lay out three ~350px tracks (~35ch a line). Narrow screens
+   stack to one column. Leads keep the 80ch reading measure (~45–90 chars). */
+.ss-grid--2 { --grid-placement: 2; }
+@media (max-width: 40rem) {
+  .ss-grid--2 { --grid-placement: 1; }
+}
+.ss-grid--2 > :last-child:nth-child(odd) :where(p, li) {
+  max-inline-size: var(--ss-measure);
+}
+.ss-lead { max-inline-size: var(--ss-measure); }
+
+/* The layout kit's primary/secondary buttons follow the same three roles:
+   one brand fill, one outline, one quiet — same radius, same family. */
+.ss-primary {
+  border-radius: var(--radius-sm);
+  background: var(--brand);
+  color: #fff;
+  font-family: var(--font-text);
+  font-weight: 600;
+}
+.ss-primary:where(:hover):not(:where(:disabled, [aria-disabled="true"])) {
+  background: var(--brand-deep);
+  color: #fff;
+}
+.ss-secondary {
+  border-radius: var(--radius-sm);
+  font-family: var(--font-text);
+  font-weight: 600;
+}
+
 .btn[aria-disabled="true"],
 .btn:disabled {
   background: var(--paper-deep);

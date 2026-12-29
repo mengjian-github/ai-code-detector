@@ -26,7 +26,9 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
       {plans ? (
         <Section labelledBy="plans-title">
           <SectionHead title={plans.title} lead={plans.body} id="plans-title" />
-          <Grid columns={3}>
+          {/* Two columns: three would leave every reading note under 45
+              characters a line in a 352px card (the narrow-measure finding). */}
+          <Grid columns={2}>
             {(plans.items ?? []).map((item) => {
               const tierId = item.title === "Pro" ? "pro" : item.title === "Studio" ? "studio" : null;
               return (

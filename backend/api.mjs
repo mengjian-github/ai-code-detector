@@ -199,6 +199,20 @@ async function savedChecks(request, env) {
     new Date().toISOString(),
     new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString(),
   ).run();
+  // Server-only trial_task settlement (the one job completion with server
+  // evidence: this Worker verified the session and stored the record).
+  // Never allowed to fail the save.
+  try {
+    const summaryEmpty = !body.summary || !JSON.stringify(body.summary).trim() || JSON.stringify(body.summary) === "{}";
+    const { settleTrialTask, accountAccess } = await import("./trial-task.mjs");
+    await settleTrialTask(env, {
+      sessionId: session.id,
+      jobId: id,
+      access: await accountAccess(env, session.id),
+      outcome: summaryEmpty ? "error" : "ok",
+      costMicros: 0, // jobs run in the visitor's browser: no paid compute, incl. retries
+    });
+  } catch {}
   return json({ saved: true, id }, 201);
 }
 
@@ -544,6 +558,7 @@ const SERVER_ONLY_EVENTS = new Set([
   "paid_task",
   "checkout_expired",
   "payment_failed",
+  "trial_task",
 ]);
 
 function eventId() {

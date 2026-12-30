@@ -2,6 +2,7 @@
   "title": "AI Code Detector Privacy — Your Code Never Leaves the Browser",
   "description": "Does AI Code Detector upload your code? No — checks run in your browser. What data exists and what never leaves your device, listed.",
   "h1": "Privacy policy",
+  "lastCheckedAt": "2026-12-30",
   "heroText": "",
   "ctas": [],
   "sections": [
@@ -60,6 +61,7 @@
     "@context": "https://schema.org",
     "@type": "WebPage",
     "name": "Privacy policy",
-    "url": "https://aicode-detector.com/privacy/"
+    "url": "https://aicode-detector.com/privacy/",
+    "dateModified": "2026-12-30"
   }
 }

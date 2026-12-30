@@ -30,6 +30,13 @@ export default function StaticShellPage({ route, content, config }: NativeRouteP
           <p className="ss-eyebrow">{config.brandName}</p>
           <h1 className="ss-h1">{content.h1}</h1>
           {content.heroText ? <p className="ss-hero-lead">{inline(content.heroText, config.routes)}</p> : null}
+          {(content as { lastCheckedAt?: string }).lastCheckedAt ? (
+            <p className="ss-small ss-last-updated">
+              <time dateTime={(content as { lastCheckedAt?: string }).lastCheckedAt}>
+                Last updated {(content as { lastCheckedAt?: string }).lastCheckedAt}
+              </time>
+            </p>
+          ) : null}
           <div className="ss-closing-action">
             <a className="btn btn--secondary" href="/">Back to the detector</a>
           </div>

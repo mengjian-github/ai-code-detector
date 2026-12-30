@@ -34,7 +34,7 @@ export default function AiCodeTesterPage({ route, content, config }: NativeRoute
   const faq = (content as { faq?: { question: string; answer: string }[] }).faq ?? [];
   return (
     <PageShell config={config} currentPath={route.path}>
-      <section className="ss-band" aria-label={content.h1}>
+      <section className="ss-band ss-lines" aria-label={content.h1}>
         <div className="ss-container">
           <p className="ss-eyebrow">{config.brandName}</p>
           <h1 className="ss-h1">{content.h1}</h1>
@@ -47,8 +47,8 @@ export default function AiCodeTesterPage({ route, content, config }: NativeRoute
         </div>
       </Section>
       {sections.map((section, index) => (
-        <Section key={section.id ?? index} labelledBy={`sec-${index}`}>
-          <SectionHead eyebrow={String(index + 1).padStart(2, "0")} title={section.title ?? ""} id={`sec-${index}`} />
+        <Section key={section.id ?? index} id={section.id} labelledBy={section.id ?? `sec-${index}`}>
+          <SectionHead eyebrow={String(index + 1).padStart(2, "0")} title={section.title ?? ""} id={section.id ?? `sec-${index}`} />
           {section.body ? <p className="ss-lead">{inline(section.body, config.routes)}</p> : null}
           {section.items?.length ? (
             <ol className="ss-points">

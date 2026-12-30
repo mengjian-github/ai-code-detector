@@ -1559,7 +1559,15 @@ img { max-width: 100%; height: auto; }
    non-band sections give their containers, so hero bands never start
    further left than the blocks around them. */
 .ss-band > .ss-container {
-  inline-size: min(var(--ss-feature), 100% - 2 * var(--ss-gutter));
+  inline-size: min(calc(var(--ss-feature) - 2 * var(--ss-gutter)), 100% - 2 * var(--ss-gutter));
+  margin-inline: auto;
+}
+
+/* A section that is itself a lines grid and a band (the home page's Try-it
+   block) keeps the lines container width, so it stays on the same left edge
+   as the ss-lines sections around it. */
+.ss-section.ss-lines.ss-band > .ss-container {
+  inline-size: min(var(--ss-feature), 100%);
   margin-inline: auto;
 }
 

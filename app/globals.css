@@ -594,6 +594,7 @@ img { max-width: 100%; height: auto; }
 .pricing-hero { padding-top: 56px; padding-bottom: var(--space-5); text-align: center; }
 .pricing-hero h1 { font-size: var(--step-4); }
 .pricing-hero .page__lede { margin: var(--space-3) auto 0; }
+.pricing-hero .ss-last-updated { margin: var(--space-3) 0 0; color: var(--ink-faint); }
 
 .billing-toggle {
   display: inline-flex;

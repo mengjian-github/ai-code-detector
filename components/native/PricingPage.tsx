@@ -21,6 +21,7 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
   const comparison = sections.find((s) => s.id === "comparison");
   const samples = sections.find((s) => s.id === "samples");
   const table = comparison?.table;
+  const lastUpdated = (content as { lastCheckedAt?: string }).lastCheckedAt ?? route.lastModified ?? null;
 
   return (
     <PageShell config={config} currentPath={currentPath}>
@@ -28,6 +29,11 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
         <p className="ss-eyebrow">Pricing</p>
         <h1 className="ss-h1">{content.h1}</h1>
         <p className="ss-lead">{renderCopy(content.heroText ?? "")}</p>
+        {lastUpdated ? (
+          <p className="ss-small ss-last-updated">
+            <time dateTime={lastUpdated}>Last updated {lastUpdated}</time>
+          </p>
+        ) : null}
       </Section>
 
       {plans ? (

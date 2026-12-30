@@ -50,6 +50,7 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
       ) : null}
 
       <p className="pricing-cta-note">Already subscribed? <a href="/api/pay/portal" data-shipsite-billing-portal>Manage or cancel your subscription</a> in your billing portal.</p>
+      <p className="pricing-cta-note">Bought as a guest? <a href="/api/pay/restore" data-shipsite-restore-purchase>Restore your purchase</a> — sign in with the Google address you paid with.</p>
 
       {table ? (
         <Section labelledBy="comparison-title">

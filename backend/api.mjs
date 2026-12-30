@@ -432,6 +432,57 @@ export async function handleApi(request, env, ctx) {
     }
     return redirect("/pricing/?checkout=return");
   }
+  if (path === "/api/pay/restore" && method === "GET") {
+    // Guest buyers get their entitlement back: the visitor signs in with the
+    // Google address they paid with, and the site matches that verified email
+    // to the paid checkout session — server-side, never from a return URL.
+    const browserNav = isBrowserNavigation(request);
+    if (!hasGoogle(env)) {
+      if (browserNav) return redirect("/pricing/?restore=unavailable");
+      return json({ error: "google_auth_not_configured" }, 409);
+    }
+    const session = env.DB ? await readSession(request, env) : null;
+    if (!session || !session.email) {
+      if (browserNav) return redirect("/api/auth/google/start?returnTo=" + encodeURIComponent("/api/pay/restore"));
+      return json({ error: "sign_in_required" }, 401);
+    }
+    if (!hasStripe(env)) {
+      if (browserNav) return redirect("/pricing/?restore=unavailable");
+      return json({ error: "stripe_not_connected" }, 503);
+    }
+    const key = env.SHIPSITE_ENVIRONMENT === "production" ? env.PAYMENT_SECRET_KEY : env.PAYMENT_TEST_SECRET_KEY || env.PAYMENT_SECRET_KEY;
+    const email = String(session.email).toLowerCase();
+    let restored = false;
+    try {
+      const rows = await env.DB.prepare(
+        "SELECT id, plan, amount_usd, currency FROM orders WHERE status = 'paid' AND provider_order_id LIKE 'cs_%' ORDER BY created_at DESC LIMIT 25",
+      ).all();
+      for (const order of rows?.results || []) {
+        const res = await fetch(`https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(String(order.provider_order_id))}`, {
+          headers: { authorization: `Bearer ${key}` },
+        });
+        if (!res.ok) continue;
+        const cs = await res.json();
+        // This exact original checkout: same reference, project, plan, amount.
+        if (String(cs.metadata?.reference || cs.client_reference_id || "") !== String(order.id)) continue;
+        if ((env.SHIPSITE_PROJECT_ID || "") && String(cs.metadata?.shipsite_project_id || "") !== String(env.SHIPSITE_PROJECT_ID)) continue;
+        if (!PLAN_CATALOG[order.plan]) continue;
+        if (Math.round(Number(cs.amount_total ?? -1)) !== Math.round(Number(order.amount_usd) * 100)) continue;
+        if (String(cs.currency || "").toLowerCase() !== String(order.currency).toLowerCase()) continue;
+        const paidEmail = String(cs.customer_details?.email || cs.customer_email || "").toLowerCase();
+        if (!paidEmail || paidEmail !== email) continue;
+        await env.DB.prepare(
+          "INSERT INTO plans (session_id, tier, status, updated_at) VALUES (?, ?, 'active', ?) ON CONFLICT(session_id) DO UPDATE SET tier = excluded.tier, status = 'active', updated_at = excluded.updated_at",
+        ).bind(session.id, PLAN_CATALOG[order.plan].tier, new Date().toISOString()).run();
+        restored = true;
+        break;
+      }
+    } catch {
+      // a provider hiccup stays a safe "not found" answer, never a grant
+    }
+    if (browserNav) return redirect(`/pricing/?restore=${restored ? "done" : "none"}`);
+    return json({ restored });
+  }
   if (path === "/api/pay/plan" && method === "GET") {
     // A cookie-free visitor gets only the free plan and the public limits.
     // A buyer's tier is resolved only after their session cookie verifies.

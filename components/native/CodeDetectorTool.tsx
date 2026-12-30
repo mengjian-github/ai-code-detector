@@ -549,7 +549,7 @@ export default function CodeDetectorTool({ locale, presetLanguage = "auto" }: Pr
               {fileName && <span className="tool-file__name">{fileName}</span>}
             </span>
 
-            <button type="button" className="btn btn--secondary" onClick={loadSample} data-demo-sample="">
+            <button type="button" className="btn btn--secondary" onClick={loadSample} data-demo-sample="" data-shipsite-sample="">
               {sampleLoaded ? t.btnSampleLoaded : t.btnSample}
             </button>
 
@@ -644,6 +644,7 @@ export default function CodeDetectorTool({ locale, presetLanguage = "auto" }: Pr
           ref={resultRef}
           data-tool-output=""
           data-verdict={detection?.verdict}
+          {...(sampleLoaded ? { "data-shipsite-sample": "" } : {})}
           data-state={phase === "result" ? "result" : phase === "working" ? "working" : phase === "error" ? "error" : "idle"}
           hidden={phase !== "result" && !(phase === "error" && !!error)}
         >

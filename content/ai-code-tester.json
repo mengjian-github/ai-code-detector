@@ -2,7 +2,7 @@
   "title": "AI Code Tester: Test Whether Your Code Was Written by AI",
   "description": "Run a free AI code test in your browser. Paste code and see line-level evidence of AI-written patterns — no upload, no sign-up, honest inconclusive results.",
   "h1": "AI Code Tester: Test Whether Your Code Was Written by AI",
-  "heroText": "You have a piece of code that might get questioned — a homework submission, a section of a pull request, something you inherited — and you want a read on it before anyone else asks. This page is that test. Paste your code below, choose Python, JavaScript/TypeScript, or Java, and press **Analyze**. The test runs entirely in your browser: no upload, no sign-up, no limit on how many times you run it. What you get back is not a score — it is line-level evidence of the patterns AI-written code tends to repeat, with an honest \"inconclusive\" when there is not enough to say anything at all.",
+  "heroText": "Paste a function into the AI code tester, or choose Try a sample to see a finished report. Select a language if you know it and press Analyze this code. Follow one signal to the lines that prompted it. You can save the result as a text file and run a second check after you edit the source.",
   "ctas": [
     {
       "label": "How your code stays private",
@@ -12,113 +12,153 @@
   "sections": [
     {
       "id": "tool",
-      "title": "Run the test",
-      "body": "This is the site's working detector, preset here for a straight AI-code test. Paste your code into the editor, pick the language, and press Analyze. Everything happens on your device — you can load this page, disconnect from the network, and the test will still work, because nothing is ever sent anywhere. Below the editor you will find a worked example already filled in, so you can press Analyze first and see what a real report looks like before testing your own code. The same engine powers the [full detector on the home page](/); this page simply hands it to you set up for the one question this page is about.",
+      "title": "Run a check you can explain",
+      "body": "If a teammate asks where a piece of code came from, start by collecting the evidence you can actually see. The AI code tester looks for writing patterns in the source you provide. It leaves your function unexecuted. The [full detector on the home page](/) offers another starting point for the same kind of review. Use these three trials to learn what the numbers mean.",
       "items": [
         {
-          "title": "Worked example — a narrated Python helper",
-          "body": "This snippet is editable — change it, re-run it, break it on purpose. It is the kind of code that gets people questioned: nearly every line sits under a comment that restates it, which is the habit reviewers most often read as machine narration."
+          "title": "First trial · a single line",
+          "body": "Start with a fresh editor and type print(42) on one line. Run the check with automatic language detection. In this test the report read one line, one word, language unknown and a pattern score of zero. The verdict was inconclusive. A reader may recognize the print call immediately. This example gives the analyzer very little surrounding text on which to base a language choice."
         },
         {
-          "title": "What the example's output looks like",
-          "body": "Press Analyze with the example in place and the report highlights the narrating comment lines, explains each in plain language, and names the counterexamples — comments that explain *why* rather than restate *what*, or conventional license and doc headers, do not count. Read it the way a reviewer would: every flag carries the line number, a reason, and what would cut the other way. Nothing is summarized into a percentage, because a percentage hides exactly the lines you need to discuss. Verify it yourself: the same snippet run through the [detector on the home page](/) produces the same report, on your machine."
+          "title": "Second trial · an annotated sample",
+          "body": "Click Try a sample. It loads a billing example with comments above functions and calculations. Open the language options, select Python and use Standard. On our run the AI code tester counted 53 lines and 260 words. The pattern score was 4 out of 10. We saw a warning about likely AI patterns. Compare that result with the [detector on the home page](/) using the same text, settings and line breaks."
         },
         {
-          "title": "When the test says inconclusive",
-          "body": "Now delete the comments from the example and shorten it to two or three lines, then press Analyze again. You will get an inconclusive state instead of a verdict. That is the honest branch, not a failure: short, mixed-authorship, minified, or boilerplate code simply does not contain enough pattern material for any reading to mean much. A tool that hands you a confident verdict on three lines is guessing; this one tells you it cannot tell, and you can take that answer at face value."
+          "title": "Check a sample comment against its formula",
+          "body": "In the billing example, find the remark that the fee compounds once per month. Read the multiplication underneath it. The expression scales a principal by a rate and a fraction of a period. It contains no operation that compounds a previous fee. A reviewer should ask which rule the author intended before changing either line. This is a question about what the code does, independent of the warning."
         },
         {
-          "title": "Deciding what to do with the report",
-          "body": "Use these criteria rather than a gut reaction. If the report flags repeated narration on lines you wrote by hand, read each flag against the counterexample and decide whether the habit is really yours — then adjust the code or be ready to explain it. If the flags point at sections you know you copied from documentation or generated with an assistant, you now know which lines will draw attention, and you can rewrite them before submission. If the result is inconclusive on code you care about, lengthen the sample: paste the whole function or module rather than a fragment, and run it again. If the report stays inconclusive on genuinely short code, accept that answer — pushing a tool for a verdict it refuses to give is how false accusations start."
+          "title": "Third trial · an ordinary helper",
+          "body": "We tested an eight-line Python function that counted orders by region. It created an empty dictionary, visited each row, skipped empty regions, incremented the count for a named region and returned the dictionary. The report counted 24 words, listed no matching signals and returned an inconclusive verdict with a zero score. This example gives you a useful comparison with the longer, heavily annotated sample."
         },
         {
-          "title": "Limitations",
-          "body": "The test reads static patterns only. It never executes, compiles, or evaluates your code, and it does not detect AI authorship in general — it surfaces patterns that AI-written code *tends* to repeat, which human writers also produce. A flag is evidence to read, not a verdict about who wrote the file, and no flag, here or anywhere, should be treated as proof for a disciplinary or hiring decision."
+          "title": "What to write in your review",
+          "body": "Write down the name of the example, the selected language, the setting, the number of lines and the specific wording that caught your attention. Then add the question you want answered. For the sample above, ask what the function should do when two billing periods pass. This gives the author a concrete case to walk through with you."
         },
         {
-          "title": "Troubleshooting",
-          "body": "If a result looks wrong: check the language selector first, because analyzing Python as JavaScript produces meaningless signals. Second, make sure the whole snippet made it into the editor — a truncated paste can drop the pattern-bearing lines and flip a report to inconclusive. Third, paste plain text; code pasted as rich text from some editors can carry formatting the analysis does not expect. Fourth, if you see nothing at all after Analyze, re-select the language and press it again — the tool re-reads the editor exactly as it stands, and clearing it wipes the input by design."
+          "title": "Recover if you checked the wrong text",
+          "body": "Select the content in the editor and replace it with the excerpt you meant to inspect. Empty or whitespace-only input cannot produce a useful new analysis. After clearing the field, we entered the single print call again and recovered the original inconclusive result. Check the line count in the fresh report before you save it. A stale copy of a report can outlive the code it describes."
+        },
+        {
+          "title": "Repeat the short case after a long one",
+          "body": "Use the sample, read its result and replace the entire input with the single print call. Check that the new report counts one line. If you still see the billing example, look for a selection that covered just part of the editor. Run the check again only after you can see the intended text. A fresh result should reflect the new input length."
         }
       ]
     },
     {
       "id": "what-it-measures",
-      "title": "What the test actually measures",
-      "body": "The test is static analysis that runs on your device, in your browser. It reads the text you paste and looks for habits that AI-generated code tends to repeat: the same structural shapes used over and over, naming that follows generic model conventions, and comments that narrate the code line by line instead of explaining it. These three families of pattern are what the analysis reads, and everything it reports points back to the specific lines where a pattern appears. It does not run your code, fingerprint it against a database, or query any model — the entire reading happens on the text in the editor, on your machine.",
+      "title": "What does a pattern score measure?",
+      "body": "The AI code tester gives you a score on a ten-point scale, a verdict and information about the text it read. A score of four does not mean a forty percent probability of machine authorship. The scale summarizes how strongly the current input matched the checks. Read the accompanying signals before deciding whether anything needs attention.",
       "items": [
         {
-          "title": "Why line-level evidence instead of a score",
-          "body": "A single number flattens every observation the tool makes into one figure you cannot interrogate, and it invites exactly the wrong conversation — arguing about the number instead of reading the code. Line-level evidence keeps the discussion where it belongs: on a specific line, with a stated reason and a counterexample you can weigh. If you disagree with a flag, you can say precisely why, and you can verify each one against the counterexample the report itself supplies. Evidence also travels: you can print a check record and bring it to a review, whereas a percentage gives the other side nothing to inspect."
+          "title": "Follow a comment signal",
+          "body": "Look for a sentence that simply narrates the next operation. A comment above an empty list might say it creates an empty list. People often write that way when teaching a new language. A generated example may do the same. Decide whether the remark should explain a less obvious choice instead. A useful replacement might identify the order in which later steps expect those entries."
         },
         {
-          "title": "What a flag is, and is not",
-          "body": "A flag means: this line shows a pattern that AI-written code tends to repeat, and here is where the same pattern is normal human style. That is all it means. It is not a claim that a machine wrote the line, and it is not a probability. Human writers produce every pattern the tool reads — narrating comments especially are common in teaching code, onboarding docs, and code written for a reader who is learning. Read each flag, weigh it against the counterexample, and treat the whole report as material for a conversation, not a ruling."
+          "title": "Separate the language setting from the verdict",
+          "body": "A short excerpt can lack the keywords the automatic selector uses. Open the options and choose the actual source language when it is available. This editor offers Python, Java, TypeScript and JavaScript in addition to automatic detection. Keep the text fixed while you change that one setting. A difference between the two reports tells you the setting mattered for this input."
+        },
+        {
+          "title": "Understand what Strict changes in your experiment",
+          "body": "If you want to compare Standard and Strict, save the Standard result first. Change the setting and analyze the identical text again. Compare the signal names and cited lines before looking at the overall score. The AI code tester can only inspect the material you supplied. A second setting supplies another reading of the same excerpt, without adding any information about its origin."
+        },
+        {
+          "title": "Check behavior separately",
+          "body": "A correct function may have several obvious comments. A broken function may have none. For the order counter, make a tiny table with two East rows, a blank region and one West row. A reviewer can check the expected result by hand. East has two orders and West has one. Only a separate test of the implementation can tell you whether it handles that table correctly."
+        },
+        {
+          "title": "Use the smallest piece that explains the finding",
+          "body": "For a comment beside a loop, include the variable initialization and the operation that uses the final value. Those few lines often reveal whether a remark states something obvious or documents a genuine assumption. Leave out unrelated functions. Compare the new line numbers with the excerpt you pasted, since the first line may now be in the middle of the original file."
         }
       ]
     },
     {
       "id": "privacy",
-      "title": "Your code never leaves your device",
-      "body": "No code upload, nothing is sent anywhere, and the analysis runs entirely in your browser. There is no account to create, no server-side processing step, and nothing stored after you close the tab. You can prove this to yourself: load this page, open your browser's network tools, disconnect from the internet, and run the test — it works identically offline, because the reading is local computation on your machine and nothing more. This is the same privacy promise the rest of the site makes, stated here once because it matters before you paste anything.",
+      "title": "Choose a safe excerpt before you paste",
+      "body": "Analysis in this AI code tester runs in your browser. The site can still request interface files and send site activity events. Keep customer identifiers, credentials and private repository details out of practice examples. Where your project has a rule about using external sites, follow it before opening a file.",
       "items": [
         {
-          "title": "What this means in practice",
-          "body": "Paste proprietary code, coursework before submission, or a colleague's unfinished work — none of it travels. That is why this page exists as a self-check: the situations where you want a read on code are exactly the situations where you would not hand that code to a third-party service. The [privacy page](/privacy/) explains the architecture if you want the detail behind the promise."
+          "title": "Build a small substitute",
+          "body": "Copy the shape of a problem into a disposable example. Replace specific customer names with East and West, a project path with a generic label and a private account number with an ordinary integer. Preserve indentation and the type of each field where they matter. Read the [privacy page](/privacy/) for context about the site. If even the structure is confidential, stay with the built-in sample."
+        },
+        {
+          "title": "Review the file you save",
+          "body": "The downloaded report is a separate document. Open it locally, look for quoted text and read any explanation that refers to the original lines. Check your browser's download folder before leaving a shared computer. Removing text from the editor will not remove a file you already saved. Share only the parts the next reviewer actually needs."
         }
       ]
     },
     {
       "id": "reading-results",
-      "title": "How to read the results",
-      "body": "A finished report has two shapes. The first is evidence: highlighted lines, each with the line number, a reason written in ordinary language, and the counterexample naming where the same pattern is normal human style. The second is the inconclusive state, which appears when the input cannot support any reading. Both shapes are honest answers; neither is a score.",
+      "title": "Read a result alongside the original lines",
+      "body": "Imagine the AI code tester highlights a comment in a classroom exercise. You have a submission, a starter file and a rubric asking students to describe their method. Which piece of evidence matters first? Start with the source of that specific line.",
       "items": [
         {
-          "title": "Reading a flag, step by step",
-          "body": "Take one flag at a time. First, go to the cited line and read it in context — a narrating comment above an obvious loop means something different above a subtle business rule. Second, read the reason and ask whether it describes what you actually did on that line. Third, read the counterexample and ask whether your line matches the counterexample more than the pattern. If after all three steps the flag still rings true, you have learned something actionable about how that section reads to a skeptical reviewer; if not, you have grounds to dismiss it, and you can say so specifically."
+          "title": "Match the line to the right revision",
+          "body": "Place the report beside the exact text you submitted. Blank lines and comment blocks change the numbering. If you copied a function from line 100 of a larger file, the first line in the editor can still be line one in the report. Find the quoted words before adding a note to a pull request."
         },
         {
-          "title": "False positives, plainly",
-          "body": "Every detection method has false positives, and this one is no exception. Tightly narrated tutorial code, style-guide-mandated comment density, and generated doc headers can all draw flags from perfectly human work. That is why a flag is framed as evidence to read, never a verdict about authorship — and why the report shows you the counterexample rather than hiding it. If a flag seems wrong, it probably deserves a second look, not a penalty."
+          "title": "Identify shared material",
+          "body": "Look at the starter file. If the comment was already there, mark it as supplied text. A warning on a line everyone received cannot tell you who completed the next function. Run the excerpt containing only the student's additions if you have permission, and note what context you excluded. Keep the two reports separate."
         },
         {
-          "title": "Reading the inconclusive state",
-          "body": "Short code lacks the repetition patterns make sense of. Mixed code — half hand-written, half pasted — dilutes any signal below the level where a reading means anything. Minified code has had exactly the whitespace and naming structure the analysis reads compressed away, and boilerplate is pattern-shaped by definition but tells you nothing about who wrote it. In all four cases the tool reports inconclusive instead of guessing. Read that as the tool declining to guess on thin material — which is the answer you want from anything you plan to act on."
+          "title": "Handle an inconclusive finding",
+          "body": "An inconclusive result can be the appropriate outcome for a small amount of code. Avoid adding unrelated material just to force a stronger label. A sensible follow-up is to ask the author which input would cause a branch to be skipped. A trace through the sample rows often answers more than an additional score."
+        },
+        {
+          "title": "Write a neutral review note",
+          "body": "A useful note might say that the comment above the grouping step describes the loop but leaves the rule for missing regions unexplained. Ask whether an order without a region belongs in a separate bucket. This gives the author a choice to clarify. It also gives a later reviewer a way to see whether the original concern was addressed."
+        },
+        {
+          "title": "Check a counterexample before sending feedback",
+          "body": "Consider a comment telling the reader that a dictionary stores one count per region. In a first programming lesson that note may be exactly what the instructor requested. In an established project the same comment may simply repeat the variable name. The context changes what you would recommend even when the report stays identical. Include that context in the note you send."
         }
       ]
     },
     {
       "id": "when-to-test",
-      "title": "When to run this test",
-      "body": "The moment that brings people here is usually one of three. Before submitting — coursework, a pull request, a contract deliverable — to see which sections would draw a skeptical reviewer's eye while you still have time to rewrite or annotate them. After a question has been raised, to bring specific lines and counterexamples to the discussion instead of defending a file in the abstract. And when taking over code you did not write, to understand which passages read as narrated or templated before you build on them. In every case the point is the same: see the evidence first, on your own device, before anyone else forms an opinion from a number.",
+      "title": "When a second check is worth your time",
+      "body": "Use an AI code tester again when you have a specific change to examine. For example, you may have replaced an outdated explanation with one describing an edge case. Run the same excerpt and compare the wording of any signal. Keep a useful explanation even if a pattern warning remains.",
       "items": [
         {
-          "title": "If your code is Python",
-          "body": "The analysis reads Python through the same line-level method described above, and the site maintains a page dedicated to the Python case — its patterns, its common flags, and a Python-preset version of the tool — at [the Python detector page](/ai-code-detector-python/). Start there if everything you are checking is Python and you want examples in that language."
+          "title": "A Python assignment",
+          "body": "Open [the Python detector page](/ai-code-detector-python/) when the source language is known. Check that pasted code keeps its indentation. A tab converted into spaces may change how the snippet looks in a report, even if a person would read it the same way. For a long module, start with a single complete function and include its docstring."
         },
         {
-          "title": "If you want to compare tools first",
-          "body": "Some readers want to see how browser-only analysis differs from the upload-based services before choosing. The honest, reproducible comparison lives at [the detector comparison page](/best-ai-code-detector/), with the same published snippets and real outputs this site runs on, and no invented scores."
+          "title": "A choice between review tools",
+          "body": "Use [the detector comparison page](/best-ai-code-detector/) to try three published snippets with stored outputs. Compare what each AI code tester lets you verify, how it describes uncertainty and what a second person can recover from an exported report. Keep the examples and the review question identical when you try another service."
+        },
+        {
+          "title": "A teammate asking for evidence",
+          "body": "Download the report as a text file. Our exported copy was named ai-code-detection-report.txt and included the verdict, pattern score, number of lines, word count and language. Record the relevant revision and the setting beside it. If your browser adds a number to a repeated download, use the example name and date to distinguish the two copies."
+        },
+        {
+          "title": "A review before submitting a change",
+          "body": "Read the patch from the recipient's point of view. Which explanation would help someone maintain the function next month? Which comment would become false if a default changed? Those questions give the AI code tester a narrow role in the review. Passing the project's tests and documenting the intended behavior remain separate jobs."
+        },
+        {
+          "title": "A shared helper in two projects",
+          "body": "Two teams can start from the same internal template and receive matching warnings. Compare the approved template with each excerpt. Highlight the lines inherited by both teams before discussing the work each person contributed. If a change appears in only one branch, trace it through that project's history. The text analysis can direct your attention to the overlap, while the revision history explains it."
         }
       ]
     },
     {
       "id": "run-yours",
-      "title": "Test your own code now",
-      "body": "Scroll back to the editor at the top of this page, clear the worked example, paste your own code, choose its language, and press **Analyze**. Run it as many times as you like — there is no limit, no queue, and no record kept. Start with the passage you are least sure about, read each flag against its counterexample, and take the inconclusive state at face value when it appears. That is the whole test: paste, analyze, read the evidence — all of it on your machine."
+      "title": "Finish with a question about your own code",
+      "body": "Return to the editor with one function you have permission to inspect. Choose the language, run the AI code tester and find the first line worth discussing. Write down what the line does, what the comment adds and what evidence would change your view. When nothing is flagged, keep that uncertainty in your notes. A clean pattern report cannot certify authorship or correctness."
     }
   ],
   "faq": [
     {
       "question": "What does an AI code test actually measure?",
-      "answer": "It measures patterns that AI-written code tends to repeat — repeated structural shapes, generic naming conventions, and line-by-line narrating comments — using static analysis on the text you paste. It does not measure authorship, probability, or any percentage; it reports line-level evidence you read and weigh yourself."
+      "answer": "It looks for patterns in source text. The result does not identify a person or a particular model."
     },
     {
       "question": "Is my code uploaded anywhere?",
-      "answer": "No. The section above, \"Your code never leaves your device\", explains how the test works and shows you how to prove it by running the test with your connection disabled. One more detail worth knowing: nothing about your session is remembered either — no cookies, no browser storage, no result history — so closing the tab erases the test completely."
+      "answer": "The detector analyzes the input in your browser. Page assets and site activity are separate from the source analysis. Use a public example when permission is unclear."
     },
     {
       "question": "How should I read a line-level flag?",
-      "answer": "Each flag cites a line number, gives a reason in plain language, and names a counterexample showing where the same pattern is normal human style. Go to the line, check the reason against what you wrote, and weigh the counterexample. A flag is evidence to read, not a verdict about authorship — false positives are expected, and an inconclusive result means the honest answer is that the input cannot support a reading."
+      "answer": "Find the line in your saved input and read a few lines around it. Check the starter material, compare the explanation with the actual operation and record any uncertainty."
     }
   ]
 }

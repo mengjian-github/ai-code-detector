@@ -2,7 +2,7 @@
   "title": "Best AI Code Detector: An Honest, Reproducible Comparison",
   "description": "An honest, reproducible comparison of AI code detector approaches: browser-only vs upload-based services, with snippets, outputs and no invented scores.",
   "h1": "Best AI Code Detector: An Honest, Reproducible Comparison",
-  "heroText": "Most \"best AI code detector\" roundups rank tools nobody re-tested, with scores nobody can reproduce. This page does the opposite: it publishes the exact snippets first, shows the detector's real output for each, and compares two approaches — browser-only static analysis and upload-based services — at the architecture level. Every claim here is one you can check yourself. If you want to start with the tool instead of the comparison, the [free detector on the home page](/) runs in your browser with no sign-up, and your code never leaves your device.",
+  "heroText": "The best AI code detector for a review is one whose findings you can check against the source. Try these three public examples in the [free detector on the home page](/). One triggers a comment warning. The others show why a zero score can hide a problem you still need to fix. You can follow the comparison without uploading private work.",
   "ctas": [
     {
       "label": "Run a snippet on the free detector",
@@ -17,8 +17,8 @@
   "sections": [
     {
       "id": "test-set",
-      "title": "The test set, published first",
-      "body": "A comparison is only worth something if every reader starts from the same inputs. These three snippets — one per supported language — are the fixed test set for this page. They are shown in full so you can paste them into any tool, including ours, and see what you get. They were written to cover the situations people actually bring to a detector: heavily narrated code, plainly hand-styled code, and something short enough that an honest tool should refuse to call it either way. Copy them exactly; reformatting or renaming changes the evidence any detector sees.",
+      "title": "Try a comparison with a known input",
+      "body": "Start with a question you could settle by reading code. Which lines are comments? Which words describe an operation you can already see? Where would you need the larger project to make sense of a name? A useful report should let you follow a finding back to one of those details.\n\nUse the examples exactly as printed for the first pass. Include blank lines and indentation and leave language selection on automatic. Each snippet is a text fixture for inspection. You do not need to install a package, run the program or provide a private repository.\n\nTreat these as excerpts. The Python fragment ends in a return without the surrounding function. In the Java example, a closing brace appears just after the loop and before the return. Keep both details for this experiment. A compiler can reject incomplete examples that a text analyzer still reads. A pattern check can be useful here precisely because you can study these separate questions without executing anything.",
       "items": [
         {
           "title": "Python — narrated billing helper",
@@ -39,8 +39,8 @@
     },
     {
       "id": "outputs",
-      "title": "Real outputs, captured from the live tool",
-      "body": "Every output below was captured by running the snippet above through the live detector on the currently deployed version of this site — not hand-written, not paraphrased. If a future deployment changes the tool's behavior, this page gets re-checked and the date moves; if an output can no longer be captured from the live tool, the snippet is dropped from this page rather than left with a stale or invented result. Last checked: 2026-06-02, against the deployed home page tool.",
+      "title": "What each input returns",
+      "body": "These are the three stored results. We compared the inputs with the analysis code from this edition and checked each field against the examples below. The raw label is the tool's name for a pattern strength. No independent authorship labels exist for this set, so three matching results demonstrate reproducibility only. They cannot tell you the accuracy of this or any other service.\n\nIn these notes, unclear is a plain-language description of the inconclusive outcome. The saved JSON calls that verdict unknown. The cart returns 4 out of 10 and records a single family of signals. Its automatic language field is also unknown. The receipt returns zero with JavaScript recognized. The invoice returns zero with Java recognized. Use both the verdict and the language fields when you compare your own result.",
       "items": [
         {
           "title": "Python snippet — output",
@@ -61,115 +61,135 @@
     },
     {
       "id": "worked-example",
-      "title": "One snippet, walked through inspection",
-      "body": "Numbers on a screen persuade nobody in a code review. What does is being able to point at a line and say \"this, here.\" So take the Python snippet — the only one of the three with enough material to inspect — and walk it the way a reviewer would, using the evidence the tool reports.",
+      "title": "A five-minute comparison you can repeat",
+      "body": "Choosing the best AI code detector starts with the decision you have to make. For a teacher that might be which comment to discuss with a student. For a developer it might be which assumption needs a test. Give both tools the same work and compare the next action each report makes possible.",
       "items": [
         {
-          "title": "Step 1 — paste and read the highlights",
-          "body": "Paste the Python snippet into the [home page tool](/) and choose Python. Line-level highlights mark the comment lines whose only job is restating the code beneath them. Already you can read with your own eyes which lines carry the signal — no score mediates between you and the code."
+          "title": "1. Start with an untouched copy",
+          "body": "Open the [home page tool](/) and paste the cart example. Write down the language setting, line count, number of matching signal types and one quoted line. Keep the original text in a separate local note. If you later change the language or remove a blank line you will have a reference you can reconstruct."
         },
         {
-          "title": "Step 2 — read the plain explanation",
-          "body": "Each highlight carries a sentence in ordinary language: the comment on the first line restates the code under it — narration a reviewer writes once, not while typing the code. That phrasing tells you what kind of habit was observed, so you can agree or disagree on the merits instead of arguing with a number."
+          "title": "Look at both lines in the cart report",
+          "body": "The machine-readable location list points to line 2. The explanation discusses the comment on line 1. Check them together. The comment promises to compute a total, while the assignment underneath sets the accumulator to zero. A reviewer who jumps straight to the number might miss the relationship. Record both lines in a review note, including which one is the comment."
         },
         {
-          "title": "Step 3 — weigh the counterexample",
-          "body": "The report also names what would cut the other way: comments that explain *why* rather than restate *what*, or conventional license and doc headers, do not count as narration patterns. This matters when the snippet's author says \"I always write comments like that.\" Maybe they do — the counterexample gives you the vocabulary to have that conversation honestly, which is exactly what a line-level report is for and what a bare percentage cannot offer."
+          "title": "2. Ask for a specific location",
+          "body": "Read the first comment aloud next to the line it describes. Initializing a running total to zero is already clear from the assignment. Does the explanation tell you why that remark was selected? The best AI code detector for a teaching session should leave enough detail for both people to point to the same passage."
         },
         {
-          "title": "Step 4 — print the record",
-          "body": "The tool can produce a printable check record with the input, the highlighted lines and the explanations. Attach it to the review or keep it with the submission, so the discussion starts from evidence both sides can read."
+          "title": "3. Supply an ordinary explanation",
+          "body": "A workshop might ask beginners to annotate every line before introducing loops. An experienced developer might use identical comments in training material. Both situations could produce this warning. Write one such explanation beside the report. Then ask the author what would change if the cart were empty. Their explanation of the return value is more useful than another score."
         },
         {
-          "title": "Limitations of this example",
-          "body": "One snippet proves one thing: that the tool's evidence is readable and specific. It does not prove the tool detects AI authorship in general — see the honesty section below for why no tool can. It also does not cover longer files, mixed authorship, or heavily refactored code, where signals get weaker and the honest answer is more often unclear."
+          "title": "4. Change one thing",
+          "body": "In a second copy, edit just the opening comment to document a condition a maintainer would care about. For example, specify that each price arrives in cents if that is the rule for your exercise. Run the analysis again. Record whether the location or explanation changes. Leave all other lines intact so that you know which edit you are comparing."
         },
         {
-          "title": "Troubleshooting the worked example",
-          "body": "If you paste the snippet and get something different from the output above: first, check the language selector — JavaScript analysis on Python code produces different (and meaningless) signals. Second, check you pasted the whole snippet; a truncated paste can drop the narrating comments and flip the result to unclear. Third, make sure your editor did not strip or convert whitespace — the analysis reads the text you give it, not what a file explorer renders. If all three check out and the report still differs from this page, the deployed tool has changed since 2026-06-02; treat this page's outputs as out of date and re-run your own capture."
+          "title": "5. Save enough detail for a second reader",
+          "body": "Download the text report and reopen it in a plain text editor. Find the verdict, pattern score, line count, language and signals. Keep your source excerpt separately. Write which setting you used alongside the report because a detected language and a manually selected language can look identical after export."
+        },
+        {
+          "title": "If the two reports disagree",
+          "body": "Count the opening and closing lines first. A pasted code fence adds lines even though it belongs to the surrounding article. A formatter can split one operation into several lines. Check that the second reader used the same excerpt and language setting. If the input matches and the findings differ, preserve both reports and the date. Describe the difference without averaging the numbers."
         }
       ]
     },
     {
       "id": "honesty",
-      "title": "What no detector can honestly claim",
-      "body": "Before any comparison of features, the honest baseline: no tool — this one included — can prove code was written by AI. Public research on detection accuracy, reviewed for source code as well as prose, consistently finds detector performance unreliable enough that a verdict is not defensible: scores sit near chance on paraphrased or mixed-authorship material, and false positives fall hardest on beginner code and conventional patterns — precisely the code students and junior developers write.\n\nA 2026 research review reached the same conclusion: detection scores are too untrustworthy to justify a verdict. Percentages invite the wrong reading — a tribunal verdict where only evidence belongs.\n\nThis page therefore uses three terms, defined once here in plain language:",
+      "title": "How to judge three easy mistakes",
+      "body": "Choosing the best AI code detector by the strongest warning would reward tools that always sound certain. Give an inconclusive report credit when the evidence is thin. Try these three review situations before deciding which result to trust.",
       "items": [
         {
-          "title": "False positive",
-          "body": "Human-written code the tool flags as AI-written. The real-world cost is a student or developer wrongly accused, which is why this tool reports evidence and explanations rather than accusations."
+          "title": "A warning on a required comment",
+          "body": "An assignment asks everyone to explain a running total. Six students follow the instructions. Six similar warnings would be consistent with the exercise itself. Read the starter material alongside each submission and exclude shared instructions from any account of individual work."
         },
         {
-          "title": "False negative",
-          "body": "AI-written code the tool passes as human. Any detector — including this one — will miss AI writing that imitates human habits closely enough."
+          "title": "Silence on a real defect",
+          "body": "A shopping receipt can display the unit price beside a quantity of four, even though a buyer expects a subtotal. The JavaScript sample provides just enough context to ask about that distinction. A zero on the pattern scale says nothing about the intended business rule. Write the expected receipt for four items priced at two dollars each and compare the display."
         },
         {
-          "title": "Unclear",
-          "body": "The tool's explicit third state: the input is too short, too mixed, too minified or too generic for any pattern to mean much. Reporting unclear instead of guessing is a deliberate design choice, and this comparison treats a tool's willingness to say it as a point in its favor."
+          "title": "No answer on a small excerpt",
+          "body": "Two lines that initialise a counter and return its value give you little evidence about the author. If the detector cannot score them, save that result. When you have permission to share the enclosing function, run it separately. Compare the two reports to see which added lines triggered a finding."
         }
       ]
     },
     {
       "id": "evidence-table",
-      "title": "Two architectures, compared on what you can verify",
-      "body": "This is an architecture-level comparison, not a tool-versus-tool beauty contest. The two approaches differ in what evidence they can give you, who sees your code, and whether you can reproduce a result. No scores appear here, because a score added to this table would be exactly the invented authority this page exists to reject.",
+      "title": "Browser analysis and uploaded analysis",
+      "body": "The best AI code detector for a confidential change may differ from the one you would choose for an open teaching exercise. Check the following points using disposable text before you bring either option into a real project.",
       "items": [
         {
-          "title": "Privacy — where your code goes",
-          "body": "Browser-only static analysis (this site): the analysis runs in your browser after the page loads; the code never leaves your device, and the tool keeps working offline. Upload-based services: your snippet is transmitted to a vendor's servers for analysis. What they retain, for how long, and who can see it is whatever their privacy policy says — a promise you verify by reading, not by observing."
+          "title": "Where the input goes",
+          "body": "This page links to a detector that reads the supplied text in the browser. Loading the page can still involve requests for assets and site events. For an alternative that sends source to a server, find out which data it stores and whether a reviewer can delete it. Use only a sample you are allowed to send."
         },
         {
-          "title": "Evidence form — what you are shown",
-          "body": "Browser-only static analysis (this site): line-level highlights, a plain-language explanation per signal, and counterexamples that name what would count the other way — evidence a reviewer can read against the code. Upload-based services: typically a percentage or category label with, at best, a paragraph of justification. A number you cannot trace to a line is not evidence you can use in a review."
+          "title": "What a reviewer can inspect",
+          "body": "Try to reproduce a finding without seeing the final label. A named pattern, a location and the surrounding words give the reviewer something specific to discuss. A percentage on its own leaves the most important question unanswered. What would the reviewer point to if a colleague questioned that result?"
         },
         {
-          "title": "Reproducibility — can you check the check?",
-          "body": "Browser-only static analysis (this site): the same input produces the same report on any device, because the analysis is deterministic and local; this page's outputs were captured from the live tool and can be re-captured by anyone. Upload-based services: outputs depend on a hosted model that the vendor can silently update, so last month's result may not reproduce — and you usually cannot tell whether it changed or why."
+          "title": "What the next reader can repeat",
+          "body": "The best AI code detector for a distributed team should make a second reading possible. Send a teammate the public receipt example, the language setting and the question you asked. Compare findings independently before exchanging reports. Different tools may count words differently, so compare the actual excerpts and reasons before comparing totals."
         },
         {
-          "title": "Access terms — what using it costs and requires",
-          "body": "Browser-only static analysis (this site): no sign-up, no code submitted anywhere, and the free home page tool imposes no per-check charge; paid plans exist for saved records and larger comparison allowances, listed on the [pricing page](/pricing/). Upload-based services: commonly a free tier with a per-month check allowance and paid tiers above it, plus an account requirement — meaning your usage history sits with the vendor."
+          "title": "What one more check costs",
+          "body": "Use the [pricing page](/pricing/) to see what this site currently lists. For any alternative, check how it counts one large file, a second pass on a correction and a report export. A plan that includes many checks can still be a poor fit if a single source file exceeds the permitted size."
+        },
+        {
+          "title": "A review you can hand to another person",
+          "body": "Try closing the browser after saving a report. Hand the public example and the report to someone who has never seen the page. Ask them which part of the fragment they would inspect and how they would reproduce the finding. If they need an account, a project permission or the original browser session, record that requirement before deciding how the team will work."
         }
       ]
     },
     {
       "id": "where-rivals-win",
-      "title": "Where upload-based services genuinely win",
-      "body": "An honest comparison names what the alternative does better. Here is what upload-based services can offer that this site does not:",
+      "title": "When to include a hosted service in the trial",
+      "body": "For some teams the best AI code detector must work inside an existing review process. A hosted product might help in these situations. Test each requirement on the particular service before treating it as included.",
       "items": [
         {
-          "title": "Generative model access",
-          "body": "A hosted service can run large learned models that no browser page can, and those models can pick up statistical textures in generated code that a fixed set of static patterns cannot. If the question is strictly \"which architecture can detect more,\" a server-side model has more capacity available to it."
+          "title": "A weekly review queue",
+          "body": "Ask a second reviewer to find the exact line you marked yesterday. Check whether they can see the source version, reproduce the report and record disagreement. If nobody needs access after the meeting, a small local report may be easier to manage."
         },
         {
-          "title": "Organization features",
-          "body": "Vendor platforms can store results across a team, dashboard whole repositories, and enforce policy at the organization level. This site deliberately does not do organizational compliance or disciplinary reporting — those are outside its scope, not features it does badly."
+          "title": "A language missing from the selector",
+          "body": "Try one ordinary function in the language your team actually uses. Include an idiom you can explain, such as a common way to handle an empty sequence. Look for a reason grounded in that language. Recognition of the file extension alone tells you very little."
         },
         {
-          "title": "Broader language coverage",
-          "body": "Services with server-side models can accept more languages than this tool's three (Python, JavaScript/TypeScript, Java). If your snippet is in an unsupported language, this tool will not pretend to analyze it."
+          "title": "Integration with a project",
+          "body": "Use a public practice change to check how the result appears during review. Find out whether a warning follows the same line after a harmless edit above it. An annotation that points at the wrong line can cost a reviewer more time than opening a separate local report."
+        },
+        {
+          "title": "A record of changes over time",
+          "body": "Imagine that an explanation you questioned in March has been rewritten by June. An old annotation that follows a line number can land on a different function after a refactor. Ask to see the source at the time of the review. If the service cannot retain a reference to that edition, keep a dated copy of the public exercise with the report yourself."
         }
       ]
     },
     {
       "id": "unverified",
-      "title": "What this page refuses to do",
-      "body": "Plenty of tools and vendor claims never got tested here, and this page says so instead of inventing a ranking around them. There are no review scores, no user counts, no accuracy percentages and no test outcomes for any third-party tool on this page, because none of them were observed. Any vendor's accuracy claim you read elsewhere should be treated the way this page treats its own outputs: worth believing only if the vendor publishes the inputs and lets you reproduce the result. The absence of a score column above is not a gap — it is the finding.",
+      "title": "Build a small test set of your own",
+      "body": "To decide on the best AI code detector for your team, use examples whose history you know. Keep your practice set separate from any real assessment. A small pilot can expose a bad fit well before you need a larger evaluation.",
       "items": [
         {
-          "title": "How to test any claim yourself",
-          "body": "The method this page uses is portable: fix your inputs first, capture outputs from the live tool rather than trusting screenshots, note the date, and drop anything you cannot capture. Apply it to any tool that will take your snippet — and note what happens to your code when you paste it into a tool you have not checked the privacy terms of."
+          "title": "A worksheet for each case",
+          "body": "Write down the purpose of the function, the origin you can document, the input length and the language setting. Leave separate spaces for the reported pattern, a possible innocent explanation and the action a reviewer took. Include one documented tutorial, one routine utility and one ambiguous fragment. Count uncertain results separately. Otherwise a service that declines every hard case can appear unusually accurate."
+        },
+        {
+          "title": "A useful negative control",
+          "body": "Give the same snippet two different file names without changing the characters inside. Run each through the same input path with the language set explicitly. Note whether the reports agree. If they disagree, investigate the input handling before concluding anything about who wrote the function. A good test separates a change in the source from a change in how it was supplied."
+        },
+        {
+          "title": "A tie between two useful reports",
+          "body": "Suppose both candidates identify the same cluster of comments. One shows them in context. The other exports a report a colleague can open without special software. The best AI code detector for a live meeting may be the first. If reviews happen across time zones, the second may save more work. State which constraint decided the choice so the team can revisit it later."
         }
       ]
     },
     {
       "id": "handoff",
-      "title": "Decide with the tool, not the roundup",
-      "body": "The decision this page supports is not \"which brand is best\" but \"which architecture can show me evidence I can defend.\" If you need line-level proof you can read with your own eyes, code that never leaves your device, and results you can reproduce tomorrow, the browser-only approach is the one that offers it — and the decision criteria in the table above are the checklist to apply to any tool. Start with your own snippet: paste it into the [free detector on the home page](/) and see line-level evidence immediately, no sign-up. Before you do, skim the [privacy page](/privacy/) so you know exactly what stays on your device, and the [pricing page](/pricing/) if you want saved records for regular reviews.",
+      "title": "Choose by the work a report saves",
+      "body": "Run one public example in the [free detector on the home page](/) before comparing plans. Review the [privacy page](/privacy/) for how the site handles data and the [pricing page](/pricing/) for current terms. Keep a short list of tasks the tool actually helped you finish.",
       "items": [
         {
-          "title": "Your decision criteria, in one list",
-          "body": "Can the tool show you the specific lines behind its conclusion? Can you reproduce the result from the same input? Does it say unclear when the input cannot support a conclusion? Does your code leave your device? Does it publish its method and its false positives? If a tool fails any of these, no score it shows you makes up for it."
+          "title": "What counts as a useful outcome",
+          "body": "For a class, the best AI code detector may be the one that gets a student to explain why a comment repeats an assignment. For a code review, a good result may be a precise question about an assumption. If the real decision is whether a program works, put the expected output and a test case first. Choose a pattern checker only for the questions its report can answer."
         }
       ]
     }
@@ -177,15 +197,15 @@
   "faq": [
     {
       "question": "Why does this page compare architectures instead of naming one winning product?",
-      "answer": "Because the differences that decide real use — privacy, evidence form, reproducibility — come from the architecture, and a brand ranking can go stale the day a vendor updates a model. Name the properties you need, then pick the tool that has them; the table above is that checklist."
+      "answer": "The useful comparison depends on what you can share and which evidence you need to carry into a review. These examples let you test those requirements directly."
     },
     {
       "question": "Can I submit this page's snippets to a rival tool to compare results?",
-      "answer": "Yes — that is why they are shown in full. That is exactly the reproducibility this page argues for. Just read the rival's privacy terms first: with an upload-based service, your test input becomes code transmitted to their servers."
+      "answer": "Use the printed examples only where the service permits them. Start without private code. Keep the input and language setting identical across tools."
     },
     {
       "question": "The verdicts here are only one \"ai\" and two \"unclear\" — is that a real test?",
-      "answer": "It is a real, small, fully published test: three inputs, chosen to cover narration-heavy, hand-styled and ambiguous code, with outputs you can re-run in seconds. A page showing forty unverifiable outcomes would be less testable, not more. Add your own snippets on the [home page tool](/) to extend it."
+      "answer": "It is a reproducibility check with no authorship ground truth. Try another public excerpt in the [home page tool](/) to see whether the report helps you ask a more precise question."
     }
   ]
 }

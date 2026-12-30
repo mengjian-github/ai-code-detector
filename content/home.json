@@ -2,7 +2,7 @@
   "title": "AI Code Detector — Check Code for AI Patterns, Free & Private",
   "description": "Paste Python, JavaScript, or Java and get line-level evidence of AI-written patterns. Runs in your browser — no code upload, no sign-up, free.",
   "h1": "AI Code Detector",
-  "heroText": "This AI code detector checks pasted code for AI-writing patterns and points at the exact lines: each flag comes with a plain explanation and a counterexample. The analysis is browser-only — no code upload, no account, no credits — and when a snippet is too short, mixed, or generic to judge, it tells you that instead of guessing.",
+  "heroText": "Paste a function or open a text file to see which lines merit a closer look. This AI code detector shows repeated patterns, a reason for each flag and an example of an innocent explanation. A report describes the code. It cannot identify the person who wrote it.",
   "ctas": [
     {
       "label": "Analyze my code",
@@ -111,28 +111,64 @@
     },
     {
       "id": "how-to-detect",
-      "title": "How to detect AI-generated code",
-      "body": "Before you reach for a tool, most AI-written code gives itself away to a careful reader. These are the signals you can verify by eye — the same patterns the detector at the top of this page scores automatically.",
+      "title": "How to read an AI code detector report",
+      "body": "Start with a question a reviewer could answer by looking at the file. Do these comments explain a choice? Are two similar blocks meant to follow the same rule? The AI code detector looks at the text without running it. Open the relevant lines in your editor before acting on a match.",
       "items": [
         {
-          "title": "Uniform naming",
-          "body": "Every function and variable follows one tidy template: process_data, handle_input, format_output — same style, same length, same abstraction level throughout the file."
+          "title": "Try a short control first",
+          "body": "Enter a single line such as print(42) and choose Analyze. In our run the AI code detector reported an inconclusive result, zero out of ten and no flagged lines. The line still has a clear purpose. The checker simply has too little evidence to say anything useful about a writing pattern. If you see this on your first attempt, keep the result as a reminder of how the report handles a tiny input."
         },
         {
-          "title": "Boilerplate comments",
-          "body": "Each function opens with a one-line summary, and block comments restate the code beneath them instead of explaining why it is written that way."
+          "title": "Check which version you pasted",
+          "body": "Suppose a teammate says the comments in a pull request look unusually repetitive. Open the exact revision under review and select the function together with its leading comments. A selection copied from a side-by-side diff can include plus signs, line numbers and deleted text. Use the source view instead. Write down where the selection begins so a flag on line four of the pasted text takes you back to the right place in the repository."
         },
         {
-          "title": "Overly even structure",
-          "body": "Functions come in near-identical sizes, each with the same guard clause, loop skeleton, and return shape — a rhythm no single human author sustains."
+          "title": "Match the check to a particular decision",
+          "body": "A maintainer reviewing a CSV reader may care about how short rows are handled. A colleague reading the same file may be responsible for explaining a new column to users. Give each person a useful starting point. Describe the assumption in the comment and the part of the function it belongs to. Neither needs an estimate of who typed the code to decide whether the example in the documentation should change."
         },
         {
-          "title": "Missing edge-case handling",
-          "body": "Empty input, unusual encodings, and boundary values go unhandled while the happy path is polished; nothing raises or refuses bad input."
+          "title": "Pick the language you can verify",
+          "body": "The language selector lives under More options. Automatic detection can be uncertain on a helper that has no imports, file extension or recognizable declaration. If you know the language, select it and note that choice with the result. Keep the sensitivity setting the same when two reviewers compare reports. A change in the settings is a change in the test, even when both people have the same text in front of them."
         },
         {
-          "title": "Generic error handling",
-          "body": "Broad catch-all blocks — except Exception or catch (e) — that log and move on instead of telling one failure from another."
+          "title": "Read the first line reference in context",
+          "body": "A comment that translates the next statement into English can help a first-time reader learn a loop. In a library maintained by experienced developers, the same comment might contribute little. When an AI code detector highlights it, read the surrounding paragraph and identify the intended audience. Useful feedback would point out a missing assumption, such as why an empty region is ignored. A claim about the writer would tell the maintainer nothing about that decision."
+        },
+        {
+          "title": "Test the repeated rule",
+          "body": "Imagine two routines that apply a discount to an order and to a refund. Their control flow may look almost identical. Before suggesting a shared helper, ask what should happen if only part of the order is returned. A small example with three items and one return gives the reviewer something concrete to check. Keeping the routines separate can be justified if they must preserve different business rules, even if the AI code detector finds a strong resemblance."
+        },
+        {
+          "title": "Distinguish style from ownership",
+          "body": "Variable names can follow a regular pattern because a team uses a naming guide. A parser may create most of a source file from a schema. A student may be following the exact template that came with an exercise. Identify those constraints before reading the score. A useful review note says which parts came from a scaffold, which were edited and where the instructions can be found. The detector has no access to that history."
+        },
+        {
+          "title": "Make sense of a zero score on a longer example",
+          "body": "We checked an eight-line Python helper that built a dictionary of order counts by region. It skipped an empty region, increased the count for each remaining row and returned the dictionary. The report showed eight lines, 24 words, Python and zero out of ten. No signal was listed. That result did not tell us whether skipping the empty rows was correct. We still needed an example with a missing region and a decision from the team that owned the data."
+        },
+        {
+          "title": "Understand what a positive score counts",
+          "body": "The AI code detector groups its observations into comment patterns, repeated structures and naming patterns. The number at the top summarizes matches on a ten-point scale. It has no conversion into a percentage of machine-written lines. If one comment explains a flag, the conclusion has to stay about that comment. It would be a mistake to extend it to unrelated modules, the rest of the project or a developer’s previous work."
+        },
+        {
+          "title": "Read a counterexample before forming a conclusion",
+          "body": "A short example next to a flag is there to show how a similar pattern can arise in another context. Say a helper uses very regular names for matching fields in a request and a response. Compare those names with the public interface. If a reader expects identical names at that boundary, consistency makes the code easier to follow. Record that explanation and move on to a question the code itself can settle."
+        },
+        {
+          "title": "Use the report in a classroom",
+          "body": "Start with the assignment prompt and any starter files the class received. Ask the student to talk through one decision and explain what would happen on an unfamiliar input. Give them the same opportunity to show drafts or tests that any other student would have. An AI code detector can help you pick a line to discuss. It cannot establish a course policy violation, and an inconclusive result should stay inconclusive in your notes."
+        },
+        {
+          "title": "Decide what to send to a colleague",
+          "body": "The text download gives you a record you can inspect before you share anything. Check the language, the counts, the reported signals and any excerpts. Keep internal names and personal data out of a public issue. In a private review, attach only the observations needed to reproduce the question. Include the selected version and settings in your own note so the person opening it tomorrow can work with the same evidence."
+        },
+        {
+          "title": "Separate analysis from running tests",
+          "body": "Pasting code here does not execute it. A function can have an ordinary-looking structure and still mishandle a boundary value. It can also have several flags and pass every documented example. For the region counter, we would test two orders in one region, a row with no region and an empty list. Run those cases in the project’s own test environment. Keep the result of that test separate from the wording of the detector report."
+        },
+        {
+          "title": "When the report looks different on another screen",
+          "body": "First check the language and sensitivity. Then check whether both inputs include the same comments, tabs and blank lines. A folded block in an editor can make a long selection look short. Download both reports and compare the line count before comparing the labels. If the same input produces an unexpected result, keep a small example you are allowed to share and describe what you expected the AI code detector to show."
         }
       ],
       "snippets": [
@@ -153,31 +189,45 @@
     },
     {
       "id": "limits",
-      "title": "Limits and false positives",
-      "body": "No detector can hand you a truth verdict on code. A UC Irvine study found text AI detectors distinguishing human-written from AI-written text at roughly coin-flip accuracy ([coverage of the study](https://dev.to/aijournalnow/ai-code-humanizer-does-it-work-and-should-you-use-one-3gc4)), and a 2026 review of the field concluded that no tool can credibly detect AI-generated code ([the review](https://prodogon.com/blog/software-engineering/can-ai-generated-code-be-detected)).",
+      "title": "How much evidence is enough to act on?",
+      "body": "An AI code detector sees a single artifact. To trace how a function took shape, start with the failing test, the first implementation and the review comment that led to the next revision. If you have read [coverage of the study](https://dev.to/aijournalnow/ai-code-humanizer-does-it-work-and-should-you-use-one-3gc4) about text detection or [the review](https://prodogon.com/blog/software-engineering/can-ai-generated-code-be-detected) of code detection, keep the test material in mind. Findings about a different tool or a different kind of writing do not measure this checker’s accuracy.",
       "items": [
         {
-          "title": "False positives",
-          "body": "Beginners, style-guide followers, and tutorial-trained developers write regular, well-commented code that overlaps machine patterns. Every flag is a question to review, not a finding; the counterexample shows you the innocent case."
+          "title": "When a flag deserves a change",
+          "body": "An outdated comment says a function sorts dates in local time. A nearby test expects UTC. The mismatch is a reason to ask the author which convention the callers need and to update the inaccurate statement. The reason for the edit is the conflict you can demonstrate. A high score would add nothing to it."
         },
         {
-          "title": "No percentage score",
-          "body": "The tool reports line-level evidence and names what it saw, because a single percentage hides the reasoning and invites over-reading. There is no accuracy claim behind such a number for code."
+          "title": "When to leave code alone",
+          "body": "A schema generator creates ten matching accessors. The repository names the generator and the command that produced the file. Editing one accessor by hand would break consistency and disappear on the next build. Review the schema and generator settings if there is a real defect. Otherwise retain the generated file."
         },
         {
-          "title": "When it says inconclusive",
-          "body": "Short snippets, mixed human and AI lines, minified bundles, and generated boilerplate leave too little pattern to say anything. The result then is an explicit inconclusive state, which is the honest answer."
+          "title": "When to ask for another source",
+          "body": "An AI code detector cannot retrieve a commit, compare a student’s private drafts or know who suggested an edit during a pairing session. If provenance matters, use the project’s approved records and let contributors explain their work. Without that context, preserve uncertainty instead of turning a tentative signal into an accusation."
         },
         {
-          "title": "What it is not for",
-          "body": "The report supports your own review before a submission or a code review. It is not evidence for disciplinary action, and it cannot prove who wrote a line."
+          "title": "What to do with a mixed file",
+          "body": "A hand-written implementation can sit inside a generated wrapper. Name the part you inspected and keep the report attached to that portion. If a teammate later replaces the implementation, the old findings belong to the earlier revision. Run a new review on the new version before using any of those observations again."
         }
       ]
     },
     {
       "id": "compare",
-      "title": "Two snippets, one question",
-      "body": "When the question is whether two pieces of code share a source — a suspected copied submission, your old draft versus what an AI tool returned — the code similarity comparison puts them side by side and reports the matched lines with their line numbers in both snippets, all in the browser, as part of the same free check."
+      "title": "Comparing two versions of the same function",
+      "body": "The editor takes one input at a time. The table illustrates how you might record matching lines during a manual comparison. Use a source diff for exact line matches, then run the AI code detector on each version separately if you want to compare the writing patterns. Save the two reports under different filenames.",
+      "items": [
+        {
+          "title": "Keep the two questions separate",
+          "body": "A diff may show that a calculation changed from counting all rows to counting only accepted rows. A pattern report might be identical for the two revisions. The change in behavior still calls for a test. Conversely, moving a comment can change the line number in a report while leaving the calculation intact. Put the behavior change first when writing the review."
+        },
+        {
+          "title": "A short review note you can reuse",
+          "body": "For the order counter, try recording the revision, the language setting, the range of lines, the observation and the next test. A finished note might say that two names follow the export schema, the unmatched row is silently dropped and an example with a missing region is needed. A colleague can act on that note without needing to agree with a score from the AI code detector."
+        },
+        {
+          "title": "Pick a stopping point",
+          "body": "Once you have a specific question, a supporting line and a way to check it, stop collecting scores. If the report offers no usable evidence, say that plainly. For a second opinion on the method, the comparison page provides the same inputs and outputs for several short examples. Those examples make the scope of an AI code detector easier to judge than a claim that one tool always wins."
+        }
+      ]
     },
     {
       "id": "start",
@@ -188,11 +238,11 @@
   "faq": [
     {
       "question": "Does my code get uploaded anywhere?",
-      "answer": "No. The analysis is browser-only: the code you paste is read by the page itself, and there is no code upload at any point. After the page has loaded, the check even works with your network blocked, which is the easiest way to confirm nothing leaves the device."
+      "answer": "The AI code detector reads your input in the browser. The analysis does not need to upload the source to calculate a result. Use an example you are allowed to share and keep credentials and personal data out of your input."
     },
     {
       "question": "Why is there no AI-percentage score?",
-      "answer": "Because a percentage would be invented. Independent studies put text-detector accuracy near coin-flip level, and this tool will not attach a made-for-marketing number to your code. You get named patterns at specific lines instead, plus an inconclusive state when the input is too thin to judge."
+      "answer": "The score measures matches to a set of rules. It cannot tell what percentage of a program came from a person or a model."
     },
     {
       "question": "When should I ignore a flag?",
@@ -200,7 +250,7 @@
     },
     {
       "question": "Can it compare two snippets for similarity?",
-      "answer": "Yes — the code similarity comparison runs two pasted snippets in the browser and reports the lines they share, with line numbers in both. It is free, like the detector here."
+      "answer": "The editor analyzes one snippet at a time. For a line-by-line comparison, open a diff of the two files. You can save a separate pattern report for each revision."
     }
   ],
   "schema": {

@@ -2,7 +2,7 @@
   "title": "AI Code Detector for Python — Check Code in Your Browser",
   "description": "Check Python code for AI-generated patterns. Line-level flags, honest inconclusive results, and code that never leaves your browser.",
   "h1": "AI Code Detector for Python",
-  "heroText": "This page runs the same browser-only engine as the [main detector](/), with the language picker already set to Python. Paste your Python, press Analyze, and read line-level flags with plain explanations and counterexamples — or an honest \"inconclusive\" if the code is too short or too ordinary to call. Nothing is uploaded: the analysis is static and runs entirely in your browser, so it keeps working even with your connection cut after the page loads. The sections below document exactly which Python-specific patterns the shipped engine looks for, with runnable snippets you can verify yourself.",
+  "heroText": "Open this AI code detector for Python with the language already selected. Paste a function, choose Analyze and inspect the line references in the report. The [main detector](/) starts with automatic language selection. The checks here read Python as text without executing your program.",
   "ctas": [
     {
       "label": "How your code stays private",
@@ -12,102 +12,126 @@
   "sections": [
     {
       "id": "detector",
-      "title": "The detector, Python preselected",
-      "body": "The editor below is empty on purpose — no sample code is loaded until you ask for one with the Try-a-sample control, so you never accidentally analyze text that isn't yours. Python is already selected; you only need to paste and press Analyze. A worked example follows immediately below the tool, with the real checked output, its limits, and what to do if your result looks different.",
+      "title": "Check a Python function and save the evidence",
+      "body": "Try an example where you already know the intended behavior. That makes it easier to tell whether a flag is useful. This AI code detector for Python reports writing patterns. It cannot discover how a function behaves when a dictionary key is missing or a business rule changes.",
       "items": [
         {
-          "title": "Worked example — narrated Python helper",
-          "body": "This is the style people most often get questioned about: nearly every code line sits under a comment that restates it. Paste it into the tool above with Python selected and you get line-level flags on the narrating comment lines, each with a reason and a counterexample."
+          "title": "Start with a small counting function",
+          "body": "Our first example takes a sequence of order records. It starts with an empty dictionary called counts. For every row it reads the region with row.get, skips a missing or empty region and adds one to the corresponding count. The final line returns the dictionary. This makes a compact control because the loop has a real decision in it, and there is a clear question to ask about that decision."
         },
         {
-          "title": "The checked output",
-          "body": "The verdict field reads **ai**, driven by one signal: comment patterns. Every flagged line is listed by number, the explanation is one sentence in ordinary language, and the counterexample shows the kind of comment that does *not* fire — comments that explain why rather than restate what, and conventional license or doc headers. You can reproduce this output exactly by pasting the snippet above into the tool at the top of this page."
+          "title": "Try the same inputs by hand",
+          "body": "Suppose four orders have regions North, South, North and an empty string. The counting function should return two orders for North and one for South. The fourth disappears. Are you counting the number of orders placed, or the number that already have a shipping region? Write down the question before looking at the score. An AI code detector for Python receives no instructions about whether a missing region belongs in a separate bucket."
         },
         {
-          "title": "What this example proves — and doesn't",
-          "body": "It proves the evidence is specific and readable: named lines, a stated habit, a counterexample. It does not prove the tool detects AI authorship in general. Short files, mixed authorship and heavily refactored code weaken every signal, and for those the honest result is the inconclusive state — paste three lines of ordinary loop code and the tool reports **unclear** with no flags rather than guessing. Flags are evidence for review, never verdicts, and false positives are possible for every pattern listed below; that is why each one ships with its counterexample."
+          "title": "Read the file summary",
+          "body": "With Python selected, our eight-line example returned 24 words, no signal and a pattern score of zero out of ten. The visible verdict was inconclusive. We downloaded the text report and checked the language and counts against the result on the page. These figures describe this particular selection. A version with a module header, comments or surrounding tests has a different input and may have a different report."
         },
         {
-          "title": "Troubleshooting",
-          "body": "If your output differs from the one above: first check the language selector — analyzing Python code under another language produces different, meaningless signals. Second, check the paste is complete; truncation drops narrating comments and can flip the result to unclear. Third, make sure your editor didn't strip indentation or whitespace — the analysis reads the text you give it. Fourth, reformatted or renamed code is different code: renaming variables or rewriting comments changes the evidence any detector sees."
+          "title": "Use a second example with a known signal",
+          "body": "The comparison page includes a Python loop that adds item prices. It has several comments explaining the next operation. The published report points to comment patterns. Read the highlighted line and try to explain what it adds for a new maintainer. A teaching example may be deliberately explicit. The same explanation next to a long-lived billing rule could miss the one thing a reviewer needs to know, such as which discounts apply."
         }
       ]
     },
     {
       "id": "python-signals",
-      "title": "The Python patterns this engine actually flags",
-      "body": "Everything below was verified against the currently deployed engine by running each snippet through the live tool and reading the real output. Patterns that did not fire were dropped from this list rather than documented from theory. Each kept pattern comes with a runnable snippet and the counterexample the tool reports alongside it — the honest shape of the evidence, since every one of these habits is also written by humans. Last checked: 2026-06-02, against the deployed home page tool; the list is re-verified on a 90-day review cadence and the date moves with the check.",
+      "title": "What an AI code detector for Python can tell you",
+      "body": "The three groups of evidence available here concern comments, repeated structure and naming. The questions below show how those observations fit into an ordinary Python review. Some are checks for a person to perform. You should not expect a separate automatic warning for every example.",
       "items": [
         {
-          "title": "1. Over-generic docstring structures",
-          "body": "Docstrings whose only content restates the function name, parameter names and return — 'Calculate the total' above a function named calculate_total — are a structural pattern the engine reads. The counterexample is a docstring that adds information the signature doesn't carry: units, edge cases, why a branch exists. Human writers restate sometimes; it is the empty-args-empty-returns scaffold with zero added content that fires."
+          "title": "Read comments as part of the contract",
+          "body": "A line above an accumulator might tell you that the loop adds prices. The expression already shows the addition. A more consequential question is whether the input price includes a discount or whether tax has already been applied. If the AI code detector for Python marks a comment, review the assumption behind the line first. If the comment teaches a language feature to a beginner, that purpose may be enough to keep it."
         },
         {
-          "title": "2. Uniform comment narration",
-          "body": "Every line prefixed by a comment that restates it, in the same voice, for the whole file. The pattern is uniformity, not any single comment. The counterexample is uneven human commenting: dense where the code is tricky, absent where it's obvious, occasionally explaining a constraint ('# API rejects bodies over 1 MB') instead of narrating an action."
+          "title": "Check docstrings against real calls",
+          "body": "A docstring promises that a helper takes a list, but a caller supplies a generator. A single pass might still work. A second pass could consume an empty iterator. A reviewer can write a tiny example using the supported input types and check the result. A regular-looking docstring by itself does not settle whether the implementation honors the documented behavior."
         },
         {
-          "title": "3. Textbook exception wrappers",
-          "body": "A bare except Exception that swallows everything, logs a generic phrase, and continues with a placeholder. It reads like an error-handling chapter example applied everywhere. The counterexample is narrow exception handling: catching the specific exception the call can raise, or re-raising with context. Human code written under pressure is often sloppy, but it is rarely uniformly textbook-shaped."
+          "title": "Trace repeated blocks to their owner",
+          "body": "Two nearly identical handlers may load orders from different sources. One accepts an integer region code and another accepts the display name. Before recommending that they share a function, write down where each input comes from and what each caller expects. If a mapping file generated both handlers, check the mapping first. The AI code detector for Python sees the resulting text, without knowing which source produced it."
         },
         {
-          "title": "4. Docstrings restating type hints",
-          "body": "When the signature already says user_id: int, a docstring line 'user_id (int): The user id' adds nothing. The engine reads the redundancy between hints and docstring as a pattern. The counterexample documents what hints cannot: what the int is (an internal ID vs an external handle), what happens when the lookup fails, and which exceptions can escape."
+          "title": "Look for a reason behind a repeated name",
+          "body": "A serializer often uses the same sequence of field names as an external schema. The repetition helps someone trace a field between the form, the stored row and the exported document. Compare the flagged names with that schema. An exact match may provide better context than an author’s choice of variable name in a completely separate script."
         },
         {
-          "title": "5. Elaborated boilerplate families",
-          "body": "Full CRUD scaffolding — add, get, remove — each member with a one-line restating docstring, wrapping a dict that already does the job. The shape is 'every expected method present, every method trivial.' The counterexample is a class that grew where the problem grew: the odd custom method, the missing one because nothing needed it, a docstring on the two members that actually deserve one."
+          "title": "Check what a missing value means",
+          "body": "Python treats several values as false in a condition, including zero, an empty string and None. If a flag takes you to a guard near the top of a function, ask which of these values the caller accepts. In the region counter, a valid numeric region zero would be dropped. A dedicated test for that value is more useful than a guess about the origin of the guard."
         },
         {
-          "title": "6. Over-descriptive naming everywhere",
-          "body": "Every identifier is a full descriptive phrase, with intermediate variables named like documentation (total_score_sum, average_score_result). Consistent over-description at this density is the pattern. The counterexample is idiomatic Python naming: short loop variables (i, row), domain shorthand (df, cfg), and names that trust the reader — density of syllables, not any single long name, is what fires."
+          "title": "Separate library conventions from personal style",
+          "body": "A test suite may use many methods that begin with the same word because the framework discovers them by name. A group of fixtures may build nearly identical records on purpose. Compare a flagged name with the conventions in the repository before calling it unusual. The AI code detector for Python cannot tell whether the team chose the name or a tool required it."
         },
         {
-          "title": "7. Defensive None-guards on impossible inputs",
-          "body": "Guards against conditions the surrounding code makes impossible — an internal helper validating types its only caller already guarantees. One guard is normal; a file where every function re-validates its own arguments in the same style is the pattern. The counterexample is validation at the boundary: one parse function that checks the outside input once, then trusts itself inward."
+          "title": "Compare the default and the explicit argument",
+          "body": "Take a function whose default region is North. One caller leaves the region out, another deliberately passes an empty string, and a third passes South. Create a small table of the three calls and write the expected result next to each one before trying it. The signature shows which argument is optional. Only the specification can tell you whether receiving an empty value should trigger the same fallback as leaving the argument out."
         },
         {
-          "title": "8. Demo-shaped main blocks",
-          "body": "A main() whose content is a demonstration — sample data, a trivial call, a formatted print — wrapped in the __main__ guard as a matter of course rather than need. The pattern is demonstration structure in code meant to look like a program. The counterexample is a main() that does real work: argument parsing, error paths, wiring between modules."
+          "title": "Preserve indentation when checking a notebook",
+          "body": "Copy the code from an individual cell without its printed table or execution count. If you have several cells, record their order and where each selection begins. A label such as In followed by an execution number belongs to the notebook interface. Including it in the input changes what the checker sees and can shift the line numbers you need when you return to the notebook."
         },
         {
-          "title": "9. Uniform formatting rhythm",
-          "body": "The same function skeleton repeated — one-line body steps, identical blank-line rhythm, identical length — across a whole file, as if poured from the same mold. No individual function is suspicious; the uniformity across functions is. The counterexample is a human-rhythm file: a two-line function next to a forty-line one, an occasional clever one-liner, blank lines where the author paused to think rather than on schedule."
+          "title": "Resolve a reference to the wrong line",
+          "body": "A reviewer copied a helper from lines 81 through 88 of a module into a new editor. The fifth pasted line is line 85 in the original file if the selection starts at the beginning of line 81. If the comparison also included a blank first line, that calculation shifts. Verify the actual statement by matching the surrounding code. Record the module path and revision as well as the highlighted line number."
         },
         {
-          "title": "10. Restating inline comments on self-evident lines",
-          "body": "A comment that narrates a line any reader parses in a second — 'Initialize an empty list' above results = []. One or two is noise every writer produces; the pattern is their systematic presence on self-evident lines. The counterexample is the comment that earns its line: a warning, a link to an issue, an explanation of a non-obvious choice."
+          "title": "Treat data and program text differently",
+          "body": "A file containing a long list of records can be regular because the records share a schema. A short wrapper around those records may contain the only decision worth reviewing. Identify which piece the question concerns and report that scope. If the investigation is about a data quality problem, validate the records against their schema rather than drawing conclusions from the surrounding code style."
+        },
+        {
+          "title": "Compare one revision at a time",
+          "body": "If an author says a helper changed after a review, use two saved revisions and a source diff. The AI code detector for Python can produce a report for each selected excerpt. Save the first report before switching inputs. Compare the number of lines, the selected language and the sensitivity setting. Follow any differences back to the actual statements that changed, including comments and automated formatting."
+        },
+        {
+          "title": "Bring one question back to the author",
+          "body": "A constructive question about the counting function is whether the dashboard total should include orders that still need a region. An author can answer with a specification, a test or an example from the product. If the question concerns use of an assistant, follow the applicable disclosure process and give the author a chance to explain. A pattern match alone cannot establish who wrote a line."
         }
       ]
     },
     {
       "id": "limits",
-      "title": "What this tool will not tell you",
-      "body": "No accuracy percentage appears anywhere on this site because published accuracy figures for AI-text detection are close to coin flips and we will not launder that into a confident number. The honest outputs here are three: line-level flags with reasons and counterexamples, the inconclusive state, and your own judgment. Treat every flag as the start of a review conversation, never its conclusion — and remember every pattern above has a human counterexample, so a false positive on hand-written code is not just possible but expected at some rate we refuse to quantify.",
+      "title": "How to handle an inconclusive result",
+      "body": "A short snippet may be perfectly meaningful to a Python reader and still contain too little pattern evidence for the tool. A script with no matching signal also appears inconclusive. Keep the wording in the report when you share the result. Turning a lack of evidence into an authorship claim would change its meaning.",
       "items": [
         {
-          "title": "The inconclusive state is a real branch",
-          "body": "Short files, mixed-authorship files, minified or compressed code, and plain idiomatic Python with no structural pattern to read all return the explicit inconclusive state with zero flags. That is the tool declining to guess, not failing. If another tool hands you a confident percentage for a five-line snippet, ask what it is actually measuring."
+          "title": "One line and eight lines can get the same message",
+          "body": "A single print call came back with no flag. The order counter gave the same verdict for different input. Compare the language field and the counts before concluding that the tool ignored the second file. The AI code detector for Python records the selected language, which is particularly helpful for a short helper that has no import statement or explicit type annotation."
         },
         {
-          "title": "How to use a flag in review",
-          "body": "Read the flagged lines, the reason, and the counterexample together, then ask the author the question the evidence raises — 'walk me through why every function has an empty Args/Returns block' — rather than the accusation a percentage invites. For a record you can attach to a review or a submission, the tool prints a check record with the input, highlights and explanations."
+          "title": "Use the result as a record of what was observable",
+          "body": "When a report contains a signal, copy the line number into your review and add a short note about its context. When it contains none, leave the finding empty. Either way, keep the functional test separate. The line count in a text report cannot prove that a loop produces the correct result, and even a passing test says little about the author's writing process."
+        },
+        {
+          "title": "Resolve an unexpected report",
+          "body": "Confirm that the input box still contains the excerpt you meant to check. Open More options and read the language and sensitivity controls. If you started from the illustrated sample, replace the entire example with your own text before running the check. On a small screen, look at the first lines in the editor again after scrolling back from the result."
+        },
+        {
+          "title": "Use a familiar example with a neutral outcome",
+          "body": "Consider a project with two importers. One reads a spreadsheet exported by a shop. The other accepts the same fields from a test fixture. Both call a shared function to normalize region names. The normalizer returns the same values in both tests, and the only flagged lines are comments describing the input. The team can explain those comments by pointing to the two input formats. It may have no change to make. That is a reasonable review outcome."
         }
       ]
     },
     {
       "id": "privacy",
-      "title": "Your code never leaves the browser",
-      "body": "The architecture is static analysis in your browser: the page ships the analyzer to you, your paste is analyzed on your device, and nothing is sent anywhere after the page loads. There is no upload step to trust, because none exists. This is verifiable — open your browser's network log, run an analysis, and watch for zero outbound requests; then cut your connection and run another analysis, which completes exactly the same. For the full statement, see the [privacy page](/privacy/)."
+      "title": "Keep private material out of shared reports",
+      "body": "The AI code detector for Python works in the browser and does not need a remote interpreter to analyze your selection. Local processing of a snippet is distinct from the page loading its assets or collecting a site event. Choose a harmless example when testing the tool. Keep real credentials, private customer information and material you cannot share out of pasted code. The [privacy page](/privacy/) explains the site’s data practices."
     },
     {
       "id": "check-yours",
-      "title": "Check your Python now",
-      "body": "Everything on this page was captured from the same engine you are about to use, so there is no gap between what is documented and what you will see. Scroll to the tool at the top, confirm Python is selected, paste your code, and press Analyze — the flags, the counterexamples, or the honest inconclusive answer are one click away, and none of it requires sending your code anywhere.",
+      "title": "A two-minute Python review handoff",
+      "body": "Before you leave, save the result as a text file and open it. Confirm that the first lines describe this run and that the language field says Python. Label the download with the file and revision in your own workspace. A teammate can now trace the result back to the selection even after the page is closed.",
       "items": [
         {
-          "title": "Compare before you decide",
-          "body": "If you are weighing this tool against upload-based services before a review or submission, the [honest comparison](/best-ai-code-detector/) lays out both approaches at the architecture level with the same publish-the-snippets-first method this page uses."
+          "title": "Summarize the finding and the next check",
+          "body": "For the region example, the summary could say that the AI code detector for Python found no matched pattern in the eight lines reviewed, and the behavior for an empty region still needs agreement. Attach the example with four orders and the expected counts. The summary gives the next reviewer an input, an observable result and a specific question to resolve."
+        },
+        {
+          "title": "Know when another tool is more appropriate",
+          "body": "To see what changed, use a diff. To check syntax or names, use the project’s normal Python tools. To verify behavior, run its approved tests. If you need a second opinion about the scope of an AI code detector for Python, the [honest comparison](/best-ai-code-detector/) shows published snippets alongside the outputs so you can see the exact evidence behind each example."
+        },
+        {
+          "title": "Hand over the smallest reproducible case",
+          "body": "For a follow-up about a loop, include a few fictional rows and your expected dictionary. Give the reviewer both the count of input rows and the sum of the counts in the output. A difference of one is an immediate clue about a skipped record. If the reviewer sees the same discrepancy, you have a concrete behavior to discuss independently of the words used to describe it in the report."
         }
       ]
     }
@@ -115,15 +139,15 @@
   "faq": [
     {
       "question": "Why is Python preselected, and can I analyze other languages here?",
-      "answer": "Python is preselected because this page documents the Python-specific patterns the engine reads. The engine itself also supports JavaScript/TypeScript and Java — switch the selector on the tool above, or use the main detector on the home page, which starts unselected."
+      "answer": "This AI code detector for Python starts with Python selected. To check another language, open More options or start on the home page and choose a suitable language there."
     },
     {
       "question": "What does the inconclusive state mean for my Python file?",
-      "answer": "That the file was too short, too mixed, too compressed, or too plain and idiomatic for any documented pattern to mean much. The tool is declining to guess rather than failing — a confident either-way call on such code would be a coin flip dressed up as analysis."
+      "answer": "It means there was too little evidence for a useful pattern judgment. It gives no assurance about authorship, reliability or correctness."
     },
     {
       "question": "Does the detector store or transmit my code in any form?",
-      "answer": "No. Analysis runs in your browser after the page loads, with zero outbound requests, and it still works with your connection cut. Nothing is logged, uploaded, or sent to any analysis service."
+      "answer": "The analysis runs locally without a source-code upload. Check your organization's rules before using private material and review any saved report before sharing it."
     }
   ]
 }

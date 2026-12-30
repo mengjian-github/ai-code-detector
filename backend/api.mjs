@@ -23,8 +23,12 @@ function isBrowserNavigation(request) {
 
 const SESSION_COOKIE = "sid";
 
+import { unifiedBrokerConfig } from "../lib/shipsite-auth.mjs";
+
 function hasGoogle(env) {
-  return Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
+  // Sign-in is ready either with this site's own Google client or through the
+  // platform's unified broker (the pair lib/shipsite-auth.mjs serves /api/auth with).
+  return Boolean((env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET) || unifiedBrokerConfig(env));
 }
 
 function hasStripe(env) {

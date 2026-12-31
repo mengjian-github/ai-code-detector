@@ -1801,8 +1801,3 @@ main .code-surface:has(> #detector-source.code-textarea) > .code-gutter {
     min-height: clamp(180px, calc(36svh - 2px), 258px);
   }
 }
-
-main:has(#detector-source) .ss-section > .ss-container > ol.ss-points:not([data-numbered]) > li:has(> .ss-point > span.ss-point__index:first-child:not(:empty) + .ss-point__body) {
-  grid-template-columns: minmax(0, 1fr);
-  &::before { content: none; }
-}

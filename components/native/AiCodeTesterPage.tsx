@@ -51,7 +51,7 @@ export default function AiCodeTesterPage({ route, content, config }: NativeRoute
           <SectionHead eyebrow={String(index + 1).padStart(2, "0")} title={section.title ?? ""} id={section.id ?? `sec-${index}`} />
           {section.body ? <p className="ss-lead">{inline(section.body, config.routes)}</p> : null}
           {section.items?.length ? (
-            <ol className="ss-points">
+            <ol className="ss-points" data-numbered>
               {section.items.map((item, i) => (
                 <li key={i}>
                   <Point index={String(i + 1).padStart(2, "0")} title={item.title ?? ""}>

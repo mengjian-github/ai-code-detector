@@ -238,6 +238,7 @@ export default function CodeDetectorTool({ locale, presetLanguage = "auto" }: Pr
   const [sampleLoaded, setSampleLoaded] = useState(false);
   const [fileFieldKey, setFileFieldKey] = useState(0);
 
+  const gutterRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
   const timers = useRef<number[]>([]);
@@ -492,7 +493,7 @@ export default function CodeDetectorTool({ locale, presetLanguage = "auto" }: Pr
             onDragLeave={() => setDragOver(false)}
             onDrop={onDrop}
           >
-            <div className="code-gutter" aria-hidden="true">
+            <div ref={gutterRef} className="code-gutter" aria-hidden="true">
               <div className="code-gutter__inner">
                 {gutterLines.map((n) => (
                   <span
@@ -517,6 +518,9 @@ export default function CodeDetectorTool({ locale, presetLanguage = "auto" }: Pr
               aria-label={t.inputAria}
               aria-invalid={phase === "error" && error === t.errEmpty ? true : undefined}
               onChange={(e) => onTextChange(e.target.value)}
+              onScroll={(e) => {
+                if (gutterRef.current) gutterRef.current.scrollTop = e.currentTarget.scrollTop;
+              }}
               onKeyDown={(e) => {
                 if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
                   e.preventDefault();

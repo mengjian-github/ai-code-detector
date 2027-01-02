@@ -13,7 +13,7 @@
     {
       "id": "detector",
       "title": "Check a Python function and save the evidence",
-      "body": "Try an example where you already know the intended behavior. That makes it easier to tell whether a flag is useful. This AI code detector for Python reports writing patterns. It cannot discover how a function behaves when a dictionary key is missing or a business rule changes.",
+      "body": "Try an example where you already know the intended behavior. That makes it easier to tell whether a flag is useful. This AI code detector for Python reports writing patterns. It cannot discover how a function behaves when a dictionary key is missing or a business rule changes. For the same review in another language, the [ai code detector](/) on the home page reads pasted text with automatic language selection.",
       "items": [
         {
           "title": "Start with a small counting function",

@@ -13,7 +13,7 @@
     {
       "id": "tool",
       "title": "Run a check you can explain",
-      "body": "If a teammate asks where a piece of code came from, start by collecting the evidence you can actually see. The AI code tester looks for writing patterns in the source you provide. It leaves your function unexecuted. The [full detector on the home page](/) offers another starting point for the same kind of review. Use these three trials to learn what the numbers mean.",
+      "body": "If a teammate asks where a piece of code came from, start by collecting the evidence you can actually see. The AI code tester looks for writing patterns in the source you provide. It leaves your function unexecuted. The [full detector on the home page](/) offers another starting point for the same kind of review. Use these three trials to learn what the numbers mean. For a check on any language, the same [ai code detector](/) home page runs the review in your browser without an account.",
       "items": [
         {
           "title": "First trial · a single line",

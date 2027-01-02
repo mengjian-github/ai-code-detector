@@ -37,8 +37,8 @@
     },
     {
       "id": "how-it-works",
-      "title": "How the check works",
-      "body": "The check is static analysis that runs entirely on your device. It reads the text you pasted and looks for structures that AI-written code tends to repeat; it never runs, compiles, evaluates, or renders your code.",
+      "title": "How an AI generated code detector works",
+      "body": "The check is static analysis that runs entirely on your device. An AI generated code detector reads the text you pasted and looks for structures that AI-written code tends to repeat; it never runs, compiles, evaluates, or renders your code.",
       "items": [
         {
           "title": "Repeated structures",
@@ -111,7 +111,7 @@
     },
     {
       "id": "how-to-detect",
-      "title": "How to read an AI code detector report",
+      "title": "How to read an AI generated code detector report",
       "body": "Start with a question a reviewer could answer by looking at the file. Do these comments explain a choice? Are two similar blocks meant to follow the same rule? The AI code detector looks at the text without running it. Open the relevant lines in your editor before acting on a match.",
       "items": [
         {

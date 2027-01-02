@@ -1,0 +1,153 @@
+{
+  "title": "AI Code Detector for Java — Check Code in Your Browser",
+  "description": "Check Java code for AI-generated patterns. Line-level flags, honest inconclusive results, and code that never leaves your browser.",
+  "h1": "AI Code Detector for Java",
+  "heroText": "Open this AI code detector for Java with the language already selected. Paste a class or method, choose Analyze and inspect the line references in the report. The [main detector](/) starts with automatic language selection. The checks here read Java as text without compiling or running your program.",
+  "ctas": [
+    {
+      "label": "How your code stays private",
+      "href": "/privacy/"
+    }
+  ],
+  "sections": [
+    {
+      "id": "detector",
+      "title": "Check a Java method and save the evidence",
+      "body": "Try an example where you already know the intended behavior. That makes it easier to tell whether a flag is useful. This AI code detector for Java reports writing patterns. It cannot discover how a method behaves when a null value arrives or a business rule changes. For the same review in another language, the [ai code detector](/) on the home page reads pasted text with automatic language selection.",
+      "items": [
+        {
+          "title": "Start with a small grouping method",
+          "body": "Our first example takes a list of order records. It starts with an empty Map called counts. For every record it reads the region, skips a missing or blank region and merges one into the corresponding count. The final statement returns the map. This makes a compact control because the loop has a real decision in it, and there is a clear question to ask about that decision."
+        },
+        {
+          "title": "Try the same inputs by hand",
+          "body": "Suppose four orders have regions North, South, North and a null. The grouping method should return two orders for North and one for South. The fourth disappears. Are you counting the number of orders placed, or the number that already have a shipping region? Write down the question before looking at the score. An AI code detector for Java receives no instructions about whether a missing region belongs in a separate bucket."
+        },
+        {
+          "title": "Read the file summary",
+          "body": "With Java selected, our short example returned a modest word count, no signal and a pattern score of zero out of ten. The visible verdict was inconclusive. We downloaded the text report and checked the language and counts against the result on the page. These figures describe this particular selection. A class with a package header, Javadoc comments or surrounding tests has a different input and may have a different report."
+        },
+        {
+          "title": "Use a second example with a known signal",
+          "body": "The comparison page includes a Java-style loop with several comments explaining the next operation. The published report points to comment patterns. Read the highlighted line and try to explain what it adds for a new maintainer. A teaching example may be deliberately explicit. The same explanation next to a long-lived billing rule could miss the one thing a reviewer needs to know, such as which discounts apply."
+        }
+      ]
+    },
+    {
+      "id": "java-signals",
+      "title": "What an AI code detector for Java can tell you",
+      "body": "The three groups of evidence available here concern comments, repeated structure and naming. The questions below show how those observations fit into an ordinary Java review. Some are checks for a person to perform. You should not expect a separate automatic warning for every example.",
+      "items": [
+        {
+          "title": "Read comments as part of the contract",
+          "body": "A line above an accumulator might tell you that the loop adds prices. The expression already shows the addition. A more consequential question is whether the input price includes a discount or whether tax has already been applied. If the AI code detector for Java marks a comment, review the assumption behind the line first. If the comment teaches a language feature to a beginner, that purpose may be enough to keep it."
+        },
+        {
+          "title": "Check Javadoc against real calls",
+          "body": "A Javadoc tag promises that a helper takes a List, but a caller supplies a Stream. A single pass might still work. A second pass could consume an exhausted source. A reviewer can write a tiny example using the supported types and check the result. A regular-looking Javadoc block by itself does not settle whether the implementation honors the documented behavior."
+        },
+        {
+          "title": "Trace repeated blocks to their owner",
+          "body": "Two nearly identical handlers may load orders from different sources. One accepts an integer region code and another accepts the display name. Before recommending that they share a method, write down where each input comes from and what each caller expects. If a mapping file generated both handlers, check the mapping first. The AI code detector for Java sees the resulting text, without knowing which source produced it."
+        },
+        {
+          "title": "Look for a reason behind a repeated name",
+          "body": "A serializer often uses the same sequence of field names as an external schema. The repetition helps someone trace a field between the form, the stored row and the exported document. Compare the flagged names with that schema. An exact match may provide better context than an author’s choice of variable name in a completely separate class."
+        },
+        {
+          "title": "Check what a missing value means",
+          "body": "Java references can be null, and Optional introduces its own empty case. If a flag takes you to a guard near the top of a method, ask which of these values the caller accepts. In the region grouper, a valid numeric region zero could be dropped. A dedicated test for that value is more useful than a guess about the origin of the guard."
+        },
+        {
+          "title": "Separate framework conventions from personal style",
+          "body": "A test suite may use many methods that begin with the same word because the framework discovers them by annotation. A group of builders may construct nearly identical records on purpose. Compare a flagged name with the conventions in the repository before calling it unusual. The AI code detector for Java cannot tell whether the team chose the name or a tool required it."
+        },
+        {
+          "title": "Compare the default and the explicit argument",
+          "body": "Take a method whose default region is North. One caller leaves the region out, another deliberately passes a blank string, and a third passes South. Create a small table of the three calls and write the expected result next to each one before trying it. The signature shows which argument is optional. Only the specification can tell you whether receiving an empty value should trigger the same fallback as omitting the argument."
+        },
+        {
+          "title": "Preserve formatting when checking a generated file",
+          "body": "Copy the code from the source view rather than a formatted diff. If you copy from an IDE’s rendered view, line numbers and folded blocks can shift. Record where the selection begins so a flag on line four of the pasted text takes you back to the right place. Including generated headers or license blocks in the input changes what the checker sees."
+        },
+        {
+          "title": "Resolve a reference to the wrong line",
+          "body": "A reviewer copied a helper from lines 81 through 88 of a class into a new editor. The fifth pasted line is line 85 in the original file if the selection starts at the beginning of line 81. If the comparison also included a blank first line, that calculation shifts. Verify the actual statement by matching the surrounding code. Record the class path and revision as well as the highlighted line number."
+        },
+        {
+          "title": "Treat data and program text differently",
+          "body": "A file containing a long list of records can be regular because the records share a schema. A short wrapper around those records may contain the only decision worth reviewing. Identify which piece the question concerns and report that scope. If the investigation is about a data quality problem, validate the records against their schema rather than drawing conclusions from the surrounding code style."
+        },
+        {
+          "title": "Compare one revision at a time",
+          "body": "If an author says a helper changed after a review, use two saved revisions and a source diff. The AI code detector for Java can produce a report for each selected excerpt. Save the first report before switching inputs. Compare the number of lines, the selected language and the sensitivity setting. Follow any differences back to the actual statements that changed, including comments and automated formatting."
+        },
+        {
+          "title": "Bring one question back to the author",
+          "body": "A constructive question about the grouping method is whether the dashboard total should include orders that still need a region. An author can answer with a specification, a test or an example from the product. If the question concerns use of an assistant, follow the applicable disclosure process and give the author a chance to explain. A pattern match alone cannot establish who wrote a line."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "How to handle an inconclusive result",
+      "body": "A short snippet may be perfectly meaningful to a Java reader and still contain too little pattern evidence for the tool. A class with no matching signal also appears inconclusive. Keep the wording in the report when you share the result. Turning a lack of evidence into an authorship claim would change its meaning.",
+      "items": [
+        {
+          "title": "One line and a whole method can get the same message",
+          "body": "A single return statement came back with no flag. The order grouper gave the same verdict for different input. Compare the language field and the counts before concluding that the tool ignored the second file. The AI code detector for Java records the selected language, which is particularly helpful for a short helper that has no import statement or type annotation."
+        },
+        {
+          "title": "Use the result as a record of what was observable",
+          "body": "When a report contains a signal, copy the line number into your review and add a short note about its context. When it contains none, leave the finding empty. Either way, keep the functional test separate. The line count in a text report cannot prove that a loop produces the correct result, and even a passing test says little about the author's writing process."
+        },
+        {
+          "title": "Resolve an unexpected report",
+          "body": "Confirm that the input box still contains the excerpt you meant to check. Open More options and read the language and sensitivity controls. If you started from the illustrated sample, replace the entire example with your own text before running the check. On a small screen, look at the first lines in the editor again after scrolling back from the result."
+        },
+        {
+          "title": "Use a familiar example with a neutral outcome",
+          "body": "Consider a project with two importers. One reads a spreadsheet exported by a shop. The other accepts the same fields from a test fixture. Both call a shared method to normalize region names. The normalizer returns the same values in both tests, and the only flagged lines are comments describing the input. The team can explain those comments by pointing to the two input formats. It may have no change to make. That is a reasonable review outcome."
+        }
+      ]
+    },
+    {
+      "id": "privacy",
+      "title": "Keep private material out of shared reports",
+      "body": "The AI code detector for Java works in the browser and does not need a remote compiler to analyze your selection. Local processing of a snippet is distinct from the page loading its assets or collecting a site event. Choose a harmless example when testing the tool. Keep real credentials, private customer information and material you cannot share out of pasted code. The [privacy page](/privacy/) explains the site’s data practices."
+    },
+    {
+      "id": "check-yours",
+      "title": "A two-minute Java review handoff",
+      "body": "Before you leave, save the result as a text file and open it. Confirm that the first lines describe this run and that the language field says Java. Label the download with the file and revision in your own workspace. A teammate can now trace the result back to the selection even after the page is closed.",
+      "items": [
+        {
+          "title": "Summarize the finding and the next check",
+          "body": "For the region example, the summary could say that the AI code detector for Java found no matched pattern in the lines reviewed, and the behavior for a missing region still needs agreement. Attach the example with four orders and the expected counts. The summary gives the next reviewer an input, an observable result and a specific question to resolve."
+        },
+        {
+          "title": "Know when another tool is more appropriate",
+          "body": "To see what changed, use a diff. To check syntax or names, use the project’s normal Java tools and compiler. To verify behavior, run its approved tests. If you need a second opinion about the scope of an AI code detector for Java, the [honest comparison](/best-ai-code-detector/) shows published snippets alongside the outputs so you can see the exact evidence behind each example. The [Python detector page](/ai-code-detector-python/) covers the same workflow for Python source, and the [AI Code Tester](/ai-code-tester/) leaves the language on auto for mixed snippets."
+        },
+        {
+          "title": "Hand over the smallest reproducible case",
+          "body": "For a follow-up about a loop, include a few fictional records and your expected map. Give the reviewer both the count of input rows and the sum of the counts in the output. A difference of one is an immediate clue about a skipped record. If the reviewer sees the same discrepancy, you have a concrete behavior to discuss independently of the words used to describe it in the report."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "Why is Java preselected, and can I analyze other languages here?",
+      "answer": "This AI code detector for Java starts with Java selected. To check another language, open More options or start on the home page and choose a suitable language there."
+    },
+    {
+      "question": "What does the inconclusive state mean for my Java file?",
+      "answer": "It means there was too little evidence for a useful pattern judgment. It gives no assurance about authorship, reliability or correctness."
+    },
+    {
+      "question": "Does the detector store or transmit my code in any form?",
+      "answer": "The analysis runs locally without a source-code upload. Check your organization's rules before using private material and review any saved report before sharing it."
+    }
+  ]
+}
